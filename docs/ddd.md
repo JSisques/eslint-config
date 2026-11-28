@@ -1,0 +1,456 @@
+# DDD conventions
+
+Status: draft. Baseline taken from `sisques-labs/gardenia-api` (`src/contexts/plants`, `.claude/skills/architecture/SKILL.md`, reviewed 2026-11-28). Every item is pending review until marked as decided.
+
+## Baseline observed in gardenia-api
+
+### Bounded context layout
+
+```
+src/contexts/{context}/
+├── domain/
+│   ├── aggregates/        {name}.aggregate.ts
+│   ├── builders/          {name}.builder.ts
+│   ├── enums/             {name}.enum.ts
+│   ├── events/            {name}-{past-verb}/{name}-{past-verb}.event.ts
+│   │   ├── field-changed/ {name}-{field}-changed/{name}-{field}-changed.event.ts
+│   │   └── interfaces/    {name}-event-data.interface.ts
+│   ├── exceptions/        {reason}.exception.ts
+│   ├── interfaces/        {name}.interface.ts
+│   ├── primitives/        {name}.primitives.ts
+│   ├── repositories/
+│   │   ├── read/          {name}-read.repository.ts
+│   │   └── write/         {name}-write.repository.ts
+│   ├── value-objects/     {name}/{name}.value-object.ts
+│   └── view-models/       {name}.view-model.ts
+├── application/
+│   ├── commands/          {verb}-{name}/{verb}-{name}.command.ts + .handler.ts + .handler.spec.ts
+│   ├── queries/           {name}-find-by-{x}/{...}.query.ts + .handler.ts + .handler.spec.ts
+│   ├── ports/             {name}.port.ts, {name}.input.ts
+│   ├── constants/
+│   └── services/
+│       ├── read/          {action}/{action}.service.ts
+│       └── write/         {action}/{action}.service.ts
+├── infrastructure/
+│   ├── adapters/          {name}.adapter.ts
+│   └── persistence/typeorm/
+│       ├── entities/      {name}.entity.ts
+│       ├── mappers/       {name}-typeorm.mapper.ts
+│       └── repositories/  {name}-typeorm-{read|write}.repository.ts
+├── transport/
+│   ├── exceptions/        {context}-exception.filter.ts
+│   ├── graphql/           dtos, enums, mappers, registries, resolvers
+│   ├── mcp/               schemas, tools
+│   └── rest/              controllers, dtos, mappers
+└── {context}.module.ts
+```
+
+Outside contexts: `src/core/`, `src/shared/`, `src/support/`, `src/database/`.
+
+### Rules already stated in the architecture skill
+
+1. Constructor is hydration only; domain events are emitted from named methods.
+2. Transport dispatches through `CommandBus` / `QueryBus`, never services.
+3. Repository interfaces live in `domain`; `domain` never imports from `infrastructure`.
+4. No `*.module.spec.ts`.
+5. Unit specs are co-located and must not import `@nestjs/testing`.
+6. New context modules are registered in `CONTEXT_MODULES`.
+7. Mandatory typed Criteria pattern for every `findByCriteria`.
+
+### Inconsistencies found (must be resolved before writing rules)
+
+- Value objects: the skill allows `{name}.vo.ts` **or** `{name}.value-object.ts`; the code uses `.value-object.ts`.
+- GraphQL DTOs: the skill says `{name}.input.ts`; the code uses `{name}-{action}.request.dto.ts` and `{name}.response.dto.ts`.
+- REST DTOs follow a different pattern (`create-plant.dto.ts`, `plant-rest-response.dto.ts`) from GraphQL DTOs.
+- Some folders nest one folder per artifact (`value-objects/`, `events/`, `services/`) and others are flat (`aggregates/`, `builders/`, `view-models/`).
+- Not every value object has a spec.
+
+## Open points
+
+- Required files inside artifact folders other than commands (DDD-6), queries (DDD-6b) and builders (DDD-26): today each is its main file plus a spec when DDD-9 requires one.
+- React-specific conventions (`react.md`, not started).
+- `eslint-plugin-project-structure` spike done (see [rules.md](./rules.md)). Only the type-only view model import (DDD-25) needs a custom rule.
+
+## Decisions
+
+### DDD-0. Split criterion between `ddd` and framework entry points
+
+- If a rule still makes sense with no framework, it belongs to `ddd`; if it only exists because of a framework, it belongs to that framework's entry point (for example [nestjs.md](./nestjs.md)).
+- Decided 2026-11-28 (was proposal P1).
+
+### DDD-17. Shape of commands, queries and handlers
+
+- `{name}.command.ts` / `{name}.query.ts` export one class `{Name}Command` / `{Name}Query` holding data only: no methods besides the constructor.
+- `{name}.handler.ts` exports one class `{Name}Handler` with an `execute` method.
+- Required files: DDD-6 (commands) and DDD-6b (queries). Imports: DDD-14.
+- Decided 2026-11-28 (was proposal P1).
+
+### DDD-1. Value object suffix is `.vo.ts`
+
+- Pattern: `{name}.vo.ts` (for example `plant-name.vo.ts`).
+- `.value-object.ts` is not allowed.
+- Decided 2026-11-28. Resolves the value object inconsistency above.
+
+### DDD-2. One folder per artifact, everywhere
+
+- Every artifact lives in its own folder named after it: `{kind-folder}/{name}/{name}.{kind}.ts`.
+- Applies to every kind, including those that are flat today (`aggregates/`, `builders/`, `view-models/`, `exceptions/`, ...).
+- Example: `domain/aggregates/plant/plant.aggregate.ts`.
+- Decided 2026-11-28. Resolves the flat vs nested inconsistency above.
+
+### DDD-3. Grouping folders come from a closed list per kind
+
+| Kind folder | Allowed groups | Required | Example |
+|---|---|---|---|
+| `repositories/` | None | — | `repositories/plant-read/plant-read.repository.ts` |
+| `services/` | `read/`, `write/` | Yes | `services/write/assert-plant-exists/assert-plant-exists.service.ts` |
+| `events/` | `field-changed/` | No | `events/field-changed/plant-name-changed/plant-name-changed.event.ts` |
+| Any other kind | None | — | — |
+
+- Any other intermediate folder is an error, so every path has exactly one valid interpretation.
+- `read/` and `write/` in `services/` make the CQRS split visible, which a later import rule can rely on.
+- Repositories have no `read/` / `write/` group: the side is already in the name (`plant-read.repository.ts`, `plant-write.repository.ts`), which keeps file search unambiguous. Revised 2026-11-28 (the group was required in the first version).
+- The list may grow. Adding a group loosens the rule, so it ships as `feat:` (minor) and breaks no consumer.
+- Decided 2026-11-28.
+
+### DDD-4. Commands return a minimal result
+
+- `commands/{name}/{name}.result.ts` exports an interface `I{Name}Result` (for example `IPlantCreateResult`).
+- It contains at least the `id` of the affected aggregate (generated by the backend on create unless the client sent one).
+- It never returns the full aggregate or view model: callers read state through a query (CQRS).
+- Belongs to `ddd`: a plain type with no framework dependency.
+- Decided 2026-11-28.
+
+### DDD-5. Every query returns `PaginatedResult<ViewModel>`, with no `.result.ts`
+
+- `queries/{name}/` has no `{name}.result.ts`.
+- Every query handler returns `PaginatedResult<{X}ViewModel>`, including single-item queries such as `plant-find-by-id`.
+- A query never returns a bare view model or an array (`PlantViewModel[]`).
+- Revised 2026-11-28: replaces the earlier "single-item query returns `PlantViewModel` directly".
+- No match is a valid answer, not an error: the handler returns an empty `PaginatedResult` (`items: []`, `total: 0`) and never throws a not-found exception.
+- Not-found exceptions (for example `PlantNotFoundException`) belong to the write side only: a command needs the aggregate to exist before changing data, so a missing aggregate is an error there (thrown through `services/write/assert-{x}-exists`).
+- Read-side assert services are forbidden: no `services/read/assert-*` (gardenia-api's `assert-plant-view-model-exists` would be removed). Other read services (`enrich-*`, builders) stay allowed.
+- `PaginatedResult<T>` today comes from `@sisques-labs/nestjs-kit`; it will move to a kit (see `../kits/README.md`).
+- The rule identifies `PaginatedResult` by type name, not by import source, so `ddd` does not depend on where the type lives. Accepted trade-off: any type named `PaginatedResult` passes.
+- Decided 2026-11-28.
+
+### DDD-6. Required files in a command folder
+
+`commands/{name}/` must contain all of:
+
+- `{name}.command.ts`
+- `{name}.input.ts`
+- `{name}.handler.ts`
+- `{name}.result.ts`
+- `{name}.handler.spec.ts`
+
+A missing file is an error. Tests are mandatory, not optional.
+
+- `{name}.command.ts`, `{name}.input.ts` and `{name}.result.ts` need no spec: they hold data only.
+- `{name}.input.ts` exports only one interface, `I{Name}Input` (for example `IPlantCreateInput`), the props of the command constructor (DDD-8). It has no `Command` suffix: the folder already says it is a command.
+- `{name}.command.ts` exports only one class; the input interface never lives inside it.
+- Decided 2026-11-28.
+
+### DDD-6b. Required files in a query folder
+
+`queries/{name}/` must contain all of:
+
+- `{name}.query.ts` — one class `{Name}Query`, data only, constructor receives `I{Name}Input`.
+- `{name}.input.ts` — one interface `I{Name}Input`.
+- `{name}.handler.ts` — one class `{Name}Handler`, returns `PaginatedResult<...>` (DDD-5).
+- `{name}.handler.spec.ts`
+
+- No `{name}.result.ts` (DDD-5). A missing file is an error.
+- Decided 2026-11-28.
+
+### DDD-7. A spec is required where there is logic
+
+- Principle: a file needs a co-located `{file}.spec.ts` when it contains logic; data-only definitions (interfaces, types, data-only classes) do not.
+- Detection is by kind folder, not by inspecting the code: see DDD-9.
+- Decided 2026-11-28.
+
+### DDD-8. Constructors receive a single props object
+
+- Every constructor takes exactly one parameter: an object typed by an interface (`props.id`, `props.name`), never positional parameters.
+- Rationale: named access is more readable and order-independent.
+- Every command has an input interface for its constructor props. The `I` prefix applies (from the initial summary: input interfaces are prefixed with `I`).
+- Dependency-injection constructors are exempt: classes whose constructor receives collaborators (handlers, services, adapters, ...) keep one parameter per dependency.
+- Which kinds use props and which use injection is fixed per kind in DDD-9, so the rule never guesses.
+- Command input interface: `commands/{name}/{name}.input.ts`, see DDD-6.
+- Decided 2026-11-28.
+
+### DDD-9. Per-kind table
+
+Spec requirement (DDD-7) and constructor style (DDD-8) are fixed per kind folder, so the rule reads the path instead of guessing from the code.
+
+| Layer | Kind | Spec required | Constructor |
+|---|---|---|---|
+| domain | aggregate | Yes | props |
+| domain | builder | Yes | none |
+| domain | builder factory | No | none |
+| domain | enum | No | — |
+| domain | event | No | props |
+| domain | exception | No | props |
+| domain | interface | No | — |
+| domain | primitives | No | — |
+| domain | repository (interface) | No | — |
+| domain | vo | Yes | props |
+| domain | view-model | Yes | props |
+| application | command | No | props |
+| application | command handler | Yes | injection |
+| application | result | No | — |
+| application | query | No | props |
+| application | query handler | Yes | injection |
+| application | port | No | — |
+| application | service | Yes | injection |
+| application | constants | No | — |
+
+Infrastructure and transport kinds (revised 2026-11-28 against DDD-16, DDD-20, DDD-21; reviewed and decided the same day):
+
+| Layer | Location | Kind | Suffix | Spec | Constructor |
+|---|---|---|---|---|---|
+| infrastructure | `contexts/{target}/` | context adapter | `.adapter.ts` | Yes | injection |
+| infrastructure | `apis/{provider}/` | API adapter | `.adapter.ts` | Yes | injection |
+| infrastructure | `persistence/{technology}/` | entity | `.entity.ts` | No | — |
+| infrastructure | `persistence/{technology}/` | mapper | `.mapper.ts` | Yes | injection |
+| infrastructure | `persistence/{technology}/` | repository | `{entity}-{read\|write}-{technology}.repository.ts` | Yes | injection |
+| infrastructure | `messaging/{technology}/` | publisher | `.publisher.ts` | Yes | injection |
+| infrastructure | `cache/{technology}/` | cache | `.cache.ts` | Yes | injection |
+| infrastructure | `storage/{technology}/` | storage | `.storage.ts` | Yes | injection |
+| infrastructure | `mail/{technology}/` | mailer | `.mailer.ts` | Yes | injection |
+| driving | `rest/` | controller | `.controller.ts` | Yes | injection |
+| driving | `graphql/` | resolver | `.resolver.ts` | Yes | injection |
+| driving | `graphql/` | enum registration | `.graphql-enum.ts` | No | — |
+| driving | `graphql/` | registry | `.registry.ts` | Yes | — |
+| driving | `rest/`, `graphql/`, `grpc/` | DTO | `.request.dto.ts`, `.response.dto.ts` (DDD-20) | No | — |
+| driving | any protocol | mapper | `.mapper.ts` | Yes | injection |
+| driving | `mcp/` | tool | `.tool.ts` | Yes | injection |
+| driving | `mcp/` | schema | `.schema.ts` | No | — |
+| driving | messaging protocols | consumer | `.consumer.ts` | Yes | injection |
+| driving | `cron/` | job | `.job.ts` | Yes | injection |
+| driving | `cli/` | CLI command | `.cli.ts` | Yes | injection |
+| driving | `shared/` | guard | `.guard.ts` | Yes | injection |
+| driving | `shared/` | decorator | `.decorator.ts` | Yes | — |
+| driving | `shared/` | strategy | `.strategy.ts` | Yes | injection |
+| driving | `shared/` | exception filter | `.exception-filter.ts` | Yes | injection |
+| driving | `shared/` | constants | `.constants.ts` (DDD-15) | No | — |
+
+"driving" is `transport` in backends and `presentation` in frontends (DDD-22). Frontend presentation kinds (components, hooks, screens) belong to the `react` entry point.
+
+Naming decisions:
+
+- One suffix means one kind across the whole project.
+- Persistence repository implementation: `plant-write-typeorm.repository.ts`, distinct from the domain interface `plant-write.repository.ts` (DDD-3). Technology goes last, same order as DTOs (`plant-create-graphql.request.dto.ts`). Replaces gardenia-api's `plant-typeorm-write.repository.ts`. Decided 2026-11-28.
+- CLI command suffix: `.cli.ts` (for example `transport/cli/plants-import/plants-import.cli.ts`). `.command.ts` is reserved for application commands: one suffix means one kind, so searching `.command.ts` only finds application commands. Decided 2026-11-28.
+
+Technology and protocol folders: see DDD-21.
+
+### DDD-21. Technology and protocol folders come from closed lists
+
+Initial lists (expanded 2026-11-28 on request):
+
+| Folder | Allowed values |
+|---|---|
+| `infrastructure/persistence/{technology}/` | `typeorm`, `prisma`, `mikro-orm`, `drizzle`, `kysely`, `knex`, `sequelize`, `mongoose` |
+| `infrastructure/messaging/{technology}/` (publishers) | `kafka`, `rabbitmq`, `nats`, `sqs`, `sns`, `google-pubsub`, `azure-service-bus`, `eventbridge`, `bullmq`, `redis-streams` |
+| `infrastructure/cache/{technology}/` | `redis`, `memcached`, `in-memory` |
+| `infrastructure/storage/{technology}/` | `s3`, `gcs`, `azure-blob`, `local` |
+| `infrastructure/mail/{technology}/` | `smtp`, `ses`, `sendgrid`, `resend` |
+| `transport/{protocol}/` | `rest`, `graphql`, `grpc`, `mcp`, `websocket`, `sse`, `cli`, `cron`, plus every messaging value above (consumers) |
+
+- `messaging`, `cache`, `storage` and `mail` are infrastructure categories for external technologies; each has a `{technology}/` level.
+- gardenia-api's `infrastructure/adapters/` is a different thing: adapters to another bounded context of the same application (for example `plant-qr.adapter.ts` calling the `qr` context). It has no technology level.
+- Renamed: `adapters/` becomes `infrastructure/contexts/{target-context}/`, because in hexagonal terms everything in `infrastructure` is an adapter. Example: `infrastructure/contexts/qr/plant-qr/plant-qr.adapter.ts`.
+- Third-party APIs: `infrastructure/apis/{provider}/{name}/{name}.adapter.ts` (for example `apis/gbif/plant-species-search/`). The application starts the call, so it is infrastructure (DDD-16). `{provider}` is a free value, since providers are unbounded; the rule only checks it is kebab-case.
+- `{target-context}` is not a closed list: the rule checks that `src/contexts/{target-context}/` exists, and that it is not the context the file lives in (a context never adapts to itself).
+- `cron` is inbound: a scheduler triggers the system, so it is transport (DDD-16).
+- Any other value is an error. Adding a value loosens the rule (`feat:`, minor), like DDD-3.
+- `transport/shared/` is a reserved value for pieces used by several protocols (for example `JwtAuthGuard`, used by `rest` controllers and `graphql` resolvers).
+- Only these kinds are allowed under `transport/shared/`: guards, decorators, strategies, constants, exception filters. Protocol-specific kinds (controllers, resolvers, mappers, DTOs, schemas, tools, consumers) are an error there, so `shared/` cannot become a catch-all. Example: `PlantRestMapper` lives in `transport/rest/`.
+- Replaces the `transport/http/` path used in early examples (DDD-15, DDD-16).
+- Decided 2026-11-28.
+
+Notes:
+
+- Builder: gardenia-api's builder has a singleton problem. The target design is the one used in the house-radar project. Reviewed 2026-11-28, see DDD-26.
+- View model: used as a read projection that may compute derived data, hence spec required.
+
+### DDD-10. Where derived read data is computed
+
+- Look at the inputs of the derived value:
+  - All inputs are stored state that only changes through a command (for example `displayName` from `name` and `speciesName`): compute it when the projection is built and store it.
+  - Any input lives outside stored state, such as the current time (for example `needsWatering` from `lastWateredAt` and `wateringIntervalDays`): compute it on read, inside the view model.
+- Reason: a stored value only refreshes when a command rebuilds the projection; a time-dependent value would go stale silently.
+- Decided 2026-11-28.
+
+### DDD-11. Domain never reads the clock
+
+- In `domain`, `Date.now()` and `new Date()` with no arguments are forbidden. The current time is passed in explicitly (for example `viewModel.needsWatering(now)`).
+- `new Date(value)` with an argument stays allowed: it parses a value, it does not read the clock.
+- Reason: specs stay deterministic without relying on Jest fake timers, which no lint rule can verify.
+- Decided 2026-11-28.
+
+### DDD-13. Every interface name starts with `I`
+
+- Applies to all interfaces, not only inputs (`IPlantCreateInput`, `IPlantCreateResult`, ...).
+- Enforced with `@typescript-eslint/naming-convention` (configuration only, no custom rule).
+- Belongs to the base entry point, not to `ddd`: it is a TypeScript naming convention, unrelated to DDD concepts. It therefore applies to every project, including React (`IButtonProps`).
+- Object-shaped `type` aliases are forbidden; use an `interface` instead (`@typescript-eslint/consistent-type-definitions` set to `interface`, auto-fixable).
+- Other `type` aliases (unions, primitive aliases, derived types) stay allowed and take no prefix:
+  - `type PlantEvent = IPlantCreated | IPlantDeleted;`
+  - `type Status = 'active' | 'archived';`
+  - `type ReadonlyPlant = Readonly<IPlant>;`
+- Decided 2026-11-28.
+
+### DDD-14. Layer import matrix
+
+Rows import from columns. Draft from the answer given 2026-11-28:
+
+| From \ To | domain | application | infrastructure | transport |
+|---|---|---|---|---|
+| domain | — | No | No | No |
+| application | Yes | — | No | No |
+| infrastructure | Yes | Yes | — | No |
+| transport | Yes | Yes | No | — |
+
+- Model: an onion, `domain` <- `application` <- `infrastructure` / `transport`. Dependencies only point inwards.
+- Importing inwards is always allowed (for example an infrastructure mapper using a domain builder).
+- The two outer layers never import each other, so transport cannot bypass the command/query bus by reaching a repository.
+- Application reaches infrastructure only through ports (interfaces in `application/ports/` or domain repository interfaces) wired by dependency injection.
+- Decided 2026-11-28. Revised the same day by DDD-16: the earlier `transport` → `infrastructure` allowlist (`guards/`, `decorators/`, `strategies/`) was removed.
+
+### DDD-16. `transport` is driving, `infrastructure` is driven
+
+- `transport`: the outside world starts the communication and the system reacts (HTTP controllers, GraphQL resolvers, guards, request decorators such as `@CurrentUser`, auth strategies, message queue consumers).
+- `infrastructure`: the application starts the communication with something external (database repositories, outgoing adapters, message queue publishers).
+- The technology does not decide the layer: a consumer and a publisher of the same RabbitMQ queue live in different layers.
+- Example path: `transport/shared/guards/{name}/{name}.guard.ts` (DDD-21).
+- Found while placing the refresh-token cookie constant (DDD-15): the cookie name is an HTTP detail and lives in `transport`; the guard that reads it therefore lives in `transport` too. The handler never needs the cookie name: it receives the token value through its input.
+- Decided 2026-11-28.
+
+### DDD-18. Each side only imports its own repositories
+
+- Files under `application/queries/` and `application/services/read/` must not import a path ending in `-write.repository`.
+- Detection uses the import path string (the `-write` suffix from DDD-3), not a folder.
+- The write side (`application/commands/`, `application/services/write/`) must not import a path ending in `-read.repository` either.
+- A command checks the data it needs through the write side: a `services/write/assert-{x}` service backed by the write repository (for example `assert-plant-name-available`, like gardenia-api's `assert-account-email-available`).
+- Rejected: dispatching a query from a command. The read model is updated after the write (from events), so it can be stale: two near-simultaneous renames to "Tomate" would both pass the check.
+- `application/commands/` and `application/services/write/` therefore never depend on the query bus or on `application/queries/`.
+- Decided 2026-11-28.
+
+### DDD-19. Names are `{entity}-{action}` everywhere
+
+- Every use-case-related name puts the entity first: commands (`plant-create`, `PlantCreateCommand`), queries (`plant-find-by-id`), inputs (`IPlantCreateInput`), results (`IPlantCreateResult`), DTOs, schemas and tools.
+- Reason: everything about one entity sorts together in the file explorer and autocomplete, and searching `plant-create` finds the whole path from DTO to handler.
+- Accepted cost: class names read less naturally in English (`PlantCreateCommand` instead of `CreatePlantCommand`).
+- Replaces gardenia-api's mix (`commands/create-plant/` vs `queries/plant-find-by-id/`, REST `create-plant.dto.ts`).
+- Decided 2026-11-28.
+
+### DDD-20. DTO names include the protocol
+
+- Response DTOs: `transport/{protocol}/dtos/{entity}-{protocol}-response/{entity}-{protocol}.response.dto.ts` (for example `plant-graphql.response.dto.ts`, `plant-rest.response.dto.ts`).
+- Request DTOs: `transport/{protocol}/dtos/{entity}-{action}-{protocol}-request/{entity}-{action}-{protocol}.request.dto.ts` (for example `plant-create-graphql.request.dto.ts`).
+- No grouping folders under `dtos/` (gardenia-api's `requests/`, `responses/` and per-entity folders such as `requests/plant/` go away): the `.request` / `.response` suffix already says it.
+- Reason: same as repositories in DDD-3; two files with the same name would make file search ambiguous.
+- Decided 2026-11-28.
+
+### DDD-15. Shared constants live in their own file
+
+- DDD itself says nothing about constants files; it says a value object protects its own invariants, so a limit such as a name's max length stays with the value object (for example `static readonly MAX_LENGTH = 100`).
+- A constant shared by several files goes in its own file.
+- ESLint analyses one file at a time, so "used in several files" is detected through `export`: an exported constant must live in a constants file; a non-exported one stays private to its file.
+- Rejected: detecting repeated values across files. It needs whole-project analysis (breaks ESLint caching and editor determinism), and equal values do not imply equal meaning.
+- A constant is an exported `const` initialised with a literal value (for example `export const REFRESH_TOKEN_COOKIE = 'refresh_token'`).
+- Exported functions are not constants (`export const toSlug = (value: string) => ...`); a shared helper like that belongs in a kit, not in a constants file.
+- Array and object literals made only of literals count as constants (`export const PLANT_STATUSES = ['active', 'archived'] as const`).
+- Anything initialised by a call is not a constant (`export const createPlantSchema = z.object(...)`): it follows the rules of its own kind (for example `transport/mcp/schemas/`).
+- Location: the constants file lives in the layer that owns the concept, under `{layer}/.../constants/{name}/{name}.constants.ts` (DDD-2).
+- Exactly one exported constant per file, named after the file. Example: `transport/shared/constants/refresh-token-cookie/refresh-token-cookie.constants.ts` exports only `REFRESH_TOKEN_COOKIE`.
+- Rejected: several related constants per file. "Related" cannot be checked by a rule; one per file is fully deterministic. Accepted cost: one folder and one file per constant.
+- Decided 2026-11-28.
+
+### DDD-22. `ddd` in frontend projects (in progress)
+
+- Frontend use-cases (today in `application/use-cases/`) behave as commands or queries, so the frontend uses `application/commands/` and `application/queries/` too.
+- A frontend handler persists or reads by calling the backend API. The application starts that communication, so the API client lives in `infrastructure` (DDD-16).
+- Pending: infrastructure category and technology list for API clients.
+
+Baseline observed in `sisques-labs/gardenia-web` (reviewed 2026-11-28):
+
+- Contexts live in `src/core/{context}/` (backend: `src/contexts/{context}/`). Shared code in `src/shared/{domain,infrastructure,presentation,lib,config}`.
+- Layers: `domain/`, `application/`, `infrastructure/`, `presentation/`. `presentation` plays the driving role that `transport` plays in the backend.
+- `application/`: `use-cases/{name}/{name}.use-case.ts` + spec, `interfaces/`, `ports/` (`plants.repository.port.ts`).
+- `infrastructure/repositories/graphql/`: `plants.gql.repository.ts`, plus `mutations/`, `queries/` and `responses/` with GraphQL documents.
+- `presentation/`: `components/`, `hooks/` (`use-{name}.hook.ts`), `screens/`, each in its own folder with `.spec.tsx` and `.stories.tsx`.
+- Naming is mixed here too: `create-plant.use-case.ts` vs `plant-create.mutation.ts`.
+- The driving layer keeps a meaningful name per project type: `transport` in backends, `presentation` in frontends. Neither name fits the other side (a resolver presents nothing; a form is not a transport).
+- `ddd` is a factory, `ddd({ drivingLayer })`, because `eslint-plugin-project-structure` receives its options when the config array is built; flat config `settings` are only readable by rules at lint time, too late for it. The factory also sets `settings.jsisques.drivingLayer` for the custom rules, so the value has a single source.
+- Framework entry points re-export a preconfigured `ddd`:
+  - `nestjs`: `export const ddd = () => coreDdd({ drivingLayer: 'transport' })`.
+  - `react`: `drivingLayer: 'presentation'`; `nextjs` re-exports the `react` one.
+- Usage: `import nestjs, { ddd } from '@jsisques/eslint-config/nestjs'; export default [...nestjs, ...ddd()];`
+- Projects without a framework call `ddd({ drivingLayer })` from `@jsisques/eslint-config/ddd`; the parameter is required (no default, which would fail silently in a frontend).
+- Dependency direction mirrors DDD-14: framework entry points depend on `ddd`, never the other way round.
+- Decided 2026-11-28. Revised the same day: replaces the first version, where framework entry points declared `drivingLayer` only through `settings`.
+
+### DDD-23. Bounded contexts live in `src/contexts/` everywhere
+
+- Backend and frontend both use `src/contexts/{context}/`. gardenia-web's `src/core/{context}/` is renamed.
+- Reason: unlike the driving layer, the different name had no meaning behind it.
+- Decided 2026-11-28.
+
+### DDD-24. Outside contexts: `src/shared/` and `src/core/` only
+
+- Test: would a business expert understand what it is?
+- `src/shared/`: shared kernel. Code with business meaning used by several contexts (for example `space-context`, `tenant-repository`). Layered like a context (`shared/domain/`, `shared/application/`, ...), so DDD-14 and DDD-16 apply unchanged.
+- `src/core/`: technical cross-cutting code with no business meaning (config, health, filters, observability, logging, framework decorators, MCP and messaging bootstrapping).
+- `src/support/` is removed; its content (logging) moves to `src/core/`. gardenia-api's `src/shared/decorators/` (NestJS decorators) also moves to `src/core/`.
+- Contexts may import from `src/shared/`.
+- `domain` (of a context or of `src/shared/`) never imports from `src/core/`: `core` holds framework code, and importing it would bypass NEST-2.
+- `application`, `infrastructure` and the driving layer may import from `src/core/` (for example a handler using the core logger). `application` already depends on the framework through NEST-1, so this adds no new coupling.
+- `src/core/` never imports from `src/contexts/`.
+- Composition root: files placed directly in `src/` (for example `main.ts`, `app.module.ts`) and directly in `src/contexts/` (for example `contexts.module.ts`) may import from anywhere. They wire the application; detection is by location, not by file name.
+- Context composition root: files placed directly in `src/contexts/{context}/` (for example `plants.module.ts`) may import from every layer of their own context. DDD-14 applies to files inside the layers, not to them.
+- `src/shared/` never imports from `src/contexts/`.
+
+### DDD-25. Imports between contexts
+
+- Only files under `infrastructure/contexts/{target}/` may import from another context, and only from `{target}`.
+- Allowed from the target context:
+  - command and query classes, inputs and results: `application/commands/**` and `application/queries/**` (`.command.ts`, `.query.ts`, `.input.ts`, `.result.ts`), to dispatch through the bus;
+  - its view models (`domain/view-models/**`) as type-only imports (`import type`), to read query results.
+- Never allowed: handlers, aggregates, value objects, repositories or any other file of the target context.
+- The adapter translates the target's view model into the caller's own one (anti-corruption layer, for example `PlantQrViewModel`), so the rest of the caller never sees the other context's model.
+- Accepted trade-off: a field rename in the target's view model breaks the adapter at compile time; that is the desired early signal.
+- Rejected for now: a public API file per context (`index.ts`), more ceremony for the same guarantee.
+- Decided 2026-11-28.
+- Decided 2026-11-28.
+
+### DDD-26. Builders
+
+Observed 2026-11-28:
+
+- gardenia-api `domain/builders/plant.builder.ts`: `@Injectable()` class extending `BaseBuilder<PlantAggregate, PlantViewModel>`, holding mutable fields (`_name`, `_spaceId`, ...) set by `with*()` methods, with `build()` (aggregate) and `buildViewModel()` (view model). NestJS providers are singletons by default, so one builder instance is shared by every caller.
+- house-radar `domain/builders/listing/`:
+  - `listing.builder.ts`: plain class extending `Builder<ListingAggregate>` (no decorator), `with*()` methods taking value objects, `requiredFields()` + `validate()`, `build()` returns only the aggregate.
+  - `listing-builder.factory.ts`: `ListingBuilderFactory implements IBuilderFactory<ListingBuilder>` with `create(): ListingBuilder { return new ListingBuilder(); }`, plus the DI token `LISTING_BUILDER_FACTORY_TOKEN`. The factory is what gets injected (`listings.module.ts`).
+  - `listing.builder.spec.ts`.
+
+Problem: a stateful builder registered as a singleton is shared by concurrent requests; one request's `with*()` calls overwrite another's before `build()`. It fails silently and only under concurrency, so tests rarely catch it.
+
+Decided (house-radar design):
+
+- A builder is a plain stateful class with no constructor parameters. A fresh instance is used per build.
+- A builder is never injected. Inject its factory instead: `{name}-builder.factory.ts` exports `{Name}BuilderFactory` with `create(): {Name}Builder` returning `new {Name}Builder()`. The factory holds no state.
+- Lint (`ddd`): a constructor parameter whose type name ends in `Builder` is an error; it must be the factory interface (`I{Name}BuilderFactory`).
+- `@Injectable()` on a builder is already impossible: builders live in `domain`, where NEST-2 forbids `@nestjs/*`.
+- `builders/{name}/` must contain `{name}.builder.ts`, `{name}-builder.factory.ts` and `{name}.builder.spec.ts`.
+- A builder builds one thing only. gardenia-api's `PlantBuilder` mixes both sides: `_species` and `_qr` are used only by `buildViewModel()`, never by `build()`. Aggregate builders build aggregates (house-radar design).
+- View models have no builder: they are built with `new {Name}ViewModel(props)` (DDD-8). An aggregate builder earns its place by generating ids and applying defaults for new aggregates (`ListingId.generate()`, `ListingStatus.active()`); a view model is built from data that already exists, so there is nothing to generate or default, and a builder would only add a class, a factory, a token and a spec.
+- Lint: `builders/` contains aggregate builders only; a builder whose `build()` returns a view model is an error.
+- Decided 2026-11-28.
+
+### DDD-12. Projections, event store and outbox (deferred)
+
+- Their design belongs to the kits, not to this package: see `../kits/README.md` (outside this repo).
+- Lint rules for them (folders, naming, imports) are defined once the kit design exists.

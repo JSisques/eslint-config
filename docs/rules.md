@@ -1,0 +1,114 @@
+# Rule catalog
+
+Status: draft (2026-11-28). Maps every decision to its entry point and to the tool that enforces it. Answers README Q3.
+
+Tool legend:
+
+- **config**: an existing ESLint rule, configuration only.
+- **ps/folder**, **ps/modules**, **ps/composition**: `eslint-plugin-project-structure` rules `folder-structure`, `independent-modules`, `file-composition`.
+- **custom**: a rule written inside this package.
+
+## base (`@jsisques/eslint-config`)
+
+| Decision | Rule | Tool |
+|---|---|---|
+| DDD-13 | Interface names start with `I` | config: `@typescript-eslint/naming-convention` |
+| DDD-13 | Object-shaped `type` aliases forbidden; use `interface` | config: `@typescript-eslint/consistent-type-definitions` (`interface`) |
+
+## ddd (`@jsisques/eslint-config/ddd`)
+
+### Structure
+
+| Decision | Rule | Tool |
+|---|---|---|
+| DDD-2 | One folder per artifact: `{kind}/{name}/{name}.{kind}.ts` | ps/folder |
+| DDD-1 | Value objects use `.vo.ts` | ps/folder |
+| DDD-3 | Grouping folders only from the closed list (`services/read|write`, `events/field-changed`) | ps/folder |
+| DDD-6 | Command folder has `.command`, `.input`, `.handler`, `.result`, `.handler.spec` | ps/folder (required siblings) |
+| DDD-6b | Query folder has `.query`, `.input`, `.handler`, `.handler.spec`; no `.result` | ps/folder |
+| DDD-7, DDD-9 | Spec required per kind (table) | ps/folder |
+| DDD-19 | `{entity}-{action}` names | ps/folder (name regex) |
+| DDD-20 | DTO names include protocol and `.request` / `.response`; no grouping under `dtos/` | ps/folder |
+| DDD-21 | Technology / protocol folders from closed lists; `transport/shared/` kinds limited; `apis/{provider}` kebab-case | ps/folder |
+| DDD-21 | `infrastructure/contexts/{target}/`: target exists and is not the own context | ps/folder, tree generated per context (confirmed by spike) |
+| DDD-23 | Contexts in `src/contexts/` | ps/folder |
+| DDD-24 | Outside contexts only `src/shared/` and `src/core/` | ps/folder |
+| DDD-26 | Builder folder has `.builder`, `-builder.factory`, `.builder.spec` | ps/folder |
+
+### Imports
+
+| Decision | Rule | Tool |
+|---|---|---|
+| DDD-14 | Layer matrix (onion; outer layers never import each other) | ps/modules |
+| DDD-18 | Read side never imports `-write.repository`; write side never imports `-read.repository`, `queries/` or the query bus | ps/modules |
+| DDD-24 | `core` and `shared` never import contexts; `domain` never imports `core`; composition roots exempt | ps/modules |
+| DDD-25 | Only `infrastructure/contexts/{target}/` imports another context, limited files, view models type-only | ps/modules + custom (type-only check) |
+
+### File contents
+
+| Decision | Rule | Tool |
+|---|---|---|
+| DDD-6, DDD-17 | `.command` / `.query`: one data-only class; `.input` / `.result`: one interface; `.handler`: one class with `execute` | ps/composition |
+| DDD-15 | Exported literal constants only in `.constants.ts`, exactly one per file, named after the file | ps/composition (confirmed by spike) |
+| DDD-5 | Query handlers return `PaginatedResult<...>` (by type name) | custom |
+| DDD-5 | No `services/read/assert-*` | ps/folder |
+| DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom |
+| DDD-11 | No `Date.now()` / argument-less `new Date()` in `domain` | config: `no-restricted-syntax` |
+| DDD-26 | No constructor parameter typed `*Builder`; `builders/` only builds aggregates | custom |
+| DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required | factory (config build time) |
+
+## nestjs (`@jsisques/eslint-config/nestjs`)
+
+| Decision | Rule | Tool |
+|---|---|---|
+| NEST-1 | Command handlers: `@CommandHandler` + `ICommandHandler`; query handlers: `@QueryHandler` + `IQueryHandler<Q, PaginatedResult<...>>` | custom |
+| NEST-2 | No `@nestjs/*` in `domain` | config: `no-restricted-imports` (files override) |
+| DDD-22 | Re-exports `ddd()` preconfigured with `drivingLayer: 'transport'` | factory |
+
+## react / nextjs
+
+| Decision | Rule | Tool |
+|---|---|---|
+| DDD-22 | `react` re-exports `ddd()` preconfigured with `drivingLayer: 'presentation'`; `nextjs` re-exports the `react` one | factory |
+| — | React-specific conventions | not defined yet |
+
+## Spike results (2026-11-28)
+
+Throwaway project linted with ESLint 9.39.5, typescript-eslint 8.74.0 and eslint-plugin-project-structure 3.14.6, with good and bad fixtures for each case. Valid fixtures produced no errors; each violation below was reported.
+
+| Case | Decision | Result |
+|---|---|---|
+| Command folder missing `.handler.spec.ts` | DDD-6 | ✅ `folder-structure` `enforceExistence` on the folder. Reported on the remaining files, so a commit that only deletes the spec is still caught by `eslint .` in CI (D6). |
+| File name not matching its folder (`plant-update/plant-rename.command.ts`) | DDD-2 | ✅ `enforceExistence` with `{node-name}` |
+| Grouping folder outside the list (`services/misc/`) | DDD-3 | ✅ `folder-structure` (`(read\|write)`) |
+| Unknown kind folder (`domain/repositories/` missing from the spike tree) | DDD-2 | ✅ every folder not in the tree is reported |
+| `.value-object.ts` | DDD-1 | ✅ `folder-structure` |
+| Command class with a method | DDD-17 | ✅ `file-composition`: methods count as nested `function`; allowing only `propertyDefinition` makes the class data-only |
+| Class / interface / constant named after the file | DDD-6, DDD-15 | ✅ `file-composition` `format: '{FileName}Command'` etc. with `filenamePartsToRemove: '.command'` (without it, `{FileName}` keeps `.command`) |
+| `domain` importing `infrastructure` | DDD-14 | ✅ `independent-modules` |
+| `transport` importing `infrastructure` | DDD-14 | ✅ |
+| Read service importing `-write.repository` | DDD-18 | ✅ inner pattern `[own domain, '!**/*-write.repository.ts']` |
+| `application` importing another context | DDD-25 | ✅ |
+| Adapter importing the target's aggregate | DDD-25 | ✅ |
+| Adapter `contexts/qr/` importing the `spaces` context | DDD-25 | ✅ because the config reads `src/contexts/*` at build time and generates one module per (context, target) pair |
+| Composition root importing another context | DDD-24 | ✅ when limited to `src/contexts/{own}/**` |
+| Exported constant inside a `.vo.ts`; private constant allowed | DDD-15 | ✅ `file-composition` `fileExport` |
+| Two constants in one `.constants.ts` | DDD-15 | ✅ `rootSelectorsLimits` |
+| `['active', 'archived'] as const` counts as a constant | DDD-15 | ✅ it is a `variable` |
+| Call result (`z.object(...)`) in a `.constants.ts` | DDD-15 | ✅ it is a `variableExpression`, rejected |
+| View model imported with `import type` only | DDD-25 | ❌ `independent-modules` does not distinguish type-only imports: a value import of the view model also passes. Needs a custom rule. |
+| Adapter to its own context (`plants/infrastructure/contexts/plants/`) | DDD-21 | ✅ when the folder tree is generated per context, with the target folder limited to `(qr\|spaces)` (every other existing context). With a generic `{kebab-case}` name it passed. |
+| Adapter to a context that does not exist (`contexts/qrr/`) | DDD-21 | ✅ same generated tree |
+| Adapter to another existing context (`contexts/spaces/`) | DDD-21 | ✅ accepted |
+
+Consequences:
+
+- The `ddd()` factory reads `src/contexts/*` when the config is built. Context names are therefore data for the generated rules, not hard-coded. Adding a context changes the generated rules on the next lint run; no cache issue for `eslint .` in CI.
+- The same build-time reading generates the folder tree per context, which is how DDD-21's "target exists and is not the own context" is enforced without a custom rule.
+- Rows marked `custom` for the type-only check stay custom; the rest of `ps/*` rows are confirmed for the cases tested.
+
+## Open issues
+
+- Not every `ps/*` row was exercised (for example DDD-20 DTO names, DDD-21 closed technology lists); they use the same mechanisms as the confirmed cases.
+- A project with a single context generates an empty target list; the factory must then omit `infrastructure/contexts/` entirely instead of emitting an empty pattern.
+- Initial severity follows D4: each rule ships as `warn` and is promoted to `error` in a later major.
