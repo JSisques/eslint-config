@@ -49,7 +49,11 @@ export function buildDdd(options: IInternalDddOptions): Linter.Config[] {
       name: '@jsisques/ddd/structure-astro',
       files: ['src/**/*.astro'],
       plugins: { 'project-structure': projectStructurePlugin as unknown as ESLint.Plugin },
-      rules: { 'project-structure/folder-structure': ['warn', folderStructure(resolved)] },
+      rules: {
+        'project-structure/folder-structure': ['warn', folderStructure(resolved)],
+        // Frontmatter imports of .astro components, screens and pages (DDD-29, DDD-30, ASTRO-5).
+        'project-structure/independent-modules': ['warn', independentModules(resolved)],
+      },
     },
     ...typeOnlyViewModels(resolved),
     noClockInDomain,

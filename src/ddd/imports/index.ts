@@ -158,7 +158,8 @@ function contextModules(base: string, label: string, options: IResolvedDddOption
 function routesModule(routes: string): Module {
   return {
     name: 'Framework routes',
-    pattern: `src/${routes}/**`,
+    // Next.js: every file in app/ (NEXT-1). Astro: only .astro pages; endpoints wait for Q9 (ASTRO-5).
+    pattern: routes === 'pages' ? `src/${routes}/**/*.astro` : `src/${routes}/**`,
     errorMessage: `NEXT-1/ASTRO-5: src/${routes} only imports presentation screens and layouts.`,
     allowImportsFrom: [
       `src/${routes}/**`,
