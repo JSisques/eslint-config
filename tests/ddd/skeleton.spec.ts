@@ -45,7 +45,7 @@ describe('src top level (DDD-23, DDD-24)', () => {
     'src/contexts/plants/application/ports/plant-notifier/plant-notifier.port.ts',
     'src/contexts/plants/infrastructure/constants/page-size/page-size.constants.ts',
     'src/contexts/plants/transport/shared/constants/cookie-name/cookie-name.constants.ts',
-    'src/shared/x.ts',
+    'src/shared/domain/enums/locale/locale.enum.ts',
     'src/core/x.ts',
   ])('accepts %s', async (filePath) => {
     expect(await lintIn(VALID, filePath)).toEqual([]);

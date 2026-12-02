@@ -14,18 +14,23 @@ const COMPOSITION_ROOT_FILE: FolderRule = { name: '{kebab-case}(.{kebab-case})?.
 /** Placeholder for a folder whose content a later rule set defines. */
 const anyContent = (name: string): FolderRule => ({ name, children: [] });
 
+function layers(options: IResolvedDddOptions, targets: string[]): FolderRule[] {
+  return [
+    domainLayer,
+    applicationLayer,
+    infrastructureLayer(options, targets),
+    // `presentation/` content is defined with DDD-27 and DDD-28 (T7.1).
+    options.drivingLayer === 'transport' ? transportLayer : anyContent('presentation'),
+  ];
+}
+
 function contextFolder(options: IResolvedDddOptions, name: string, targets: string[]): FolderRule {
-  return {
-    name,
-    children: [
-      COMPOSITION_ROOT_FILE,
-      domainLayer,
-      applicationLayer,
-      infrastructureLayer(options, targets),
-      // `presentation/` content is defined with DDD-27 and DDD-28 (T7.1).
-      options.drivingLayer === 'transport' ? transportLayer : anyContent('presentation'),
-    ],
-  };
+  return { name, children: [COMPOSITION_ROOT_FILE, ...layers(options, targets)] };
+}
+
+/** Shared kernel: layered like a context, never adapting to a context (DDD-24). */
+function sharedFolder(options: IResolvedDddOptions): FolderRule {
+  return { name: 'shared', children: layers(options, []) };
 }
 
 /**
@@ -52,7 +57,8 @@ export function folderStructure(options: IResolvedDddOptions): FolderStructureCo
     structure: [
       COMPOSITION_ROOT_FILE,
       { name: 'contexts', children: [COMPOSITION_ROOT_FILE, ...contextFolders(options)] },
-      anyContent('shared'),
+      sharedFolder(options),
+      // Technical cross-cutting code with no business meaning; free layout (DDD-24).
       anyContent('core'),
     ],
   });
