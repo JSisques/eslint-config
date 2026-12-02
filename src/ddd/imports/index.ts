@@ -32,14 +32,47 @@ function layerModules(base: string, label: string, options: IResolvedDddOptions)
   }));
 }
 
+/**
+ * Each CQRS side only imports its own repositories, detected by the `-read` / `-write` suffix
+ * (DDD-18). The write side never reaches `application/queries/`. These modules go before the
+ * generic application module because the first matching module wins.
+ */
+function cqrsModules(base: string, label: string): Module[] {
+  const application = `${base}/application`;
+  const sideImports = (forbiddenRepository: string, extraExclusion?: string): (string | string[])[] => [
+    [`${base}/domain/**`, `!**/*-${forbiddenRepository}.repository.ts`],
+    ['src/shared/domain/**', `!**/*-${forbiddenRepository}.repository.ts`],
+    extraExclusion ? [`${application}/**`, extraExclusion] : `${application}/**`,
+    'src/shared/application/**',
+  ];
+  return [
+    {
+      name: `${label} read side`,
+      pattern: [`${application}/queries/**`, `${application}/services/read/**`],
+      errorMessage: 'DDD-18: the read side never imports a -write.repository.',
+      allowImportsFrom: sideImports('write'),
+    },
+    {
+      name: `${label} write side`,
+      pattern: [`${application}/commands/**`, `${application}/services/write/**`],
+      errorMessage: 'DDD-18: the write side never imports a -read.repository or application/queries.',
+      allowImportsFrom: sideImports('read', `!${application}/queries/**`),
+    },
+  ];
+}
+
+function contextModules(base: string, label: string, options: IResolvedDddOptions): Module[] {
+  return [...cqrsModules(base, label), ...layerModules(base, label, options)];
+}
+
 export function independentModules(options: IResolvedDddOptions): IndependentModulesConfig {
   const contexts = readContexts(options.root);
   return createIndependentModules({
     // Anchors every pattern to `root`, whatever the consumer's tsconfig `baseUrl` says.
     pathAliases: { baseUrl: baseUrlFor(options.root), paths: {} },
     modules: [
-      ...contexts.flatMap((context) => layerModules(`src/contexts/${context}`, `Context ${context}`, options)),
-      ...layerModules('src/shared', 'Shared kernel', options),
+      ...contexts.flatMap((context) => contextModules(`src/contexts/${context}`, `Context ${context}`, options)),
+      ...contextModules('src/shared', 'Shared kernel', options),
     ],
   });
 }
