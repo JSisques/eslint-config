@@ -6,6 +6,7 @@ import type { FolderRule } from './artifact.js';
 import { applicationLayer } from './application.js';
 import { domainLayer } from './domain.js';
 import { infrastructureLayer } from './infrastructure.js';
+import { presentationLayer } from './presentation.js';
 import { transportLayer } from './transport.js';
 
 /** Files placed directly in `src/`, `src/contexts/` or a context folder wire the application (DDD-24). */
@@ -19,8 +20,7 @@ function layers(options: IResolvedDddOptions, targets: string[]): FolderRule[] {
     domainLayer,
     applicationLayer,
     infrastructureLayer(options, targets),
-    // `presentation/` content is defined with DDD-27 and DDD-28 (T7.1).
-    options.drivingLayer === 'transport' ? transportLayer : anyContent('presentation'),
+    options.drivingLayer === 'transport' ? transportLayer : presentationLayer,
   ];
 }
 
