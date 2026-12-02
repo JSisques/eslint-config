@@ -151,6 +151,23 @@ function contextModules(base: string, label: string, options: IResolvedDddOption
   ];
 }
 
+/**
+ * Routes are thin: the framework's routing folder only imports presentation screens and layouts,
+ * plus its own files (styles, metadata) and packages (NEXT-1, ASTRO-5, DDD-30).
+ */
+function routesModule(routes: string): Module {
+  return {
+    name: 'Framework routes',
+    pattern: `src/${routes}/**`,
+    errorMessage: `NEXT-1/ASTRO-5: src/${routes} only imports presentation screens and layouts.`,
+    allowImportsFrom: [
+      `src/${routes}/**`,
+      'src/contexts/*/presentation/{screens,layouts}/**',
+      'src/shared/presentation/{screens,layouts}/**',
+    ],
+  };
+}
+
 export function independentModules(options: IResolvedDddOptions): IndependentModulesConfig {
   const contexts = readContexts(options.root);
   return createIndependentModules({
@@ -168,6 +185,7 @@ export function independentModules(options: IResolvedDddOptions): IndependentMod
       ]),
       ...contextModules('src/shared', 'Shared kernel', options),
       coreModule,
+      ...(options.routes ? [routesModule(options.routes)] : []),
     ],
   });
 }

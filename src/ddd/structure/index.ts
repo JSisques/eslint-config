@@ -60,6 +60,8 @@ export function folderStructure(options: IResolvedDddOptions): FolderStructureCo
       sharedFolder(options),
       // Technical cross-cutting code with no business meaning; free layout (DDD-24).
       anyContent('core'),
+      // The framework's routing folder; its layout follows the framework (NEXT-1, ASTRO-5).
+      ...(options.routes ? [anyContent(options.routes)] : []),
     ],
   });
 }
