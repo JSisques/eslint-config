@@ -71,6 +71,34 @@ Third-party presets keep their upstream severities; the `warn`-first rollout app
 - No `pre-push` hook: with CI as the authoritative full check, it would only add time to every push.
 - Decided 2026-11-28.
 
+### D7. Release pipeline
+
+Same setup as `JSisques/agent-radar` (reviewed 2026-12-02):
+
+- `release-please.yml`, on pushes to `main`, runs `googleapis/release-please-action` (D4) with `release-please-config.json` and `.release-please-manifest.json`. It keeps a release PR open with the next version and changelog; merging it creates the tag and GitHub Release.
+- It authenticates with a `RELEASE_PLEASE_TOKEN` secret, not `GITHUB_TOKEN`: a release created with `GITHUB_TOKEN` does not trigger other workflows, so `publish.yml` would never run.
+- `publish.yml` publishes to npm (D5), decoupled from versioning. It runs on `release: published`, plus `workflow_dispatch` with a tag input to retry a failed publish. It checks out the tag, runs the checks, skips if that version is already on npm, and runs `npm publish --access public`.
+- Authentication: npm trusted publishing (OIDC), `id-token: write`. No `NPM_TOKEN` is stored, and every version gets provenance linking it to its commit and workflow run. The trusted publisher points to `publish.yml`.
+- Direct `npm publish`, not staged publishing: merging the release PR is the approval, and a second manual 2FA step would delay every release and hide it from Renovate until approved. Since npm defaults new trusted publishers to stage-only, `npm publish` must be allowed explicitly when configuring it.
+- Rejected: an `NPM_TOKEN` secret (has to be rotated, and a leak allows publishing malicious versions), and staged publishing.
+- Constraints from the npm docs ([trusted publishers](https://docs.npmjs.com/trusted-publishers), checked 2026-12-02):
+  - The trusted publisher is configured in the package settings on npmjs.com, so the package must exist first.
+  - The configuration names the workflow file (`.github/workflows/<file>.yml`); it must match exactly, and `repository.url` in `package.json` must match the GitHub repository.
+  - A new configuration expires unless its first successful publish happens within 2 days.
+  - Configurations created after 2026-09-03 allow only `npm stage publish` by default; direct `npm publish` must be enabled explicitly.
+  - Requires npm CLI 11.5.1 or later and Node 22.14.0 or later, on GitHub-hosted runners.
+- Decided 2026-12-02.
+
+### D8. Bootstrap and initial version
+
+- Bootstrap, done once by hand: publish a placeholder `@jsisques/eslint-config@0.0.0` from a local machine, configure the trusted publisher (D7), then set publishing access to "Require two-factor authentication and disallow tokens".
+- The release-please manifest starts at `0.0.0`; the first `feat:` releases `0.1.0` through the workflow.
+- Order matters because of the 2-day expiry (D7): publish the placeholder any time, but configure the trusted publisher only when the `0.1.0` release PR is ready to merge. If it expires, delete it and create a new one.
+- `release-please-config.json`: `release-type: node`, `include-component-in-tag: false`, `changelog-path: CHANGELOG.md`, as in agent-radar.
+- `bump-minor-pre-major: false`, unlike agent-radar: a `feat!:` bumps the major even in `0.x`, so D4 applies from the first release and a breaking change is never hidden in a minor. The first `feat!:` releases `1.0.0`.
+- Rejected: `bump-minor-pre-major: true` with a manual `1.0.0` (breaking changes in `0.x` would reach consumers as minors), and starting at `1.0.0`.
+- Decided 2026-12-02.
+
 ## Open questions
 
 - [x] Q1. Exact DDD folder structure (layers, module layout, naming): [ddd.md](./ddd.md). NestJS-specific rules: [nestjs.md](./nestjs.md).
