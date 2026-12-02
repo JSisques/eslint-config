@@ -18,7 +18,9 @@ A deterministic check that enforces my own conventions in every TypeScript proje
 
 ### D2. Distribution
 
-- One npm package, `@jsisques/eslint-config`, exporting ESLint 9 flat config arrays.
+- One npm package, `@jsisques/eslint-config`, exporting ESLint flat config arrays. Peer dependency `eslint: ^10`.
+- ESLint 10, not 9 (revised 2026-12-02): `eslint-plugin-astro` 2.x and later require ESLint 10. Accepted cost: `eslint-plugin-react` and `eslint-plugin-jsx-a11y` still declare peers up to ESLint 9, so `react` consumers may see peer warnings.
+- Source in TypeScript compiled to ESM with type declarations; pnpm in the repository (decided 2026-12-02).
 - Renovate opens a PR in each consuming project for every new version; that PR's CI shows what breaks before merge.
 
 ### D3. Layered entry points
