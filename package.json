@@ -48,11 +48,13 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@typescript-eslint/rule-tester": "^8.74.0",
     "eslint": "^10.16.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@typescript-eslint/utils": "^8.74.0",
     "eslint-plugin-project-structure": "^3.14.6",
     "typescript-eslint": "^8.74.0"
   }
