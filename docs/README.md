@@ -30,6 +30,7 @@ A deterministic check that enforces my own conventions in every TypeScript proje
 | `@jsisques/eslint-config/nestjs` | NestJS rules | Yes |
 | `@jsisques/eslint-config/react` | React and hooks rules | Yes |
 | `@jsisques/eslint-config/nextjs` | Next.js rules | Yes (through `react`) |
+| `@jsisques/eslint-config/astro` | Astro rules; composes with `react` for React islands | Yes |
 
 DDD is a way of working, not a framework, so it composes with any framework entry point:
 
@@ -52,6 +53,9 @@ Trade-off accepted: one package means one version. A rule that becomes `error` i
 | New rule as `warn` | `feat:` | minor |
 | Existing rule promoted to `error` | `feat!:` | major |
 | Rule fixed without becoming stricter | `fix:` | patch |
+| Third-party preset enabled, or plugin upgrade with stricter rules | `feat!:` | major |
+
+Third-party presets keep their upstream severities; the `warn`-first rollout applies only to my own rules (REACT-6, decided 2026-12-02).
 
 ### D5. Published to public npm
 
@@ -69,13 +73,16 @@ Trade-off accepted: one package means one version. A rule that becomes `error` i
 
 ## Open questions
 
-- [ ] Q1. Exact DDD folder structure (layers, module layout, naming). In progress: [ddd.md](./ddd.md). NestJS-specific rules: [nestjs.md](./nestjs.md).
-- [ ] Q2. Does `ddd` apply identically to frontend and backend, or does it need options? In progress: DDD-22 in [ddd.md](./ddd.md) (`ddd({ drivingLayer })` factory, re-exported preconfigured by each framework entry point).
-- [ ] Q3. Full list of conventions per entry point and the tool that enforces each. Draft: [rules.md](./rules.md).
+- [x] Q1. Exact DDD folder structure (layers, module layout, naming): [ddd.md](./ddd.md). NestJS-specific rules: [nestjs.md](./nestjs.md).
+- [x] Q2. Does `ddd` apply identically to frontend and backend, or does it need options? DDD-22 in [ddd.md](./ddd.md): `ddd({ drivingLayer })` factory, re-exported preconfigured by each framework entry point; `drivingLayer` also selects the `persistence/{protocol}` list.
+- [x] Q3. Full list of conventions per entry point and the tool that enforces each: [rules.md](./rules.md). Server code in frontend frameworks (Q9) and `.astro` stories (Q10) are deferred.
 - [x] Q4. Publish target: public npm (D5).
 - [x] Q5. Pre-commit and CI setup in consuming projects (D6).
-- [ ] Q6. React conventions for the `react` entry point (components, hooks, screens, stories). Pending, not started.
-- [ ] Q7. Custom rule for type-only view model imports between contexts (DDD-25), the only rule the plugin cannot express.
+- [x] Q6. React conventions for the `react` entry point: [react.md](./react.md) (REACT-2, REACT-6; the presentation structure rules moved to DDD-27 to DDD-30 so `astro` shares them). Next.js: [nextjs.md](./nextjs.md) (NEXT-1, NEXT-2; server code deferred to Q9).
+- [x] Q7. Type-only view model imports between contexts (DDD-25): `@typescript-eslint/no-restricted-imports` with `allowTypeImports`, generated per (context, target) pair; custom rule only as fallback. Pending: spike with relative paths and aliases (implementation phase).
+- [x] Q8. `astro` entry point: [astro.md](./astro.md) (ASTRO-1 to ASTRO-6). Endpoints and actions go with Q9; stories with Q10.
+- [ ] Q9. Server code in frontend frameworks: are Next.js route handlers (`app/**/route.ts`) and server actions (`'use server'`), and Astro endpoints (`src/pages/**/*.ts`) and actions, allowed, and if so, where do they live? Deferred (2026-12-02).
+- [ ] Q10. Stories for `.astro` artifacts: research Storybook support for Astro before requiring them (ASTRO-4). Deferred (2026-12-02). Options considered: forbid both (the backend is the only server), or allow them as thin delegates to `application`.
 
 ## Research notes
 
