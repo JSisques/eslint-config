@@ -3,6 +3,8 @@ import { projectStructurePlugin } from 'eslint-plugin-project-structure';
 import tseslint from 'typescript-eslint';
 
 import { type IDddOptions, resolveOptions } from './options.js';
+import { independentModules } from './imports/index.js';
+import { typeOnlyViewModels } from './imports/type-only.js';
 import { folderStructure } from './structure/index.js';
 
 export type { DrivingLayer, IDddOptions } from './options.js';
@@ -21,11 +23,17 @@ export function ddd(options: IDddOptions): Linter.Config[] {
       name: '@jsisques/ddd/structure',
       files: SOURCE_FILES,
       languageOptions: { parser: tseslint.parser as Linter.Parser },
-      plugins: { 'project-structure': projectStructurePlugin as unknown as ESLint.Plugin },
+      plugins: {
+        'project-structure': projectStructurePlugin as unknown as ESLint.Plugin,
+        // Same plugin object as base, so composing both never redefines the plugin.
+        '@typescript-eslint': tseslint.plugin as unknown as ESLint.Plugin,
+      },
       settings: { jsisques: { drivingLayer: resolved.drivingLayer } },
       rules: {
         'project-structure/folder-structure': ['warn', folderStructure(resolved)],
+        'project-structure/independent-modules': ['warn', independentModules(resolved)],
       },
     },
+    ...typeOnlyViewModels(resolved),
   ];
 }

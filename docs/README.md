@@ -109,7 +109,7 @@ Same setup as `JSisques/agent-radar` (reviewed 2026-12-02):
 - [x] Q4. Publish target: public npm (D5).
 - [x] Q5. Pre-commit and CI setup in consuming projects (D6).
 - [x] Q6. React conventions for the `react` entry point: [react.md](./react.md) (REACT-2, REACT-6; the presentation structure rules moved to DDD-27 to DDD-30 so `astro` shares them). Next.js: [nextjs.md](./nextjs.md) (NEXT-1, NEXT-2; server code deferred to Q9).
-- [x] Q7. Type-only view model imports between contexts (DDD-25): `@typescript-eslint/no-restricted-imports` with `allowTypeImports`, generated per (context, target) pair; custom rule only as fallback. Pending: spike with relative paths and aliases (implementation phase).
+- [x] Q7. Type-only view model imports between contexts (DDD-25): `@typescript-eslint/no-restricted-imports` with `allowTypeImports`, generated per (context, target) pair; custom rule only as fallback. Spike done 2026-12-02: relative paths and tsconfig aliases (`@/contexts/...`) are both caught, so no custom rule is needed.
 - [x] Q8. `astro` entry point: [astro.md](./astro.md) (ASTRO-1 to ASTRO-6). Endpoints and actions go with Q9; stories with Q10.
 - [ ] Q9. Server code in frontend frameworks: are Next.js route handlers (`app/**/route.ts`) and server actions (`'use server'`), and Astro endpoints (`src/pages/**/*.ts`) and actions, allowed, and if so, where do they live? Deferred (2026-12-02).
 - [ ] Q10. Stories for `.astro` artifacts: research Storybook support for Astro before requiring them (ASTRO-4). Deferred (2026-12-02). Options considered: forbid both (the backend is the only server), or allow them as thin delegates to `application`.
