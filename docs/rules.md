@@ -42,7 +42,7 @@ Tool legend:
 | DDD-14 | Layer matrix (onion; outer layers never import each other) | ps/modules |
 | DDD-18 | Read side never imports `-write.repository`; write side never imports `-read.repository`, `queries/` or the query bus | ps/modules |
 | DDD-24 | `core` and `shared` never import contexts; `domain` never imports `core`; composition roots exempt | ps/modules |
-| DDD-25 | Only `infrastructure/contexts/{target}/` imports another context, limited files, view models type-only | ps/modules + `@typescript-eslint/no-restricted-imports` (`allowTypeImports`, generated per pair; custom only if the spike fails) |
+| DDD-25 | Only `infrastructure/contexts/{target}/` imports another context, limited files, view models type-only | ps/modules + `@typescript-eslint/no-restricted-imports` (`allowTypeImports`, generated per pair; confirmed with relative paths and aliases, 2026-12-02) |
 
 ### File contents
 
@@ -129,6 +129,8 @@ Consequences:
 
 ## Open issues
 
+- `independent-modules` resolves paths from the folder that holds its `node_modules`, and turns off its tsconfig detection when `pathAliases` is given. The factory therefore passes a `baseUrl` relative to that folder and copies the project's tsconfig `paths` (implementation, 2026-12-02).
+- DDD-18's "the write side never depends on the query bus" cannot be expressed with `independent-modules` (the bus is a named import from a package); `nestjs` covers it with `no-restricted-imports`.
 - Not every `ps/*` row was exercised (for example DDD-20 DTO names, DDD-21 closed technology lists); they use the same mechanisms as the confirmed cases.
 - A project with a single context generates an empty target list; the factory must then omit `infrastructure/contexts/` entirely instead of emitting an empty pattern.
 - Initial severity follows D4: each rule ships as `warn` and is promoted to `error` in a later major.

@@ -2,6 +2,7 @@ import { createIndependentModules, type IndependentModulesConfig } from 'eslint-
 
 import { readContexts } from '../contexts.js';
 import type { IResolvedDddOptions } from '../options.js';
+import { readPathAliases } from './aliases.js';
 import { baseUrlFor } from './plugin-root.js';
 
 type Module = IndependentModulesConfig['modules'][number];
@@ -89,6 +90,29 @@ function cqrsModules(base: string, label: string): Module[] {
   ];
 }
 
+/**
+ * Only `infrastructure/contexts/{target}/` imports another context, and only from `{target}`:
+ * its command and query classes, inputs and results, plus its view models (DDD-25). View models
+ * must be type-only, which independent-modules cannot see: `typeOnlyViewModels` covers it.
+ */
+function adapterModules(context: string, targets: string[]): Module[] {
+  const base = `src/contexts/${context}`;
+  return targets.map((target) => ({
+    name: `Context ${context} adapters to ${target}`,
+    pattern: `${base}/infrastructure/contexts/${target}/**`,
+    errorMessage: `DDD-25: an adapter to ${target} only imports its commands, queries, inputs, results and view models.`,
+    allowImportsFrom: [
+      `${base}/domain/**`,
+      `${base}/application/**`,
+      `${base}/infrastructure/**`,
+      'src/shared/{domain,application,infrastructure}/**',
+      CORE,
+      `src/contexts/${target}/application/{commands,queries}/**/*.{command,query,input,result}.ts`,
+      `src/contexts/${target}/domain/view-models/**`,
+    ],
+  }));
+}
+
 function contextModules(base: string, label: string, options: IResolvedDddOptions): Module[] {
   return [...cqrsModules(base, label), ...layerModules(base, label, options)];
 }
@@ -97,11 +121,15 @@ export function independentModules(options: IResolvedDddOptions): IndependentMod
   const contexts = readContexts(options.root);
   return createIndependentModules({
     // Anchors every pattern to `root`, whatever the consumer's tsconfig `baseUrl` says.
-    pathAliases: { baseUrl: baseUrlFor(options.root), paths: {} },
+    pathAliases: { baseUrl: baseUrlFor(options.root), paths: readPathAliases(options.root) },
     modules: [
       // Files directly in `src/` and `src/contexts/` wire the application: no module, so no limits.
       ...contexts.flatMap((context) => [
         compositionRootModule(`src/contexts/${context}`, `Context ${context}`),
+        ...adapterModules(
+          context,
+          contexts.filter((other) => other !== context),
+        ),
         ...contextModules(`src/contexts/${context}`, `Context ${context}`, options),
       ]),
       ...contextModules('src/shared', 'Shared kernel', options),
