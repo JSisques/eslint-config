@@ -39,10 +39,25 @@ const apisFolder: FolderRule = {
   children: [{ name: '{kebab-case}', children: [artifactFolder({ suffix: 'adapter', spec: true })] }],
 };
 
-export function infrastructureLayer(options: IResolvedDddOptions): FolderRule {
+/**
+ * Adapters to other contexts of the same application: `contexts/{target}/` where `{target}` exists
+ * and is not the own context (DDD-21). Omitted entirely when there is no other context.
+ */
+function contextsFolder(targets: string[]): FolderRule[] {
+  if (targets.length === 0) return [];
+  return [
+    {
+      name: 'contexts',
+      children: targets.map((target) => ({ name: target, children: [artifactFolder({ suffix: 'adapter', spec: true })] })),
+    },
+  ];
+}
+
+export function infrastructureLayer(options: IResolvedDddOptions, targets: string[] = []): FolderRule {
   return {
     name: 'infrastructure',
     children: [
+      ...contextsFolder(targets),
       { name: 'persistence', children: persistenceList(options.drivingLayer).map(persistenceTechnology) },
       technologyCategory('messaging', MESSAGING, 'publisher'),
       technologyCategory('cache', CACHE, 'cache'),
