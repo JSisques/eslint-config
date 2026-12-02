@@ -2,7 +2,7 @@ import type { ESLint, Linter } from 'eslint';
 import { projectStructurePlugin } from 'eslint-plugin-project-structure';
 import tseslint from 'typescript-eslint';
 
-import { type IDddOptions, resolveOptions } from './options.js';
+import { type IDddOptions, type IInternalDddOptions, resolveOptions } from './options.js';
 import { noClockInDomain } from './contents/clock.js';
 import { fileComposition } from './contents/index.js';
 import { customRules } from './custom-rules.js';
@@ -19,6 +19,11 @@ const SOURCE_FILES = ['src/**/*.ts', 'src/**/*.tsx', 'src/**/*.mts', 'src/**/*.c
  * Reads `src/contexts/*` when the config is built, so context names are data, not hard-coded.
  */
 export function ddd(options: IDddOptions): Linter.Config[] {
+  return buildDdd(options);
+}
+
+/** Framework entry points pass internal options (`routes`) on top of the public ones. */
+export function buildDdd(options: IInternalDddOptions): Linter.Config[] {
   const resolved = resolveOptions(options);
 
   return [
