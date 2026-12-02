@@ -48,6 +48,34 @@ const handlerFile: FileRules = {
   ],
 };
 
+/**
+ * A constants file exports exactly one literal constant named after the file (DDD-15). Arrays and
+ * objects of literals count as `variable`; call results are `variableExpression` and are rejected.
+ */
+const constantsFile: FileRules = {
+  filePattern: 'src/**/*.constants.ts',
+  allowOnlySpecifiedSelectors: true,
+  rootSelectorsLimits: [{ selector: 'variable', limit: 1 }],
+  rules: [{ selector: 'variable', scope: 'fileExport', format: '{FILE_NAME}', filenamePartsToRemove: '.constants' }],
+};
+
+/**
+ * Anywhere else an exported literal constant is an error: shared constants need their own file
+ * (DDD-15). Every other export kind stays allowed, and non-exported constants stay private.
+ */
+const noExportedConstants: FileRules = {
+  filePattern: 'src/**/*.{ts,tsx,mts,cts}',
+  allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
+  rules: [
+    {
+      selector: ['class', 'function', 'arrowFunction', 'type', 'interface', 'enum', 'variableExpression'],
+      scope: 'fileExport',
+      // The plugin defaults to {camelCase}; naming is not this rule's concern, only what is exported.
+      format: ['{camelCase}', '{PascalCase}', '{SNAKE_CASE}'],
+    },
+  ],
+};
+
 export function fileComposition(options: IResolvedDddOptions): FileCompositionConfig {
   return createFileComposition({
     projectRoot: options.root,
@@ -57,6 +85,9 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       singleInterface('{commands,queries}', 'input', 'Input'),
       singleInterface('commands', 'result', 'Result'),
       handlerFile,
+      constantsFile,
+      // Last: the first matching file rule wins.
+      noExportedConstants,
     ],
   });
 }
