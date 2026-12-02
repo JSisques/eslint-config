@@ -7,8 +7,16 @@ export const TYPESCRIPT_FILES = ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'];
  * Base entry point (D3): typescript-eslint `recommended` with upstream severities,
  * plus the TypeScript naming conventions of DDD-13 (own rules ship as `warn`, D4).
  */
+/** JS and TS sources, including script blocks that parsers extract as `file.astro/0.ts`. */
+export const SCRIPT_FILES = ['**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'];
+
 export const base: Linter.Config[] = [
-  ...(tseslint.configs.recommended as Linter.Config[]),
+  // typescript-eslint sets its parser without `files`. Unscoped, it would override the parser of
+  // `.astro` files whenever base appears again after `astro`, as in `[...astro, ...react]` (ASTRO-1).
+  ...(tseslint.configs.recommended as Linter.Config[]).map((config) => ({
+    ...config,
+    files: config.files ?? SCRIPT_FILES,
+  })),
   {
     name: '@jsisques/base/conventions',
     files: TYPESCRIPT_FILES,
