@@ -8,8 +8,8 @@ Status: draft. Rules for the `@jsisques/eslint-config/nextjs` entry point, which
 
 - Files in `src/app/` (`page.tsx`, `layout.tsx`, `route.ts`, and the other Next.js special files) only import `screens` and `layouts` from `presentation`, plus Next.js metadata.
 - No logic and no loose components in `app/`: it is wiring; all UI lives in the contexts or in `src/shared/presentation/`.
-- This is the "only the framework's routing imports screens" side of REACT-5.
-- App-wide providers are mounted by a root layout in `presentation` (REACT-5), which `app/layout.tsx` imports; `app/` never imports providers directly.
+- This is the "only the framework's routing imports screens" side of DDD-30.
+- App-wide providers are mounted by a root layout in `presentation` (DDD-30), which `app/layout.tsx` imports; `app/` never imports providers directly.
 - Rejected: also allowing `providers`, and leaving `app/` unrestricted.
 - Decided 2026-12-02.
 

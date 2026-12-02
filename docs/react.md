@@ -4,26 +4,22 @@ Status: draft. Rules for the `@jsisques/eslint-config/react` entry point, also i
 
 Baseline: `sisques-labs/gardenia-web` (see DDD-22 in [ddd.md](./ddd.md)).
 
+## Moved to `ddd`
+
+On 2026-12-02 the presentation structure rules moved to [ddd.md](./ddd.md), because they depend on the `presentation` layer, not on React, and `astro` needs them too (ASTRO-3). IDs kept for history:
+
+| Old ID | New ID | Rule |
+|---|---|---|
+| REACT-1 | DDD-27 | Closed list of `presentation` grouping folders |
+| REACT-3 | DDD-28 | Main file suffix per kind |
+| REACT-4 | DDD-29 | Only hooks and stores import `application` |
+| REACT-5 | DDD-30 | Import direction between presentation kinds |
+
 ## Decisions
-
-### REACT-1. Grouping folders in `presentation` come from a closed list
-
-| Folder | Holds |
-|---|---|
-| `components/` | Reusable UI components |
-| `hooks/` | Custom hooks |
-| `screens/` | The view bound to a route; the framework's routing only imports screens |
-| `layouts/` | Wrappers shared by several screens |
-| `providers/` | React context providers |
-| `stores/` | Client state stores |
-
-- Applies to `presentation/` in every context and in `src/shared/presentation/`.
-- Any other folder is an error. Adding a value loosens the rule (`feat:`, minor), like DDD-3.
-- Decided 2026-12-02.
 
 ### REACT-2. Required files per presentation artifact
 
-Each artifact has its own folder (DDD-2). Next to the main file:
+Each artifact has its own folder (DDD-2). Next to the main file (names: DDD-28):
 
 | Kind | Spec | Story |
 |---|---|---|
@@ -34,50 +30,9 @@ Each artifact has its own folder (DDD-2). Next to the main file:
 | `hooks` | `.spec.ts` | — |
 | `stores` | `.spec.ts` | — |
 
+- Applies to `.tsx` artifacts; `.astro` artifacts follow ASTRO-4.
 - Hooks and stores render nothing, so a story would be artificial; providers are tested by rendering, but have no visual state to catalogue.
 - Rejected: spec and story for every kind (as in gardenia-web), and spec only (Storybook coverage would no longer be guaranteed).
-- Main file names: REACT-3.
-- Decided 2026-12-02.
-
-### REACT-3. Main file names carry a suffix per kind
-
-| Kind | Folder | Main file |
-|---|---|---|
-| `components` | `components/{name}/` | `{name}.component.tsx` |
-| `screens` | `screens/{name}/` | `{name}.screen.tsx` |
-| `layouts` | `layouts/{name}/` | `{name}.layout.tsx` |
-| `providers` | `providers/{name}/` | `{name}.provider.tsx` |
-| `hooks` | `hooks/use-{name}/` | `use-{name}.hook.ts` |
-| `stores` | `stores/{name}/` | `{name}.store.ts` |
-
-- Spec and story files share the main file's base name (`{name}.component.spec.tsx`, `{name}.component.stories.tsx`).
-- Same convention as the backend suffixes (`.vo.ts`, `.handler.ts`); keeps the existing `use-{name}.hook.ts` from gardenia-web.
-- Rejected: no suffix (`{name}.tsx`), with the kind given only by the folder.
-- Decided 2026-12-02.
-
-### REACT-4. Only hooks and stores import `application`
-
-- Within `presentation`, only `hooks/` and `stores/` may import from `application` (commands, queries and their handlers). They are the boundary between the UI and the use cases.
-- `components/`, `screens/`, `layouts/` and `providers/` reach `application` only through hooks or stores.
-- Narrows DDD-14 inside the driving layer; the layer matrix itself is unchanged.
-- Rejected: also letting screens call handlers (logic split between screens and hooks), and no restriction inside `presentation`.
-- Decided 2026-12-02.
-
-### REACT-5. Import direction between presentation kinds
-
-| From | May import |
-|---|---|
-| `screens` | `layouts`, `components`, `hooks`, `stores`, `providers` |
-| `layouts` | `components`, `hooks`, `providers` |
-| `components` | `components`, `hooks` |
-| `hooks` | `hooks`, `stores` |
-| `providers` | `hooks`, `stores` (a provider exposes state to its subtree and renders no UI of its own) |
-| `stores` | — (only `application`, REACT-4) |
-
-- Nothing in `presentation` imports `screens`; only the framework's routing does (for example Next.js `app/`).
-- Prevents cycles and components that depend on pages or layouts.
-- Layouts mount providers: app-wide providers (theme, session, query client) live in a root layout, for example `src/shared/presentation/layouts/root/`, which the framework's root route imports (NEXT-1). Added 2026-12-02.
-- Rejected: only forbidding imports of `screens`, and no rules inside `presentation`.
 - Decided 2026-12-02.
 
 ### REACT-6. Third-party plugins

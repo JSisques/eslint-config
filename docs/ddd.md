@@ -392,6 +392,7 @@ Baseline observed in `sisques-labs/gardenia-web` (reviewed 2026-11-28):
 - Framework entry points re-export a preconfigured `ddd`:
   - `nestjs`: `export const ddd = () => coreDdd({ drivingLayer: 'transport' })`.
   - `react`: `drivingLayer: 'presentation'`; `nextjs` re-exports the `react` one.
+  - `astro`: `drivingLayer: 'presentation'` (ASTRO-2, added 2026-12-02).
 - Usage: `import nestjs, { ddd } from '@jsisques/eslint-config/nestjs'; export default [...nestjs, ...ddd()];`
 - Projects without a framework call `ddd({ drivingLayer })` from `@jsisques/eslint-config/ddd`; the parameter is required (no default, which would fail silently in a frontend).
 - Dependency direction mirrors DDD-14: framework entry points depend on `ddd`, never the other way round.
@@ -453,6 +454,72 @@ Decided (house-radar design):
 - View models have no builder: they are built with `new {Name}ViewModel(props)` (DDD-8). An aggregate builder earns its place by generating ids and applying defaults for new aggregates (`ListingId.generate()`, `ListingStatus.active()`); a view model is built from data that already exists, so there is nothing to generate or default, and a builder would only add a class, a factory, a token and a spec.
 - Lint: `builders/` contains aggregate builders only; a builder whose `build()` returns a view model is an error.
 - Decided 2026-11-28.
+
+### DDD-27. Grouping folders in `presentation` come from a closed list
+
+Applies only when `drivingLayer` is `'presentation'` (DDD-22). Moved from REACT-1 on 2026-12-02 so that every frontend framework (`react`, `nextjs`, `astro`) shares it.
+
+| Folder | Holds |
+|---|---|
+| `components/` | Reusable UI components |
+| `hooks/` | Custom hooks |
+| `screens/` | The view bound to a route; the framework's routing only imports screens |
+| `layouts/` | Wrappers shared by several screens |
+| `providers/` | Context providers |
+| `stores/` | Client state stores |
+
+- Applies to `presentation/` in every context and in `src/shared/presentation/`.
+- Any other folder is an error. Adding a value loosens the rule (`feat:`, minor), like DDD-3.
+- A framework without hooks or providers (a pure Astro site) simply does not use those folders.
+- Decided 2026-12-02.
+
+### DDD-28. Presentation main file names carry a suffix per kind
+
+Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-3 on 2026-12-02.
+
+| Kind | Folder | Main file |
+|---|---|---|
+| `components` | `components/{name}/` | `{name}.component.{tsx,astro}` |
+| `screens` | `screens/{name}/` | `{name}.screen.{tsx,astro}` |
+| `layouts` | `layouts/{name}/` | `{name}.layout.{tsx,astro}` |
+| `providers` | `providers/{name}/` | `{name}.provider.tsx` |
+| `hooks` | `hooks/use-{name}/` | `use-{name}.hook.ts` |
+| `stores` | `stores/{name}/` | `{name}.store.ts` |
+
+- The allowed extension is the framework's component format; the factory accepts both, since an Astro project with React islands has both.
+- Spec and story files share the main file's base name (`{name}.component.spec.tsx`, `{name}.component.stories.tsx`). Which ones are required is framework-specific (REACT-2, ASTRO-4).
+- Same convention as the backend suffixes (`.vo.ts`, `.handler.ts`); keeps the existing `use-{name}.hook.ts` from gardenia-web.
+- Rejected: no suffix (`{name}.tsx`), with the kind given only by the folder.
+- Decided 2026-12-02.
+
+### DDD-29. Only hooks and stores import `application`
+
+Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-4 on 2026-12-02.
+
+- Within `presentation`, only `hooks/` and `stores/` may import from `application` (commands, queries and their handlers). They are the boundary between the UI and the use cases.
+- `components/`, `screens/`, `layouts/` and `providers/` reach `application` only through hooks or stores.
+- Narrows DDD-14 inside the driving layer; the layer matrix itself is unchanged.
+- Rejected: also letting screens call handlers (logic split between screens and hooks), and no restriction inside `presentation`.
+- Decided 2026-12-02.
+
+### DDD-30. Import direction between presentation kinds
+
+Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026-12-02.
+
+| From | May import |
+|---|---|
+| `screens` | `layouts`, `components`, `hooks`, `stores`, `providers` |
+| `layouts` | `components`, `hooks`, `providers` |
+| `components` | `components`, `hooks` |
+| `hooks` | `hooks`, `stores` |
+| `providers` | `hooks`, `stores` (a provider exposes state to its subtree and renders no UI of its own) |
+| `stores` | — (only `application`, DDD-29) |
+
+- Nothing in `presentation` imports `screens`; only the framework's routing does (Next.js `app/`, Astro `src/pages/`).
+- Prevents cycles and components that depend on pages or layouts.
+- Layouts mount providers: app-wide providers (theme, session, query client) live in a root layout, for example `src/shared/presentation/layouts/root/`, which the framework's root route imports (NEXT-1).
+- Rejected: only forbidding imports of `screens`, and no rules inside `presentation`.
+- Decided 2026-12-02.
 
 ### DDD-12. Projections, event store and outbox (deferred)
 
