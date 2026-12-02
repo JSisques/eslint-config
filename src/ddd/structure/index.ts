@@ -6,6 +6,7 @@ import type { FolderRule } from './artifact.js';
 import { applicationLayer } from './application.js';
 import { domainLayer } from './domain.js';
 import { infrastructureLayer } from './infrastructure.js';
+import { transportLayer } from './transport.js';
 
 /** Files placed directly in `src/`, `src/contexts/` or a context folder wire the application (DDD-24). */
 const COMPOSITION_ROOT_FILE: FolderRule = { name: '{kebab-case}(.{kebab-case})?.(ts|tsx)' };
@@ -21,7 +22,8 @@ function contextFolder(options: IResolvedDddOptions, name: string, targets: stri
       domainLayer,
       applicationLayer,
       infrastructureLayer(options, targets),
-      anyContent(options.drivingLayer),
+      // `presentation/` content is defined with DDD-27 and DDD-28 (T7.1).
+      options.drivingLayer === 'transport' ? transportLayer : anyContent('presentation'),
     ],
   };
 }
