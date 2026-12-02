@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.0 (2026-12-02)
+
+
+### Features
+
+* add astro entry point ([#15](https://github.com/JSisques/eslint-config/issues/15)) ([862eeaf](https://github.com/JSisques/eslint-config/commit/862eeaf65cc8ad10308797dbc3da60502195a052))
+* add base entry point with typescript-eslint and interface naming rules ([#4](https://github.com/JSisques/eslint-config/issues/4)) ([4cf1720](https://github.com/JSisques/eslint-config/commit/4cf172062d9cd67b38d656e517a3c2ad6a006f02))
+* add custom ddd rules ([#10](https://github.com/JSisques/eslint-config/issues/10)) ([07566fc](https://github.com/JSisques/eslint-config/commit/07566fc6d8a254682a6475dd8d4d04873ca83fa2))
+* add ddd entry point with folder structure rules ([#7](https://github.com/JSisques/eslint-config/issues/7)) ([7e0c644](https://github.com/JSisques/eslint-config/commit/7e0c644c15d8631f6aee1535afdecae14396fb98))
+* add ddd file content rules ([#9](https://github.com/JSisques/eslint-config/issues/9)) ([e167c3e](https://github.com/JSisques/eslint-config/commit/e167c3ed8d47ecf7578977541cb9cb72d77ba73c))
+* add ddd import rules ([#8](https://github.com/JSisques/eslint-config/issues/8)) ([aa3ea70](https://github.com/JSisques/eslint-config/commit/aa3ea702479096552384969b082573a007f7bf8e))
+* add ddd presentation rules ([#11](https://github.com/JSisques/eslint-config/issues/11)) ([6bbba79](https://github.com/JSisques/eslint-config/commit/6bbba795198e21aab54d4dc4e3791754342831dd))
+* add nestjs entry point ([#12](https://github.com/JSisques/eslint-config/issues/12)) ([2b1a435](https://github.com/JSisques/eslint-config/commit/2b1a435dc696b07658e6fc18bba3b32c6e511d1d))
+* add nextjs entry point ([#14](https://github.com/JSisques/eslint-config/issues/14)) ([ff79e64](https://github.com/JSisques/eslint-config/commit/ff79e64b782c21d5aa57e3f13aa3620931eb0bc5))
+* add react entry point ([#13](https://github.com/JSisques/eslint-config/issues/13)) ([86eada2](https://github.com/JSisques/eslint-config/commit/86eada28f378670867e6847e84bf4e1bbc854ce9))
