@@ -43,7 +43,7 @@ describe('src top level (DDD-23, DDD-24)', () => {
     'src/contexts/plants/plants.module.ts',
     'src/contexts/plants/domain/enums/plant-status/plant-status.enum.ts',
     'src/contexts/plants/application/ports/plant-notifier/plant-notifier.port.ts',
-    'src/contexts/plants/infrastructure/x.ts',
+    'src/contexts/plants/infrastructure/constants/page-size/page-size.constants.ts',
     'src/contexts/plants/transport/x.ts',
     'src/shared/x.ts',
     'src/core/x.ts',
