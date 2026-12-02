@@ -38,6 +38,14 @@ export function ddd(options: IDddOptions): Linter.Config[] {
         'project-structure/file-composition': ['warn', fileComposition(resolved)],
       },
     },
+    {
+      // folder-structure only reads the path, so `.astro` files get it without a parser here:
+      // eslint-plugin-astro provides one, and setting ours would override it (ASTRO-3, ASTRO-4).
+      name: '@jsisques/ddd/structure-astro',
+      files: ['src/**/*.astro'],
+      plugins: { 'project-structure': projectStructurePlugin as unknown as ESLint.Plugin },
+      rules: { 'project-structure/folder-structure': ['warn', folderStructure(resolved)] },
+    },
     ...typeOnlyViewModels(resolved),
     noClockInDomain,
     ...customRules(),
