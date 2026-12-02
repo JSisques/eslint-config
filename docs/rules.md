@@ -1,6 +1,6 @@
 # Rule catalog
 
-Status: draft (2026-11-28). Maps every decision to its entry point and to the tool that enforces it. Answers README Q3.
+Status: implemented (2026-12-02, first drafted 2026-11-28). Maps every decision to its entry point and to the tool that enforces it. Answers README Q3.
 
 Tool legend:
 
@@ -23,7 +23,7 @@ Tool legend:
 |---|---|---|
 | DDD-2 | One folder per artifact: `{kind}/{name}/{name}.{kind}.ts` | ps/folder |
 | DDD-1 | Value objects use `.vo.ts` | ps/folder |
-| DDD-3 | Grouping folders only from the closed list (`services/read|write`, `events/field-changed`) | ps/folder |
+| DDD-3 | Grouping folders only from the closed list (`services/read\|write`, `events/field-changed`) | ps/folder |
 | DDD-6 | Command folder has `.command`, `.input`, `.handler`, `.result`, `.handler.spec` | ps/folder (required siblings) |
 | DDD-6b | Query folder has `.query`, `.input`, `.handler`, `.handler.spec`; no `.result` | ps/folder |
 | DDD-7, DDD-9 | Spec required per kind (table) | ps/folder |
@@ -40,7 +40,8 @@ Tool legend:
 | Decision | Rule | Tool |
 |---|---|---|
 | DDD-14 | Layer matrix (onion; outer layers never import each other) | ps/modules |
-| DDD-18 | Read side never imports `-write.repository`; write side never imports `-read.repository`, `queries/` or the query bus | ps/modules |
+| DDD-18 | Read side never imports `-write.repository`; write side never imports `-read.repository` or `queries/` | ps/modules |
+| DDD-18 | Write side never imports the query bus | `nestjs`: config `no-restricted-imports` (`QueryBus` from `@nestjs/cqrs`); ps/modules cannot see named imports from a package |
 | DDD-24 | `core` and `shared` never import contexts; `domain` never imports `core`; composition roots exempt | ps/modules |
 | DDD-25 | Only `infrastructure/contexts/{target}/` imports another context, limited files, view models type-only | ps/modules + `@typescript-eslint/no-restricted-imports` (`allowTypeImports`, generated per pair; confirmed with relative paths and aliases, 2026-12-02) |
 
@@ -48,17 +49,20 @@ Tool legend:
 
 | Decision | Rule | Tool |
 |---|---|---|
-| DDD-6, DDD-17 | `.command` / `.query`: one data-only class; `.input` / `.result`: one interface; `.handler`: one class with `execute` | ps/composition |
+| DDD-6, DDD-17 | `.command` / `.query`: one data-only class (properties and constructor); `.input` / `.result`: one interface; `.handler`: one class named after the file | ps/composition |
+| DDD-17 | `.handler` has an `execute` method | not enforced by ps/composition (it cannot require a method name); covered indirectly by DDD-5 for queries and NEST-1 for NestJS command handlers |
 | DDD-15 | Exported literal constants only in `.constants.ts`, exactly one per file, named after the file | ps/composition (confirmed by spike) |
-| DDD-5 | Query handlers return `PaginatedResult<...>` (by type name) | custom |
+| DDD-5 | Query handlers declare `execute` as returning `PaginatedResult<...>` or `Promise<PaginatedResult<...>>` (by type name); a missing annotation is reported, since no type information is used | custom: `jsisques/query-handler-returns-paginated-result` |
 | DDD-5 | No `services/read/assert-*` | ps/folder |
-| DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom |
+| DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom: `jsisques/props-constructor` |
 | DDD-11 | No `Date.now()` / argument-less `new Date()` in `domain` | config: `no-restricted-syntax` |
-| DDD-26 | No constructor parameter typed `*Builder`; `builders/` only builds aggregates | custom |
+| DDD-26 | No constructor parameter typed `*Builder` anywhere in `src/` | custom: `jsisques/no-injected-builder` |
+| DDD-26 | `builders/` only builds aggregates: no member of a `*.builder.ts` returns a `*ViewModel` (annotated members only) | custom: `jsisques/builder-builds-aggregate` |
 | DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required | factory (config build time) |
 | DDD-22 | `persistence/{protocol}` closed list selected by `drivingLayer` (`presentation`: `graphql`, `rest`, `grpc-web`, `websocket`, `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
 | DDD-27 | `presentation/` grouping folders: `components`, `hooks`, `screens`, `layouts`, `providers`, `stores` (only with `drivingLayer: 'presentation'`) | ps/folder |
 | DDD-28 | Presentation main file suffix per kind (`.component.{tsx,astro}`, `.screen.{tsx,astro}`, `.layout.{tsx,astro}`, `.provider.tsx`, `use-*.hook.ts`, `.store.ts`) | ps/folder |
+| REACT-2, ASTRO-4 | Files required next to each presentation main file, chosen by its extension (`.tsx`: spec and story or spec only per REACT-2; `.astro`: `.spec.ts`) | ps/folder (required siblings) in the `ddd` presentation tree: it is one folder-structure config, so the framework entry points cannot add siblings to it |
 | DDD-29 | Only `presentation/hooks` and `presentation/stores` import `application` | ps/independent-modules |
 | DDD-30 | Import direction between presentation kinds; nothing in `presentation` imports `screens` | ps/independent-modules |
 
@@ -66,7 +70,7 @@ Tool legend:
 
 | Decision | Rule | Tool |
 |---|---|---|
-| NEST-1 | Command handlers: `@CommandHandler` + `ICommandHandler`; query handlers: `@QueryHandler` + `IQueryHandler<Q, PaginatedResult<...>>` | custom |
+| NEST-1 | Command handlers: `@CommandHandler` + `ICommandHandler`; query handlers: `@QueryHandler` + `IQueryHandler<Q, PaginatedResult<...>>` | custom: `jsisques/cqrs-handler-wiring` |
 | NEST-2 | No `@nestjs/*` in `domain` | config: `no-restricted-imports` (files override) |
 | DDD-22 | Re-exports `ddd()` preconfigured with `drivingLayer: 'transport'` | factory |
 
@@ -75,22 +79,22 @@ Tool legend:
 | Decision | Rule | Tool |
 |---|---|---|
 | DDD-22 | `react` re-exports `ddd()` preconfigured with `drivingLayer: 'presentation'`; `nextjs` re-exports the `react` one | factory |
-| REACT-2 | Required spec (and story for components, screens, layouts) next to `.tsx` main files | ps/folder (required siblings) |
-| REACT-6 | `react` (recommended + jsx-runtime), `react-hooks`, `jsx-a11y` (recommended) | third-party presets |
-| NEXT-1 | `src/app/` files only import `presentation` screens and layouts | ps/independent-modules |
+| REACT-2 | Required spec (and story for components, screens, layouts) next to `.tsx` main files | enforced by `ddd` (see the REACT-2, ASTRO-4 row above) |
+| REACT-6 | `react` (recommended + jsx-runtime) and `jsx-a11y` (recommended) on `.jsx`/`.tsx`; `react-hooks` (`rules-of-hooks`, `exhaustive-deps`) on all JS/TS files | third-party presets, wrapped with `fixupConfigRules` (`@eslint/compat`) for ESLint 10 |
+| NEXT-1 | `src/app/` files only import `presentation` screens and layouts, plus their own files and packages | ps/independent-modules, added by the `ddd()` that `nextjs` re-exports (it also allows `src/app/` in the folder structure) |
 | NEXT-2 | `@next/eslint-plugin-next` recommended + core-web-vitals | third-party preset |
 
 ## astro (`@jsisques/eslint-config/astro`)
 
 | Decision | Rule | Tool |
 |---|---|---|
-| ASTRO-1 | Independent of `react`; composes as `[...astro, ...react]` without plugin redefinition errors | entry point (to confirm in implementation) |
+| ASTRO-1 | Independent of `react`; composes as `[...astro, ...react]` without plugin redefinition errors | entry point (confirmed 2026-12-02: astro's a11y rules live under `astro/jsx-a11y/*`, and base is scoped to JS/TS files so it never overrides the `.astro` parser) |
 | ASTRO-2 | Re-exports `ddd()` preconfigured with `drivingLayer: 'presentation'` | factory |
-| ASTRO-3 | Presentation structure from `ddd` (DDD-27 to DDD-30), `.astro` allowed as component format | ps/folder |
-| ASTRO-4 | Required `.spec.ts` next to `.astro` components, screens and layouts | ps/folder (required siblings) |
-| ASTRO-5 | `.astro` files in `src/pages/` only import `presentation` screens and layouts; `.md`/`.mdx` allowed | ps/independent-modules |
-| ASTRO-6 | `eslint-plugin-astro` recommended + jsx-a11y-recommended | third-party presets |
-| — | React-specific conventions | not defined yet |
+| ASTRO-3 | Presentation structure from `ddd` (DDD-27 to DDD-30), `.astro` allowed as component format | ps/folder and ps/independent-modules on `.astro` files, without setting a parser |
+| ASTRO-4 | Required `.spec.ts` next to `.astro` components, screens and layouts | enforced by `ddd` (see the REACT-2, ASTRO-4 row above) |
+| ASTRO-5 | `.astro` files in `src/pages/` only import `presentation` screens and layouts; `.md`/`.mdx` allowed; endpoints (`.ts`) not restricted until Q9 | ps/independent-modules, added by the `ddd()` that `astro` re-exports (it also allows `src/pages/` in the folder structure) |
+| ASTRO-6 | `eslint-plugin-astro` recommended + jsx-a11y-recommended, scoped to `.astro` files | third-party presets |
+| — | Base rules on `.astro` frontmatter | not applied: base is scoped to JS/TS files (known limit) |
 
 ## Spike results (2026-11-28)
 
@@ -131,6 +135,7 @@ Consequences:
 
 - `independent-modules` resolves paths from the folder that holds its `node_modules`, and turns off its tsconfig detection when `pathAliases` is given. The factory therefore passes a `baseUrl` relative to that folder and copies the project's tsconfig `paths` (implementation, 2026-12-02).
 - DDD-18's "the write side never depends on the query bus" cannot be expressed with `independent-modules` (the bus is a named import from a package); `nestjs` covers it with `no-restricted-imports`.
-- Not every `ps/*` row was exercised (for example DDD-20 DTO names, DDD-21 closed technology lists); they use the same mechanisms as the confirmed cases.
-- A project with a single context generates an empty target list; the factory must then omit `infrastructure/contexts/` entirely instead of emitting an empty pattern.
+- Every `ps/*` row now has fixture tests, including DDD-20 DTO names and the DDD-21 closed lists. A project with a single context omits `infrastructure/contexts/` entirely.
+- DDD-20: the plugin cannot tie a DTO file name to its folder name minus `-request` / `-response`; both are checked against the same `{entity}[-{action}]-{protocol}` pattern instead.
+- Assumptions made in implementation, not fixed by a decision: persistence kind folders are `entities/`, `mappers/` and `repositories/` (gardenia-api baseline); single-kind categories (messaging, cache, storage, mail, `apis/{provider}`, `infrastructure/contexts/{target}`, `transport/cli`) hold artifact folders directly; other transport kinds use kind folders (`controllers/`, `resolvers/`, `enums/`, `registries/`, `tools/`, `schemas/`, `consumers/`, `jobs/`); `websocket` and `sse` only allow `mappers/` until their kinds are decided; constants folders are allowed in every layer, and only under `transport/shared/` in transport.
 - Initial severity follows D4: each rule ships as `warn` and is promoted to `error` in a later major.
