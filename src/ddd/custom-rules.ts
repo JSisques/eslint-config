@@ -29,6 +29,18 @@ export function customRules(): Linter.Config[] {
       rules: { 'jsisques/props-constructor': 'warn' },
     },
     {
+      name: '@jsisques/ddd/builders-injection',
+      files: ['src/**/*.{ts,tsx,mts,cts}'],
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/no-injected-builder': 'warn' },
+    },
+    {
+      name: '@jsisques/ddd/builders',
+      files: ['src/**/domain/builders/**/*.builder.ts'],
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/builder-builds-aggregate': 'warn' },
+    },
+    {
       name: '@jsisques/ddd/query-handlers',
       files: inUseCases('queries', '*.handler.ts'),
       plugins: { jsisques: jsisquesPlugin },

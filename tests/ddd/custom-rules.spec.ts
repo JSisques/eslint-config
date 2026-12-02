@@ -40,6 +40,21 @@ describe('ddd custom rules wiring', () => {
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);
   });
 
+  it('DDD-26 warns on an injected builder anywhere in src', async () => {
+    const code = 'export class PlantCreateHandler {\n  constructor(private readonly builder: PlantBuilder) {}\n  async execute(): Promise<void> {}\n}\n';
+    expect((await customMessages(COMMAND_HANDLER, code)).map((message) => message.ruleId)).toEqual([
+      'jsisques/no-injected-builder',
+    ]);
+  });
+
+  it('DDD-26 warns on a builder that returns a view model', async () => {
+    const file = 'src/contexts/plants/domain/builders/plant/plant.builder.ts';
+    const code = 'export class PlantBuilder {\n  build(): PlantViewModel {\n    return x;\n  }\n}\n';
+    expect((await customMessages(file, code)).map((message) => message.ruleId)).toEqual([
+      'jsisques/builder-builds-aggregate',
+    ]);
+  });
+
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);

@@ -1,5 +1,7 @@
 import type { ESLint } from 'eslint';
 
+import { builderBuildsAggregate } from './builder-builds-aggregate.js';
+import { noInjectedBuilder } from './no-injected-builder.js';
 import { propsConstructor } from './props-constructor.js';
 import { queryHandlerReturnsPaginatedResult } from './query-handler-returns-paginated-result.js';
 
@@ -7,6 +9,8 @@ import { queryHandlerReturnsPaginatedResult } from './query-handler-returns-pagi
 export const jsisquesPlugin: ESLint.Plugin = {
   meta: { name: '@jsisques/eslint-plugin' },
   rules: {
+    'builder-builds-aggregate': builderBuildsAggregate,
+    'no-injected-builder': noInjectedBuilder,
     'props-constructor': propsConstructor,
     'query-handler-returns-paginated-result': queryHandlerReturnsPaginatedResult,
   } as unknown as ESLint.Plugin['rules'],
