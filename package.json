@@ -37,6 +37,10 @@
       "types": "./dist/nestjs.d.ts",
       "default": "./dist/nestjs.js"
     },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -48,16 +52,28 @@
   },
   "peerDependencies": {
     "eslint": "^10.0.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": ">=4.8.4 <6.1.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint-plugin-jsx-a11y": { "optional": true },
+    "eslint-plugin-react": { "optional": true },
+    "eslint-plugin-react-hooks": { "optional": true }
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@typescript-eslint/rule-tester": "^8.74.0",
     "eslint": "^10.16.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@eslint/compat": "^2.1.1",
     "@typescript-eslint/utils": "^8.74.0",
     "eslint-plugin-project-structure": "^3.14.6",
     "typescript-eslint": "^8.74.0"
