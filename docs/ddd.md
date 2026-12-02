@@ -67,8 +67,8 @@ Outside contexts: `src/core/`, `src/shared/`, `src/support/`, `src/database/`.
 
 ## Open points
 
-- Required files inside artifact folders other than commands (DDD-6), queries (DDD-6b) and builders (DDD-26): today each is its main file plus a spec when DDD-9 requires one.
-- React-specific conventions (`react.md`, not started).
+- Closed 2026-12-02: artifact folders other than commands (DDD-6), queries (DDD-6b) and builders (DDD-26) hold their main file plus a spec when DDD-9 requires one; any other file is an error.
+- React-specific conventions: [react.md](./react.md) and [nextjs.md](./nextjs.md).
 - `eslint-plugin-project-structure` spike done (see [rules.md](./rules.md)). Only the type-only view model import (DDD-25) needs a custom rule.
 
 ## Decisions
@@ -369,11 +369,15 @@ Rows import from columns. Draft from the answer given 2026-11-28:
 - Rejected: several related constants per file. "Related" cannot be checked by a rule; one per file is fully deterministic. Accepted cost: one folder and one file per constant.
 - Decided 2026-11-28.
 
-### DDD-22. `ddd` in frontend projects (in progress)
+### DDD-22. `ddd` in frontend projects
 
 - Frontend use-cases (today in `application/use-cases/`) behave as commands or queries, so the frontend uses `application/commands/` and `application/queries/` too.
 - A frontend handler persists or reads by calling the backend API. The application starts that communication, so the API client lives in `infrastructure` (DDD-16).
-- Pending: infrastructure category and technology list for API clients.
+- For a frontend, the backend API is its persistence: repositories that implement application ports live in `infrastructure/persistence/{protocol}/`, the same category and rule as the backend (DDD-21). Only the closed list changes with `drivingLayer`:
+  - `drivingLayer: 'presentation'`: `graphql`, `rest`, `grpc-web`, `websocket`, `local-storage`, `indexed-db`.
+  - `drivingLayer: 'transport'`: the backend list in DDD-21.
+- Rejected: a frontend-only `infrastructure/api/` category (one more category for the same role), and reusing `infrastructure/apis/{provider}/` (mixes the own backend with third-party APIs and loses the protocol level). Third-party APIs called from a frontend still use `apis/{provider}/`.
+- Decided 2026-12-02.
 
 Baseline observed in `sisques-labs/gardenia-web` (reviewed 2026-11-28):
 
@@ -424,7 +428,7 @@ Baseline observed in `sisques-labs/gardenia-web` (reviewed 2026-11-28):
 - Accepted trade-off: a field rename in the target's view model breaks the adapter at compile time; that is the desired early signal.
 - Rejected for now: a public API file per context (`index.ts`), more ceremony for the same guarantee.
 - Decided 2026-11-28.
-- Decided 2026-11-28.
+- Enforcement of the type-only view model import (decided 2026-12-02): `@typescript-eslint/no-restricted-imports` with `allowTypeImports: true`. The `ddd` factory already generates one config block per (context, target) pair; each block adds a `regex` pattern on the target's `domain/view-models/`. A custom rule is written only if a spike shows this misses relative paths or path aliases (`@/contexts/...`).
 
 ### DDD-26. Builders
 

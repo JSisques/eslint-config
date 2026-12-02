@@ -42,7 +42,7 @@ Tool legend:
 | DDD-14 | Layer matrix (onion; outer layers never import each other) | ps/modules |
 | DDD-18 | Read side never imports `-write.repository`; write side never imports `-read.repository`, `queries/` or the query bus | ps/modules |
 | DDD-24 | `core` and `shared` never import contexts; `domain` never imports `core`; composition roots exempt | ps/modules |
-| DDD-25 | Only `infrastructure/contexts/{target}/` imports another context, limited files, view models type-only | ps/modules + custom (type-only check) |
+| DDD-25 | Only `infrastructure/contexts/{target}/` imports another context, limited files, view models type-only | ps/modules + `@typescript-eslint/no-restricted-imports` (`allowTypeImports`, generated per pair; custom only if the spike fails) |
 
 ### File contents
 
@@ -56,6 +56,7 @@ Tool legend:
 | DDD-11 | No `Date.now()` / argument-less `new Date()` in `domain` | config: `no-restricted-syntax` |
 | DDD-26 | No constructor parameter typed `*Builder`; `builders/` only builds aggregates | custom |
 | DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required | factory (config build time) |
+| DDD-22 | `persistence/{protocol}` closed list selected by `drivingLayer` (`presentation`: `graphql`, `rest`, `grpc-web`, `websocket`, `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
 
 ## nestjs (`@jsisques/eslint-config/nestjs`)
 
@@ -70,6 +71,14 @@ Tool legend:
 | Decision | Rule | Tool |
 |---|---|---|
 | DDD-22 | `react` re-exports `ddd()` preconfigured with `drivingLayer: 'presentation'`; `nextjs` re-exports the `react` one | factory |
+| REACT-1 | `presentation/` grouping folders: `components`, `hooks`, `screens`, `layouts`, `providers`, `stores` | ps/folder |
+| REACT-2 | Required spec (and story for components, screens, layouts) next to the main file | ps/folder (required siblings) |
+| REACT-3 | Main file suffix per kind (`.component.tsx`, `.screen.tsx`, `.layout.tsx`, `.provider.tsx`, `use-*.hook.ts`, `.store.ts`) | ps/folder |
+| REACT-4 | Only `presentation/hooks` and `presentation/stores` import `application` | ps/independent-modules |
+| REACT-5 | Import direction between presentation kinds; nothing in `presentation` imports `screens` | ps/independent-modules |
+| REACT-6 | `react` (recommended + jsx-runtime), `react-hooks`, `jsx-a11y` (recommended) | third-party presets |
+| NEXT-1 | `src/app/` files only import `presentation` screens and layouts | ps/independent-modules |
+| NEXT-2 | `@next/eslint-plugin-next` recommended + core-web-vitals | third-party preset |
 | — | React-specific conventions | not defined yet |
 
 ## Spike results (2026-11-28)
@@ -96,7 +105,7 @@ Throwaway project linted with ESLint 9.39.5, typescript-eslint 8.74.0 and eslint
 | Two constants in one `.constants.ts` | DDD-15 | ✅ `rootSelectorsLimits` |
 | `['active', 'archived'] as const` counts as a constant | DDD-15 | ✅ it is a `variable` |
 | Call result (`z.object(...)`) in a `.constants.ts` | DDD-15 | ✅ it is a `variableExpression`, rejected |
-| View model imported with `import type` only | DDD-25 | ❌ `independent-modules` does not distinguish type-only imports: a value import of the view model also passes. Needs a custom rule. |
+| View model imported with `import type` only | DDD-25 | ❌ `independent-modules` does not distinguish type-only imports: a value import of the view model also passes. Covered by `@typescript-eslint/no-restricted-imports` + `allowTypeImports` (to be confirmed by a spike, Q7). |
 | Adapter to its own context (`plants/infrastructure/contexts/plants/`) | DDD-21 | ✅ when the folder tree is generated per context, with the target folder limited to `(qr\|spaces)` (every other existing context). With a generic `{kebab-case}` name it passed. |
 | Adapter to a context that does not exist (`contexts/qrr/`) | DDD-21 | ✅ same generated tree |
 | Adapter to another existing context (`contexts/spaces/`) | DDD-21 | ✅ accepted |
