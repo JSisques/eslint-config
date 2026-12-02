@@ -113,8 +113,42 @@ function adapterModules(context: string, targets: string[]): Module[] {
   }));
 }
 
+/** Import direction between presentation kinds (DDD-30). Nothing imports `screens`. */
+const PRESENTATION_IMPORTS: Record<string, string[]> = {
+  screens: ['layouts', 'components', 'hooks', 'stores', 'providers'],
+  layouts: ['components', 'hooks', 'providers'],
+  components: ['components', 'hooks'],
+  hooks: ['hooks', 'stores'],
+  providers: ['hooks', 'stores'],
+  stores: [],
+};
+
+/** Only hooks and stores reach `application`: they are the UI/use-case boundary (DDD-29). */
+const REACHES_APPLICATION = new Set(['hooks', 'stores']);
+
+function presentationModules(base: string, label: string): Module[] {
+  return Object.entries(PRESENTATION_IMPORTS).map(([kind, allowed]) => ({
+    name: `${label} presentation ${kind}`,
+    pattern: `${base}/presentation/${kind}/**`,
+    errorMessage: `DDD-29/DDD-30: presentation ${kind} may only import ${allowed.join(', ') || 'application'}${
+      REACHES_APPLICATION.has(kind) ? ', application' : ''
+    }, domain and src/core.`,
+    allowImportsFrom: [
+      ...allowed.flatMap((target) => [`${base}/presentation/${target}/**`, `src/shared/presentation/${target}/**`]),
+      ...(REACHES_APPLICATION.has(kind) ? [`${base}/application/**`, 'src/shared/application/**'] : []),
+      `${base}/domain/**`,
+      'src/shared/domain/**',
+      CORE,
+    ],
+  }));
+}
+
 function contextModules(base: string, label: string, options: IResolvedDddOptions): Module[] {
-  return [...cqrsModules(base, label), ...layerModules(base, label, options)];
+  return [
+    ...cqrsModules(base, label),
+    ...(options.drivingLayer === 'presentation' ? presentationModules(base, label) : []),
+    ...layerModules(base, label, options),
+  ];
 }
 
 export function independentModules(options: IResolvedDddOptions): IndependentModulesConfig {
