@@ -3,6 +3,7 @@ import { projectStructurePlugin } from 'eslint-plugin-project-structure';
 import tseslint from 'typescript-eslint';
 
 import { type IDddOptions, resolveOptions } from './options.js';
+import { independentModules } from './imports/index.js';
 import { folderStructure } from './structure/index.js';
 
 export type { DrivingLayer, IDddOptions } from './options.js';
@@ -25,6 +26,7 @@ export function ddd(options: IDddOptions): Linter.Config[] {
       settings: { jsisques: { drivingLayer: resolved.drivingLayer } },
       rules: {
         'project-structure/folder-structure': ['warn', folderStructure(resolved)],
+        'project-structure/independent-modules': ['warn', independentModules(resolved)],
       },
     },
   ];
