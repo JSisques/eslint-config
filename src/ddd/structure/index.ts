@@ -1,8 +1,8 @@
 import { createFolderStructure, type FolderStructureConfig } from 'eslint-plugin-project-structure';
 
 import type { IResolvedDddOptions } from '../options.js';
-
-type FolderRule = NonNullable<FolderStructureConfig['rules']>[string];
+import type { FolderRule } from './artifact.js';
+import { domainLayer } from './domain.js';
 
 /** Files placed directly in `src/`, `src/contexts/` or a context folder wire the application (DDD-24). */
 const COMPOSITION_ROOT_FILE: FolderRule = { name: '{kebab-case}(.{kebab-case})?.(ts|tsx)' };
@@ -15,7 +15,7 @@ function contextFolder(options: IResolvedDddOptions): FolderRule {
     name: '{kebab-case}',
     children: [
       COMPOSITION_ROOT_FILE,
-      anyContent('domain'),
+      domainLayer,
       anyContent('application'),
       anyContent('infrastructure'),
       anyContent(options.drivingLayer),

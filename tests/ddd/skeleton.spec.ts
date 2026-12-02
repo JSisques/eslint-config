@@ -41,7 +41,7 @@ describe('src top level (DDD-23, DDD-24)', () => {
     'src/app.module.ts',
     'src/contexts/contexts.module.ts',
     'src/contexts/plants/plants.module.ts',
-    'src/contexts/plants/domain/x.ts',
+    'src/contexts/plants/domain/enums/plant-status/plant-status.enum.ts',
     'src/contexts/plants/application/x.ts',
     'src/contexts/plants/infrastructure/x.ts',
     'src/contexts/plants/transport/x.ts',
