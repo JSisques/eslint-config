@@ -1,0 +1,73 @@
+import type { Linter } from 'eslint';
+
+import { ddd as coreDdd } from '../ddd/index.js';
+import type { IDddOptions } from '../ddd/options.js';
+import { jsisquesPlugin } from '../rules/index.js';
+import { base } from './base.js';
+
+const inUseCases = (kind: string, file: string) => [
+  `src/contexts/*/application/${kind}/*/${file}`,
+  `src/shared/application/${kind}/*/${file}`,
+];
+
+const DOMAIN_FILES = ['src/contexts/*/domain/**/*.{ts,tsx,mts,cts}', 'src/shared/domain/**/*.{ts,tsx,mts,cts}'];
+
+const WRITE_SIDE_FILES = [
+  'src/contexts/*/application/commands/**/*.{ts,mts,cts}',
+  'src/contexts/*/application/services/write/**/*.{ts,mts,cts}',
+  'src/shared/application/commands/**/*.{ts,mts,cts}',
+  'src/shared/application/services/write/**/*.{ts,mts,cts}',
+];
+
+/**
+ * NestJS entry point (D3): base plus the rules that only exist because of NestJS (DDD-0). It does
+ * not include `ddd`; compose it with the preconfigured `ddd()` export.
+ */
+export const nestjs: Linter.Config[] = [
+  ...base,
+  {
+    name: '@jsisques/nestjs/command-handlers',
+    files: inUseCases('commands', '*.handler.ts'),
+    plugins: { jsisques: jsisquesPlugin },
+    rules: { 'jsisques/cqrs-handler-wiring': ['warn', { kind: 'command' }] },
+  },
+  {
+    name: '@jsisques/nestjs/query-handlers',
+    files: inUseCases('queries', '*.handler.ts'),
+    plugins: { jsisques: jsisquesPlugin },
+    rules: { 'jsisques/cqrs-handler-wiring': ['warn', { kind: 'query' }] },
+  },
+  {
+    // Also keeps `@Injectable()` off builders and their factories, which live in domain.
+    name: '@jsisques/nestjs/framework-free-domain',
+    files: DOMAIN_FILES,
+    rules: {
+      'no-restricted-imports': [
+        'warn',
+        { patterns: [{ group: ['@nestjs/*'], message: 'NEST-2: domain never imports @nestjs/*.' }] },
+      ],
+    },
+  },
+  {
+    name: '@jsisques/nestjs/write-side-without-query-bus',
+    files: WRITE_SIDE_FILES,
+    rules: {
+      'no-restricted-imports': [
+        'warn',
+        {
+          paths: [
+            {
+              name: '@nestjs/cqrs',
+              importNames: ['QueryBus'],
+              message: 'DDD-18: the write side never dispatches queries; check data through services/write/assert-*.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+];
+
+/** `ddd` preconfigured for NestJS backends: the driving layer is `transport` (DDD-22). */
+export const ddd = (options: Omit<IDddOptions, 'drivingLayer'> = {}): Linter.Config[] =>
+  coreDdd({ ...options, drivingLayer: 'transport' });
