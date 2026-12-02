@@ -76,6 +76,17 @@ describe('astro entry point', () => {
       expect((await ruleIds(config, PAGE, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([[MODULES, 1]]);
     });
 
+    it('applies DDD-29 to .astro components', async () => {
+      const code = "---\nimport { value } from '../../../../application/queries/plant-find-all/plant-find-all.query';\n---\n<p>{value}</p>\n";
+      expect((await ruleIds(config, COMPONENT, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([[MODULES, 1]]);
+    });
+
+    it('applies DDD-30 to .astro screens', async () => {
+      const screen = 'src/contexts/plants/presentation/screens/plant-list/plant-list.screen.astro';
+      const code = "---\nimport Card from '../../components/plant-card/plant-card.component.astro';\n---\n<Card />\n";
+      expect((await ruleIds(config, screen, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
+    });
+
     it('leaves endpoints alone until Q9 is decided', async () => {
       const code = "import { value } from '../../contexts/plants/application/queries/plant-find-all/plant-find-all.query';\nexport const GET = () => value;\n";
       expect((await ruleIds(config, 'src/pages/api/plants.ts', code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
