@@ -1,5 +1,4 @@
-import type { Linter } from 'eslint';
+import { base } from './configs/base.js';
 
-const base: Linter.Config[] = [];
-
+export { base };
 export default base;
