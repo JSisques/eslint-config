@@ -1,0 +1,124 @@
+# @jsisques/eslint-config
+
+[![CI](https://github.com/JSisques/eslint-config/actions/workflows/ci.yml/badge.svg)](https://github.com/JSisques/eslint-config/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@jsisques/eslint-config)](https://www.npmjs.com/package/@jsisques/eslint-config)
+[![License](https://img.shields.io/github/license/JSisques/eslint-config)](LICENSE)
+
+Shared ESLint flat config that turns my TypeScript, DDD and framework conventions into lint rules, so editors, pre-commit hooks, CI and AI agents all get the same feedback.
+
+## Quick start
+
+Requires ESLint 10 and TypeScript.
+
+```sh
+pnpm add -D @jsisques/eslint-config eslint typescript
+```
+
+```js
+// eslint.config.js
+import base from '@jsisques/eslint-config';
+
+export default [...base];
+```
+
+## Entry points
+
+Each framework entry point includes the base config and re-exports `ddd()` already configured for that framework. DDD is optional: add `...ddd()` only in projects organised in bounded contexts.
+
+| Entry point | Contents | Extra packages |
+|---|---|---|
+| `@jsisques/eslint-config` | typescript-eslint `recommended`, interfaces prefixed with `I`, no object-shaped `type` aliases | none |
+| `@jsisques/eslint-config/ddd` | DDD folder structure, imports, file contents and custom rules | none |
+| `@jsisques/eslint-config/nestjs` | base, `@nestjs/cqrs` handler wiring, no `@nestjs/*` in domain, no `QueryBus` on the write side | none |
+| `@jsisques/eslint-config/react` | base, `eslint-plugin-react` (`recommended`, `jsx-runtime`), `rules-of-hooks`, `exhaustive-deps`, `jsx-a11y` | `eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y` |
+| `@jsisques/eslint-config/nextjs` | `react` plus `@next/eslint-plugin-next` (`recommended`, `core-web-vitals`) | the `react` ones plus `@next/eslint-plugin-next` |
+| `@jsisques/eslint-config/astro` | base, `eslint-plugin-astro` (`recommended`, `jsx-a11y-recommended`) | `eslint-plugin-astro eslint-plugin-jsx-a11y` |
+
+### NestJS
+
+```js
+import nestjs, { ddd } from '@jsisques/eslint-config/nestjs';
+
+export default [...nestjs, ...ddd()];
+```
+
+### React
+
+```sh
+pnpm add -D eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y
+```
+
+```js
+import react, { ddd } from '@jsisques/eslint-config/react';
+
+export default [...react, ...ddd()];
+```
+
+### Next.js
+
+```sh
+pnpm add -D eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y @next/eslint-plugin-next
+```
+
+```js
+import nextjs, { ddd } from '@jsisques/eslint-config/nextjs';
+
+export default [...nextjs, ...ddd()];
+```
+
+The Next.js `ddd()` allows `src/app/` and limits it to importing presentation screens and layouts.
+
+### Astro
+
+```sh
+pnpm add -D eslint-plugin-astro eslint-plugin-jsx-a11y
+```
+
+```js
+import astro, { ddd } from '@jsisques/eslint-config/astro';
+// With React islands, also: import react from '@jsisques/eslint-config/react';
+
+export default [...astro, ...ddd()];
+// With React islands: [...astro, ...react, ...ddd()]
+```
+
+The Astro `ddd()` allows `src/pages/` and limits `.astro` pages to importing presentation screens and layouts. Base rules apply to JS and TS files, not to `.astro` frontmatter.
+
+### Without a framework
+
+```js
+import base from '@jsisques/eslint-config';
+import { ddd } from '@jsisques/eslint-config/ddd';
+
+export default [...base, ...ddd({ drivingLayer: 'transport' })];
+```
+
+`drivingLayer` is required: `'transport'` for backends, `'presentation'` for frontends.
+
+## Using `ddd()`
+
+- Add `projectStructure.cache.json` to `.gitignore`: eslint-plugin-project-structure writes it in the project root.
+- Context names are read from `src/contexts/` when the config is built. After adding a context, restart the editor's ESLint server; `eslint .` in CI always sees the current folders.
+- Path aliases are read from `tsconfig.json` `paths` in the project root.
+- Run ESLint from the project root, or pass `ddd({ root })`.
+
+## Severity and versioning
+
+Rules written for this package start as `warn` and are promoted to `error` in a later major. Third-party presets keep their upstream severities. Versions follow Conventional Commits through release-please; see [D4](docs/README.md#d4-versioning-release-please).
+
+## Documentation
+
+The design decisions behind every rule are in [docs/](docs/README.md); [docs/rules.md](docs/rules.md) maps each decision to the rule that enforces it.
+
+## Development
+
+```sh
+pnpm install
+pnpm check
+```
+
+`pnpm check` runs the type check, the Vitest suite and the build.
+
+## License
+
+[MIT](LICENSE)
