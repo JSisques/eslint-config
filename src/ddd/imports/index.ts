@@ -23,13 +23,40 @@ function layerModules(base: string, label: string, options: IResolvedDddOptions)
   return Object.entries(inwardLayers(options.drivingLayer)).map(([layer, allowed]) => ({
     name: `${label} ${layer}`,
     pattern: `${base}/${layer}/**`,
-    errorMessage: `DDD-14: ${layer} may only import ${allowed.join(', ')} (own context or src/shared).`,
-    allowImportsFrom: allowed.flatMap((target) => {
-      const own = `${base}/${target}/**`;
-      const shared = `src/shared/${target}/**`;
-      return own === shared ? [own] : [own, shared];
-    }),
+    errorMessage:
+      layer === 'domain'
+        ? 'DDD-14/DDD-24: domain only imports domain (own context or src/shared), never src/core.'
+        : `DDD-14: ${layer} may only import ${allowed.join(', ')} (own context or src/shared) and src/core.`,
+    allowImportsFrom: [
+      ...allowed.flatMap((target) => {
+        const own = `${base}/${target}/**`;
+        const shared = `src/shared/${target}/**`;
+        return own === shared ? [own] : [own, shared];
+      }),
+      // `domain` never imports `src/core/` (DDD-24); every other layer may.
+      ...(layer === 'domain' ? [] : [CORE]),
+    ],
   }));
+}
+
+const CORE = 'src/core/**';
+
+/** `src/core/` holds technical code and never imports a context (DDD-24). */
+const coreModule: Module = {
+  name: 'Core',
+  pattern: 'src/core/**',
+  errorMessage: 'DDD-24: src/core never imports src/contexts.',
+  allowImportsFrom: [CORE, 'src/shared/**'],
+};
+
+/** Files directly in a context folder wire that context only (DDD-24). */
+function compositionRootModule(base: string, label: string): Module {
+  return {
+    name: `${label} composition root`,
+    pattern: `${base}/*`,
+    errorMessage: 'DDD-24: a context composition root only imports its own context, src/shared and src/core.',
+    allowImportsFrom: [`${base}/**`, 'src/shared/**', CORE],
+  };
 }
 
 /**
@@ -44,6 +71,7 @@ function cqrsModules(base: string, label: string): Module[] {
     ['src/shared/domain/**', `!**/*-${forbiddenRepository}.repository.ts`],
     extraExclusion ? [`${application}/**`, extraExclusion] : `${application}/**`,
     'src/shared/application/**',
+    CORE,
   ];
   return [
     {
@@ -71,8 +99,13 @@ export function independentModules(options: IResolvedDddOptions): IndependentMod
     // Anchors every pattern to `root`, whatever the consumer's tsconfig `baseUrl` says.
     pathAliases: { baseUrl: baseUrlFor(options.root), paths: {} },
     modules: [
-      ...contexts.flatMap((context) => contextModules(`src/contexts/${context}`, `Context ${context}`, options)),
+      // Files directly in `src/` and `src/contexts/` wire the application: no module, so no limits.
+      ...contexts.flatMap((context) => [
+        compositionRootModule(`src/contexts/${context}`, `Context ${context}`),
+        ...contextModules(`src/contexts/${context}`, `Context ${context}`, options),
+      ]),
       ...contextModules('src/shared', 'Shared kernel', options),
+      coreModule,
     ],
   });
 }
