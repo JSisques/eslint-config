@@ -3,6 +3,7 @@ import { projectStructurePlugin } from 'eslint-plugin-project-structure';
 import tseslint from 'typescript-eslint';
 
 import { type IDddOptions, resolveOptions } from './options.js';
+import { noClockInDomain } from './contents/clock.js';
 import { fileComposition } from './contents/index.js';
 import { independentModules } from './imports/index.js';
 import { typeOnlyViewModels } from './imports/type-only.js';
@@ -37,5 +38,6 @@ export function ddd(options: IDddOptions): Linter.Config[] {
       },
     },
     ...typeOnlyViewModels(resolved),
+    noClockInDomain,
   ];
 }
