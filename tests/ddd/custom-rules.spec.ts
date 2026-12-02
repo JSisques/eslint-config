@@ -25,6 +25,21 @@ describe('ddd custom rules wiring', () => {
     ]);
   });
 
+  it.each([
+    'src/contexts/plants/domain/value-objects/plant-name/plant-name.vo.ts',
+    'src/contexts/plants/domain/aggregates/plant/plant.aggregate.ts',
+    'src/shared/domain/events/tenant-created/tenant-created.event.ts',
+    'src/contexts/plants/application/commands/plant-create/plant-create.command.ts',
+  ])('DDD-8 warns on positional constructor parameters in %s', async (file) => {
+    const messages = await customMessages(file, 'export class Thing {\n  constructor(a: string, b: string) {}\n}\n');
+    expect(messages.map((message) => message.ruleId)).toEqual(['jsisques/props-constructor']);
+  });
+
+  it('DDD-8 leaves injection kinds alone', async () => {
+    const code = 'export class PlantCreateHandler {\n  constructor(a: string, b: string) {}\n  async execute(): Promise<void> {}\n}\n';
+    expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);
+  });
+
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);
