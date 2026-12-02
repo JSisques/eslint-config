@@ -3,6 +3,8 @@ import { projectStructurePlugin } from 'eslint-plugin-project-structure';
 import tseslint from 'typescript-eslint';
 
 import { type IDddOptions, resolveOptions } from './options.js';
+import { noClockInDomain } from './contents/clock.js';
+import { fileComposition } from './contents/index.js';
 import { independentModules } from './imports/index.js';
 import { typeOnlyViewModels } from './imports/type-only.js';
 import { folderStructure } from './structure/index.js';
@@ -32,8 +34,10 @@ export function ddd(options: IDddOptions): Linter.Config[] {
       rules: {
         'project-structure/folder-structure': ['warn', folderStructure(resolved)],
         'project-structure/independent-modules': ['warn', independentModules(resolved)],
+        'project-structure/file-composition': ['warn', fileComposition(resolved)],
       },
     },
     ...typeOnlyViewModels(resolved),
+    noClockInDomain,
   ];
 }
