@@ -1,0 +1,75 @@
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import { ddd } from '../../src/ddd.js';
+import { lintText } from '../helpers/lint.js';
+
+const FIXTURES = fileURLToPath(new URL('../fixtures/ddd/skeleton/', import.meta.url));
+const VALID = `${FIXTURES}valid`;
+const INVALID = `${FIXTURES}invalid`;
+const RULE = 'project-structure/folder-structure';
+
+const lintIn = async (root: string, filePath: string, drivingLayer: 'transport' | 'presentation' = 'transport') =>
+  (await lintText(ddd({ drivingLayer, root }), 'export {};\n', filePath, root)).filter(
+    (message) => message.ruleId === RULE,
+  );
+
+describe('ddd factory contract (DDD-22)', () => {
+  it('throws when drivingLayer is missing', () => {
+    expect(() => ddd({} as never)).toThrow(/drivingLayer/);
+  });
+
+  it('throws when drivingLayer is not transport or presentation', () => {
+    expect(() => ddd({ drivingLayer: 'ui' } as never)).toThrow(/drivingLayer/);
+  });
+
+  it('exposes drivingLayer in settings.jsisques for custom rules', () => {
+    const settings = ddd({ drivingLayer: 'presentation', root: VALID }).find((config) => config.settings)?.settings;
+    expect(settings?.['jsisques']).toEqual({ drivingLayer: 'presentation' });
+  });
+
+  it('ships folder-structure as warn', async () => {
+    const [message] = await lintIn(INVALID, 'src/utils/helper.ts');
+    expect(message?.severity).toBe(1);
+  });
+});
+
+describe('src top level (DDD-23, DDD-24)', () => {
+  it.each([
+    'src/main.ts',
+    'src/app.module.ts',
+    'src/contexts/contexts.module.ts',
+    'src/contexts/plants/plants.module.ts',
+    'src/contexts/plants/domain/x.ts',
+    'src/contexts/plants/application/x.ts',
+    'src/contexts/plants/infrastructure/x.ts',
+    'src/contexts/plants/transport/x.ts',
+    'src/shared/x.ts',
+    'src/core/x.ts',
+  ])('accepts %s', async (filePath) => {
+    expect(await lintIn(VALID, filePath)).toEqual([]);
+  });
+
+  it('rejects folders outside contexts, shared and core', async () => {
+    expect(await lintIn(INVALID, 'src/utils/helper.ts')).toHaveLength(1);
+  });
+
+  it('rejects a context folder that is not kebab-case', async () => {
+    expect(await lintIn(INVALID, 'src/contexts/Plants/plants.module.ts')).toHaveLength(1);
+  });
+
+  it('rejects an unknown layer folder', async () => {
+    expect(await lintIn(INVALID, 'src/contexts/plants/misc/x.ts')).toHaveLength(1);
+  });
+});
+
+describe('driving layer folder follows drivingLayer (DDD-22)', () => {
+  it('rejects presentation/ when drivingLayer is transport', async () => {
+    expect(await lintIn(INVALID, 'src/contexts/plants/presentation/x.ts', 'transport')).toHaveLength(1);
+  });
+
+  it('rejects transport/ when drivingLayer is presentation', async () => {
+    expect(await lintIn(INVALID, 'src/contexts/plants/transport/x.ts', 'presentation')).toHaveLength(1);
+  });
+});
