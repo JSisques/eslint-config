@@ -9,7 +9,7 @@ import { infrastructureLayer } from './infrastructure.js';
 import { transportLayer } from './transport.js';
 
 /** Files placed directly in `src/`, `src/contexts/` or a context folder wire the application (DDD-24). */
-const COMPOSITION_ROOT_FILE: FolderRule = { name: '{kebab-case}(.{kebab-case})?.(ts|tsx)' };
+const COMPOSITION_ROOT_FILE: FolderRule = { name: '{kebab-case}(.{kebab-case})?.(ts|tsx|mts|cts)' };
 
 /** Placeholder for a folder whose content a later rule set defines. */
 const anyContent = (name: string): FolderRule => ({ name, children: [] });

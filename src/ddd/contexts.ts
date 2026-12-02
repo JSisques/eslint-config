@@ -13,7 +13,9 @@ export function readContexts(root: string): string[] {
       .filter((entry) => entry.isDirectory() && KEBAB_CASE.test(entry.name))
       .map((entry) => entry.name)
       .sort();
-  } catch {
-    return [];
+  } catch (error) {
+    // No `src/contexts/` yet is a valid project state; any other read failure must surface.
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
   }
 }
