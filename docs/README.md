@@ -94,7 +94,7 @@ Same setup as `JSisques/agent-radar` (reviewed 2026-12-02):
 ### D8. Bootstrap and initial version
 
 - Bootstrap, done once by hand: publish a placeholder `@jsisques/eslint-config@0.0.0` from a local machine, configure the trusted publisher (D7), then set publishing access to "Require two-factor authentication and disallow tokens".
-- The release-please manifest starts at `0.0.0`; the first `feat:` releases `0.1.0` through the workflow.
+- The release-please manifest starts at `0.0.0` and the config sets `initial-version: 0.1.0`, so the first release is `0.1.0` through the workflow. Without it, release-please finds no previous release tag and uses its default initial version, `1.0.0`, whatever the manifest says (found in release PR #5, 2026-12-02).
 - Order matters because of the 2-day expiry (D7): publish the placeholder any time, but configure the trusted publisher only when the `0.1.0` release PR is ready to merge. If it expires, delete it and create a new one.
 - `release-please-config.json`: `release-type: node`, `include-component-in-tag: false`, `changelog-path: CHANGELOG.md`, as in agent-radar.
 - `bump-minor-pre-major: false`, unlike agent-radar: a `feat!:` bumps the major even in `0.x`, so D4 applies from the first release and a breaking change is never hidden in a minor. The first `feat!:` releases `1.0.0`.
