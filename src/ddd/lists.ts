@@ -1,0 +1,31 @@
+import type { DrivingLayer } from './options.js';
+
+/** Closed technology and protocol lists (DDD-21, DDD-22). Adding a value loosens a rule: `feat:`. */
+export const BACKEND_PERSISTENCE = ['typeorm', 'prisma', 'mikro-orm', 'drizzle', 'kysely', 'knex', 'sequelize', 'mongoose'];
+
+export const FRONTEND_PERSISTENCE = ['graphql', 'rest', 'grpc-web', 'websocket', 'local-storage', 'indexed-db'];
+
+export const MESSAGING = [
+  'kafka',
+  'rabbitmq',
+  'nats',
+  'sqs',
+  'sns',
+  'google-pubsub',
+  'azure-service-bus',
+  'eventbridge',
+  'bullmq',
+  'redis-streams',
+];
+
+export const CACHE = ['redis', 'memcached', 'in-memory'];
+
+export const STORAGE = ['s3', 'gcs', 'azure-blob', 'local'];
+
+export const MAIL = ['smtp', 'ses', 'sendgrid', 'resend'];
+
+export const TRANSPORT_PROTOCOLS = ['rest', 'graphql', 'grpc', 'mcp', 'websocket', 'sse', 'cli', 'cron', ...MESSAGING];
+
+export function persistenceList(drivingLayer: DrivingLayer): string[] {
+  return drivingLayer === 'presentation' ? FRONTEND_PERSISTENCE : BACKEND_PERSISTENCE;
+}

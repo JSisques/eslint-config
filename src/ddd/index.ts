@@ -1,0 +1,31 @@
+import type { ESLint, Linter } from 'eslint';
+import { projectStructurePlugin } from 'eslint-plugin-project-structure';
+import tseslint from 'typescript-eslint';
+
+import { type IDddOptions, resolveOptions } from './options.js';
+import { folderStructure } from './structure/index.js';
+
+export type { DrivingLayer, IDddOptions } from './options.js';
+
+const SOURCE_FILES = ['src/**/*.ts', 'src/**/*.tsx', 'src/**/*.mts', 'src/**/*.cts'];
+
+/**
+ * DDD conventions (docs/ddd.md). Independent of base (D3): compose it with a framework entry point.
+ * Reads `src/contexts/*` when the config is built, so context names are data, not hard-coded.
+ */
+export function ddd(options: IDddOptions): Linter.Config[] {
+  const resolved = resolveOptions(options);
+
+  return [
+    {
+      name: '@jsisques/ddd/structure',
+      files: SOURCE_FILES,
+      languageOptions: { parser: tseslint.parser as Linter.Parser },
+      plugins: { 'project-structure': projectStructurePlugin as unknown as ESLint.Plugin },
+      settings: { jsisques: { drivingLayer: resolved.drivingLayer } },
+      rules: {
+        'project-structure/folder-structure': ['warn', folderStructure(resolved)],
+      },
+    },
+  ];
+}
