@@ -1,19 +1,17 @@
 import { createFileComposition, type FileCompositionConfig } from 'eslint-plugin-project-structure';
 
-import type { IResolvedDddOptions } from '../options.js';
+import { type IResolvedDddOptions, layerBases } from '../options.js';
 
 type FileRules = FileCompositionConfig['filesRules'][number];
 
-/** Use-case files live in contexts and in the shared kernel (DDD-24). */
-const useCaseFile = (kind: 'commands' | 'queries' | '{commands,queries}', suffix: string) => [
-  `src/contexts/*/application/${kind}/*/*.${suffix}.ts`,
-  `src/shared/application/${kind}/*/*.${suffix}.ts`,
-];
+/** Use-case files live in every layer base: contexts and shared kernel, or a library's `src/` (DDD-24). */
+const useCaseFile = (bases: string[], kind: 'commands' | 'queries' | '{commands,queries}', suffix: string) =>
+  bases.map((base) => `${base}/application/${kind}/*/*.${suffix}.ts`);
 
 /** One data-only class named after the file: properties and a constructor, no methods (DDD-17). */
-function dataClass(kind: 'commands' | 'queries', suffix: string, typeName: string): FileRules {
+function dataClass(bases: string[], kind: 'commands' | 'queries', suffix: string, typeName: string): FileRules {
   return {
-    filePattern: useCaseFile(kind, suffix),
+    filePattern: useCaseFile(bases, kind, suffix),
     allowOnlySpecifiedSelectors: true,
     rootSelectorsLimits: [{ selector: 'class', limit: 1 }],
     rules: [
@@ -26,9 +24,14 @@ function dataClass(kind: 'commands' | 'queries', suffix: string, typeName: strin
 }
 
 /** One interface `I{Name}Input` / `I{Name}Result` and nothing else (DDD-4, DDD-6). */
-function singleInterface(kind: 'commands' | '{commands,queries}', suffix: string, typeName: string): FileRules {
+function singleInterface(
+  bases: string[],
+  kind: 'commands' | '{commands,queries}',
+  suffix: string,
+  typeName: string,
+): FileRules {
   return {
-    filePattern: useCaseFile(kind, suffix),
+    filePattern: useCaseFile(bases, kind, suffix),
     allowOnlySpecifiedSelectors: true,
     rootSelectorsLimits: [{ selector: 'interface', limit: 1 }],
     rules: [
@@ -38,15 +41,15 @@ function singleInterface(kind: 'commands' | '{commands,queries}', suffix: string
 }
 
 /** One class `{Name}Handler` (DDD-17). Its `execute` contract is checked by NEST-1 and DDD-5. */
-const handlerFile: FileRules = {
-  filePattern: useCaseFile('{commands,queries}', 'handler'),
+const handlerFile = (bases: string[]): FileRules => ({
+  filePattern: useCaseFile(bases, '{commands,queries}', 'handler'),
   allowOnlySpecifiedSelectors: true,
   rootSelectorsLimits: [{ selector: 'class', limit: 1 }],
   rules: [
     { selector: 'class', scope: 'fileExport', format: '{FileName}Handler', filenamePartsToRemove: '.handler' },
     { selector: ['propertyDefinition', 'function', 'arrowFunction'], scope: 'nestedSelectors' },
   ],
-};
+});
 
 /**
  * A constants file exports exactly one literal constant named after the file (DDD-15). Arrays and
@@ -77,14 +80,15 @@ const noExportedConstants: FileRules = {
 };
 
 export function fileComposition(options: IResolvedDddOptions): FileCompositionConfig {
+  const bases = layerBases(options);
   return createFileComposition({
     projectRoot: options.root,
     filesRules: [
-      dataClass('commands', 'command', 'Command'),
-      dataClass('queries', 'query', 'Query'),
-      singleInterface('{commands,queries}', 'input', 'Input'),
-      singleInterface('commands', 'result', 'Result'),
-      handlerFile,
+      dataClass(bases, 'commands', 'command', 'Command'),
+      dataClass(bases, 'queries', 'query', 'Query'),
+      singleInterface(bases, '{commands,queries}', 'input', 'Input'),
+      singleInterface(bases, 'commands', 'result', 'Result'),
+      handlerFile(bases),
       constantsFile,
       // Last: the first matching file rule wins.
       noExportedConstants,

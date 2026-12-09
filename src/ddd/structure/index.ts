@@ -20,7 +20,7 @@ function layers(options: IResolvedDddOptions, targets: string[]): FolderRule[] {
     domainLayer,
     applicationLayer,
     infrastructureLayer(options, targets),
-    options.drivingLayer === 'transport' ? transportLayer : presentationLayer,
+    ...options.drivingLayers.map((layer) => (layer === 'transport' ? transportLayer : presentationLayer)),
   ];
 }
 
@@ -49,6 +49,17 @@ function contextFolders(options: IResolvedDddOptions): FolderRule[] {
   );
 }
 
+/** Application: contexts, shared kernel and core (DDD-24). Library: the layers directly in `src/`. */
+function topLevel(options: IResolvedDddOptions): FolderRule[] {
+  if (options.layout === 'library') return layers(options, []);
+  return [
+    { name: 'contexts', children: [COMPOSITION_ROOT_FILE, ...contextFolders(options)] },
+    sharedFolder(options),
+    // Technical cross-cutting code with no business meaning; free layout (DDD-24).
+    anyContent('core'),
+  ];
+}
+
 export function folderStructure(options: IResolvedDddOptions): FolderStructureConfig {
   return createFolderStructure({
     projectRoot: options.root,
@@ -56,10 +67,7 @@ export function folderStructure(options: IResolvedDddOptions): FolderStructureCo
     longPathsInfo: false,
     structure: [
       COMPOSITION_ROOT_FILE,
-      { name: 'contexts', children: [COMPOSITION_ROOT_FILE, ...contextFolders(options)] },
-      sharedFolder(options),
-      // Technical cross-cutting code with no business meaning; free layout (DDD-24).
-      anyContent('core'),
+      ...topLevel(options),
       // The framework's routing folder; its layout follows the framework (NEXT-1, ASTRO-5).
       ...(options.routes ? [anyContent(options.routes)] : []),
     ],

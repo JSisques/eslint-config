@@ -1,46 +1,63 @@
 import { createIndependentModules, type IndependentModulesConfig } from 'eslint-plugin-project-structure';
 
 import { readContexts } from '../contexts.js';
-import type { IResolvedDddOptions } from '../options.js';
+import { type DrivingLayer, type IResolvedDddOptions, layerBases } from '../options.js';
 import { readPathAliases } from './aliases.js';
 import { baseUrlFor } from './plugin-root.js';
 
 type Module = IndependentModulesConfig['modules'][number];
 
+const CORE = 'src/core/**';
+
+/**
+ * What every layer folder may also import besides its own layers. An application has the shared
+ * kernel and `src/core/` (DDD-24); a library has neither, because its layers already sit in `src/`.
+ */
+interface IKernel {
+  shared?: string;
+  core?: string;
+}
+
+const kernelFor = (options: IResolvedDddOptions): IKernel =>
+  options.layout === 'library' ? {} : { shared: 'src/shared', core: CORE };
+
 /**
  * Layers a layer may import from inside the same context or `src/shared/`: an onion where
- * dependencies only point inwards and the two outer layers never import each other (DDD-14).
+ * dependencies only point inwards and the outer layers never import each other (DDD-14).
  */
-function inwardLayers(drivingLayer: string): Record<string, string[]> {
+function inwardLayers(drivingLayers: DrivingLayer[]): Record<string, string[]> {
   return {
     domain: ['domain'],
     application: ['domain', 'application'],
     infrastructure: ['domain', 'application', 'infrastructure'],
-    [drivingLayer]: ['domain', 'application', drivingLayer],
+    ...Object.fromEntries(drivingLayers.map((layer) => [layer, ['domain', 'application', layer]])),
   };
 }
 
+function layerMessage(layer: string, allowed: string[], kernel: IKernel): string {
+  if (!kernel.shared) return `DDD-14: ${layer} may only import ${allowed.join(', ')}.`;
+  return layer === 'domain'
+    ? 'DDD-14/DDD-24: domain only imports domain (own context or src/shared), never src/core.'
+    : `DDD-14: ${layer} may only import ${allowed.join(', ')} (own context or src/shared) and src/core.`;
+}
+
 function layerModules(base: string, label: string, options: IResolvedDddOptions): Module[] {
-  return Object.entries(inwardLayers(options.drivingLayer)).map(([layer, allowed]) => ({
+  const kernel = kernelFor(options);
+  return Object.entries(inwardLayers(options.drivingLayers)).map(([layer, allowed]) => ({
     name: `${label} ${layer}`,
     pattern: `${base}/${layer}/**`,
-    errorMessage:
-      layer === 'domain'
-        ? 'DDD-14/DDD-24: domain only imports domain (own context or src/shared), never src/core.'
-        : `DDD-14: ${layer} may only import ${allowed.join(', ')} (own context or src/shared) and src/core.`,
+    errorMessage: layerMessage(layer, allowed, kernel),
     allowImportsFrom: [
       ...allowed.flatMap((target) => {
         const own = `${base}/${target}/**`;
-        const shared = `src/shared/${target}/**`;
-        return own === shared ? [own] : [own, shared];
+        const shared = kernel.shared && `${kernel.shared}/${target}/**`;
+        return !shared || own === shared ? [own] : [own, shared];
       }),
       // `domain` never imports `src/core/` (DDD-24); every other layer may.
-      ...(layer === 'domain' ? [] : [CORE]),
+      ...(layer !== 'domain' && kernel.core ? [kernel.core] : []),
     ],
   }));
 }
-
-const CORE = 'src/core/**';
 
 /** `src/core/` holds technical code and never imports a context (DDD-24). */
 const coreModule: Module = {
@@ -60,19 +77,22 @@ function compositionRootModule(base: string, label: string): Module {
   };
 }
 
+/** The pattern itself plus its shared-kernel twin, when there is one and it differs. */
+const withShared = (base: string, path: string, kernel: IKernel): string[] =>
+  kernel.shared && kernel.shared !== base ? [`${base}/${path}`, `${kernel.shared}/${path}`] : [`${base}/${path}`];
+
 /**
  * Each CQRS side only imports its own repositories, detected by the `-read` / `-write` suffix
  * (DDD-18). The write side never reaches `application/queries/`. These modules go before the
  * generic application module because the first matching module wins.
  */
-function cqrsModules(base: string, label: string): Module[] {
+function cqrsModules(base: string, label: string, kernel: IKernel): Module[] {
   const application = `${base}/application`;
   const sideImports = (forbiddenRepository: string, extraExclusion?: string): (string | string[])[] => [
-    [`${base}/domain/**`, `!**/*-${forbiddenRepository}.repository.ts`],
-    ['src/shared/domain/**', `!**/*-${forbiddenRepository}.repository.ts`],
+    ...withShared(base, 'domain/**', kernel).map((domain) => [domain, `!**/*-${forbiddenRepository}.repository.ts`]),
     extraExclusion ? [`${application}/**`, extraExclusion] : `${application}/**`,
-    'src/shared/application/**',
-    CORE,
+    ...(kernel.shared ? [`${kernel.shared}/application/**`] : []),
+    ...(kernel.core ? [kernel.core] : []),
   ];
   return [
     {
@@ -126,27 +146,27 @@ const PRESENTATION_IMPORTS: Record<string, string[]> = {
 /** Only hooks and stores reach `application`: they are the UI/use-case boundary (DDD-29). */
 const REACHES_APPLICATION = new Set(['hooks', 'stores']);
 
-function presentationModules(base: string, label: string): Module[] {
+function presentationModules(base: string, label: string, kernel: IKernel): Module[] {
   return Object.entries(PRESENTATION_IMPORTS).map(([kind, allowed]) => ({
     name: `${label} presentation ${kind}`,
     pattern: `${base}/presentation/${kind}/**`,
     errorMessage: `DDD-29/DDD-30: presentation ${kind} may only import ${allowed.join(', ') || 'application'}${
       REACHES_APPLICATION.has(kind) ? ', application' : ''
-    }, domain and src/core.`,
+    }, domain${kernel.core ? ' and src/core' : ''}.`,
     allowImportsFrom: [
-      ...allowed.flatMap((target) => [`${base}/presentation/${target}/**`, `src/shared/presentation/${target}/**`]),
-      ...(REACHES_APPLICATION.has(kind) ? [`${base}/application/**`, 'src/shared/application/**'] : []),
-      `${base}/domain/**`,
-      'src/shared/domain/**',
-      CORE,
+      ...allowed.flatMap((target) => withShared(base, `presentation/${target}/**`, kernel)),
+      ...(REACHES_APPLICATION.has(kind) ? withShared(base, 'application/**', kernel) : []),
+      ...withShared(base, 'domain/**', kernel),
+      ...(kernel.core ? [kernel.core] : []),
     ],
   }));
 }
 
 function contextModules(base: string, label: string, options: IResolvedDddOptions): Module[] {
+  const kernel = kernelFor(options);
   return [
-    ...cqrsModules(base, label),
-    ...(options.drivingLayer === 'presentation' ? presentationModules(base, label) : []),
+    ...cqrsModules(base, label, kernel),
+    ...(options.drivingLayers.includes('presentation') ? presentationModules(base, label, kernel) : []),
     ...layerModules(base, label, options),
   ];
 }
@@ -155,7 +175,7 @@ function contextModules(base: string, label: string, options: IResolvedDddOption
  * Routes are thin: the framework's routing folder only imports presentation screens and layouts,
  * plus its own files (styles, metadata) and packages (NEXT-1, ASTRO-5, DDD-30).
  */
-function routesModule(routes: string): Module {
+function routesModule(routes: string, options: IResolvedDddOptions): Module {
   return {
     name: 'Framework routes',
     // Next.js: every file in app/ (NEXT-1). Astro: only .astro pages; endpoints wait for Q9 (ASTRO-5).
@@ -163,30 +183,36 @@ function routesModule(routes: string): Module {
     errorMessage: `NEXT-1/ASTRO-5: src/${routes} only imports presentation screens and layouts.`,
     allowImportsFrom: [
       `src/${routes}/**`,
-      'src/contexts/*/presentation/{screens,layouts}/**',
-      'src/shared/presentation/{screens,layouts}/**',
+      ...layerBases(options).map((base) => `${base}/presentation/{screens,layouts}/**`),
     ],
   };
 }
 
-export function independentModules(options: IResolvedDddOptions): IndependentModulesConfig {
+/** Files directly in `src/` and `src/contexts/` wire the application: no module, so no limits. */
+function applicationModules(options: IResolvedDddOptions): Module[] {
   const contexts = readContexts(options.root);
+  return [
+    ...contexts.flatMap((context) => [
+      compositionRootModule(`src/contexts/${context}`, `Context ${context}`),
+      ...adapterModules(
+        context,
+        contexts.filter((other) => other !== context),
+      ),
+      ...contextModules(`src/contexts/${context}`, `Context ${context}`, options),
+    ]),
+    ...contextModules('src/shared', 'Shared kernel', options),
+    coreModule,
+  ];
+}
+
+export function independentModules(options: IResolvedDddOptions): IndependentModulesConfig {
   return createIndependentModules({
     // Anchors every pattern to `root`, whatever the consumer's tsconfig `baseUrl` says.
     pathAliases: { baseUrl: baseUrlFor(options.root), paths: readPathAliases(options.root) },
     modules: [
-      // Files directly in `src/` and `src/contexts/` wire the application: no module, so no limits.
-      ...contexts.flatMap((context) => [
-        compositionRootModule(`src/contexts/${context}`, `Context ${context}`),
-        ...adapterModules(
-          context,
-          contexts.filter((other) => other !== context),
-        ),
-        ...contextModules(`src/contexts/${context}`, `Context ${context}`, options),
-      ]),
-      ...contextModules('src/shared', 'Shared kernel', options),
-      coreModule,
-      ...(options.routes ? [routesModule(options.routes)] : []),
+      // In a library, files directly in `src/` (such as `index.ts`) are its public surface: no limits.
+      ...(options.layout === 'library' ? contextModules('src', 'Library', options) : applicationModules(options)),
+      ...(options.routes ? [routesModule(options.routes, options)] : []),
     ],
   });
 }
