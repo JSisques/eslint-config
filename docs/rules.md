@@ -65,6 +65,8 @@ Tool legend:
 | REACT-2, ASTRO-4 | Files required next to each presentation main file, chosen by its extension (`.tsx`: spec and story or spec only per REACT-2; `.astro`: `.spec.ts`) | ps/folder (required siblings) in the `ddd` presentation tree: it is one folder-structure config, so the framework entry points cannot add siblings to it |
 | DDD-29 | Only `presentation/hooks` and `presentation/stores` import `application` | ps/independent-modules |
 | DDD-30 | Import direction between presentation kinds; nothing in `presentation` imports `screens` | ps/independent-modules |
+| DDD-31 | `ddd({ layout: 'library' })`: layers directly in `src/`, no `contexts`, `shared` or `core`; same layer trees, import onion and content rules | factory (config build time), ps/folder, ps/independent-modules |
+| DDD-31 | `drivingLayer` accepts several driving layers: one tree each, they never import each other, persistence lists merged | factory (config build time), ps/folder, ps/independent-modules |
 
 ## nestjs (`@jsisques/eslint-config/nestjs`)
 

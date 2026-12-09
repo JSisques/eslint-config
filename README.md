@@ -95,6 +95,19 @@ export default [...base, ...ddd({ drivingLayer: 'transport' })];
 
 `drivingLayer` is required: `'transport'` for backends, `'presentation'` for frontends.
 
+### Libraries with layers in `src/`
+
+A package that ships DDD building blocks keeps its layers directly in `src/` instead of in contexts:
+
+```js
+import base from '@jsisques/eslint-config';
+import { ddd } from '@jsisques/eslint-config/ddd';
+
+export default [...base, ...ddd({ layout: 'library', drivingLayer: ['transport', 'presentation'] })];
+```
+
+`layout: 'library'` accepts `src/{domain,application,infrastructure}/` plus the configured driving layers, and rejects `src/contexts/`, `src/shared/` and `src/core/`. `drivingLayer` accepts one value or an array, in any layout; driving layers never import each other. See [DDD-31](docs/ddd.md#ddd-31-libraries-keep-their-layers-directly-in-src).
+
 ## Using `ddd()`
 
 - Add `projectStructure.cache.json` to `.gitignore`: eslint-plugin-project-structure writes it in the project root.

@@ -58,7 +58,7 @@ export function infrastructureLayer(options: IResolvedDddOptions, targets: strin
     name: 'infrastructure',
     children: [
       ...contextsFolder(targets),
-      { name: 'persistence', children: persistenceList(options.drivingLayer).map(persistenceTechnology) },
+      { name: 'persistence', children: persistenceList(options.drivingLayers).map(persistenceTechnology) },
       technologyCategory('messaging', MESSAGING, 'publisher'),
       technologyCategory('cache', CACHE, 'cache'),
       technologyCategory('storage', STORAGE, 'storage'),

@@ -1,25 +1,21 @@
 import type { Linter } from 'eslint';
 
 import { jsisquesPlugin } from '../rules/index.js';
-
-const inUseCases = (kind: string, file: string) => [
-  `src/contexts/*/application/${kind}/*/${file}`,
-  `src/shared/application/${kind}/*/${file}`,
-];
+import { type IResolvedDddOptions, layerBases } from './options.js';
 
 /** Kinds whose constructor takes a props object, from the DDD-9 table. */
 const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'value-objects', 'view-models'];
 
-const propsKindFiles = [
-  ...['src/contexts/*', 'src/shared'].flatMap((base) =>
-    PROPS_DOMAIN_KINDS.map((kind) => `${base}/domain/${kind}/**/*.ts`),
-  ),
-  ...inUseCases('commands', '*.command.ts'),
-  ...inUseCases('queries', '*.query.ts'),
-];
-
 /** Rules written in this package for decisions no existing rule covers (rules.md, `custom`). */
-export function customRules(): Linter.Config[] {
+export function customRules(options: IResolvedDddOptions): Linter.Config[] {
+  const bases = layerBases(options);
+  const inUseCases = (kind: string, file: string) => bases.map((base) => `${base}/application/${kind}/*/${file}`);
+  const propsKindFiles = [
+    ...bases.flatMap((base) => PROPS_DOMAIN_KINDS.map((kind) => `${base}/domain/${kind}/**/*.ts`)),
+    ...inUseCases('commands', '*.command.ts'),
+    ...inUseCases('queries', '*.query.ts'),
+  ];
+
   return [
     {
       name: '@jsisques/ddd/props-constructors',

@@ -26,6 +26,11 @@ export const MAIL = ['smtp', 'ses', 'sendgrid', 'resend'];
 
 export const TRANSPORT_PROTOCOLS = ['rest', 'graphql', 'grpc', 'mcp', 'websocket', 'sse', 'cli', 'cron', ...MESSAGING];
 
-export function persistenceList(drivingLayer: DrivingLayer): string[] {
-  return drivingLayer === 'presentation' ? FRONTEND_PERSISTENCE : BACKEND_PERSISTENCE;
+/** Persistence technologies of every configured driving layer side. */
+export function persistenceList(drivingLayers: DrivingLayer[]): string[] {
+  return [
+    ...new Set(
+      drivingLayers.flatMap((layer) => (layer === 'presentation' ? FRONTEND_PERSISTENCE : BACKEND_PERSISTENCE)),
+    ),
+  ];
 }

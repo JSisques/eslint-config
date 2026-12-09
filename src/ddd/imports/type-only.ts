@@ -11,6 +11,8 @@ const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * target) pair; the regex matches relative paths and aliases alike (`.../qr/domain/view-models/`).
  */
 export function typeOnlyViewModels(options: IResolvedDddOptions): Linter.Config[] {
+  // A library has no contexts, so there is nothing to adapt to.
+  if (options.layout === 'library') return [];
   const contexts = readContexts(options.root);
   return contexts.flatMap((context) =>
     contexts

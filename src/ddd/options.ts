@@ -2,12 +2,25 @@ export const DRIVING_LAYERS = ['transport', 'presentation'] as const;
 
 export type DrivingLayer = (typeof DRIVING_LAYERS)[number];
 
+export const LAYOUTS = ['application', 'library'] as const;
+
+/**
+ * Where the layers live. `application`: in each `src/contexts/{context}/` and in `src/shared/`, next
+ * to `src/core/`. `library`: directly in `src/`, for packages that ship layered building blocks.
+ */
+export type Layout = (typeof LAYOUTS)[number];
+
 /** Framework routing folder under `src/`: Next.js `app/` (NEXT-1), Astro `pages/` (ASTRO-5). */
 export type RoutesFolder = 'app' | 'pages';
 
 export interface IDddOptions {
-  /** Driving layer folder name: `transport` in backends, `presentation` in frontends (DDD-22). Required. */
-  drivingLayer: DrivingLayer;
+  /**
+   * Driving layer folder name: `transport` in backends, `presentation` in frontends (DDD-22). Pass
+   * both when the project provides building blocks for both sides. Required.
+   */
+  drivingLayer: DrivingLayer | readonly DrivingLayer[];
+  /** Where the layers live. Defaults to `application`. */
+  layout?: Layout;
   /** Project root that contains `src/`. Defaults to `process.cwd()`. */
   root?: string;
 }
@@ -18,21 +31,46 @@ export interface IInternalDddOptions extends IDddOptions {
 }
 
 export interface IResolvedDddOptions {
-  drivingLayer: DrivingLayer;
+  /** Configured driving layers, unique and in the given order. */
+  drivingLayers: DrivingLayer[];
+  layout: Layout;
   root: string;
   routes?: RoutesFolder;
 }
 
-export function resolveOptions(options: IInternalDddOptions | undefined): IResolvedDddOptions {
-  const drivingLayer = options?.drivingLayer;
-  if (!DRIVING_LAYERS.includes(drivingLayer as DrivingLayer)) {
+function resolveDrivingLayers(drivingLayer: unknown): DrivingLayer[] {
+  const layers: unknown[] = Array.isArray(drivingLayer) ? drivingLayer : [drivingLayer];
+  const valid =
+    layers.length > 0 &&
+    new Set(layers).size === layers.length &&
+    layers.every((layer) => DRIVING_LAYERS.includes(layer as DrivingLayer));
+  if (!valid) {
     throw new Error(
-      `@jsisques/eslint-config/ddd: drivingLayer is required and must be one of ${DRIVING_LAYERS.join(', ')} (received ${String(drivingLayer)}).`,
+      `@jsisques/eslint-config/ddd: drivingLayer is required and must be one of ${DRIVING_LAYERS.join(', ')}, or a non-empty array of them without repeats (received ${JSON.stringify(drivingLayer)}).`,
+    );
+  }
+  return layers as DrivingLayer[];
+}
+
+export function resolveOptions(options: IInternalDddOptions | undefined): IResolvedDddOptions {
+  const layout = options?.layout ?? 'application';
+  if (!LAYOUTS.includes(layout)) {
+    throw new Error(
+      `@jsisques/eslint-config/ddd: layout must be one of ${LAYOUTS.join(', ')} (received ${JSON.stringify(layout)}).`,
     );
   }
   return {
-    drivingLayer: drivingLayer as DrivingLayer,
+    drivingLayers: resolveDrivingLayers(options?.drivingLayer),
+    layout,
     root: options?.root ?? process.cwd(),
     ...(options?.routes ? { routes: options.routes } : {}),
   };
+}
+
+/**
+ * Folders that each hold the four layers (DDD-24): every context and the shared kernel in an
+ * application, `src/` itself in a library.
+ */
+export function layerBases(options: Pick<IResolvedDddOptions, 'layout'>): string[] {
+  return options.layout === 'library' ? ['src'] : ['src/contexts/*', 'src/shared'];
 }

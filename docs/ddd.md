@@ -521,6 +521,22 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Rejected: only forbidding imports of `screens`, and no rules inside `presentation`.
 - Decided 2026-12-02.
 
+### DDD-31. Libraries keep their layers directly in `src/`
+
+- A package that ships DDD building blocks organised by layer (for example `@jsisques/ddd-kit`) has no bounded contexts: its layers sit directly in `src/` (`src/domain/`, `src/application/`, `src/infrastructure/`, plus its driving layers). It opts in with `ddd({ layout: 'library', drivingLayer })`; `layout` defaults to `'application'`, the layout of the rest of this document.
+- `drivingLayer` also accepts an array, in either layout: a kit that provides building blocks for backends and frontends passes `['transport', 'presentation']`.
+- With layout `library`:
+  - `src/` holds only the layers and loose files such as `index.ts`, its public surface; those files have no import limits. `src/contexts/`, `src/shared/` and `src/core/` are errors: a library has no contexts, and `src/core/` would be a way around the layers.
+  - Inside each layer, the folder structure is the same as in a context (DDD-2, DDD-9, DDD-21, DDD-27): the kit follows the conventions it defines.
+  - Content rules (DDD-8, DDD-11, DDD-17, DDD-26 and the rest) apply to `src/{layer}/` as they apply to a context.
+- With several driving layers, in either layout:
+  - Each one follows the onion of DDD-14 and they never import each other: `transport` and `presentation` are both outer layers.
+  - `infrastructure/persistence/{protocol}/` accepts the backend and frontend lists together (DDD-22).
+  - `settings.jsisques.drivingLayer` holds the array; with a single driving layer it stays a string.
+- Rejected: a separate entry point for libraries (duplicates public API), and only accepting an array so the kit moves its layers to `src/shared/` (forces a context-free package to fake an application layout).
+- The `nestjs` entry point's own rules (NEST-1, NEST-2) still target `src/contexts/` and `src/shared/`; a library does not use it.
+- Decided 2026-12-09 (issue #20).
+
 ### DDD-12. Projections, event store and outbox (deferred)
 
 - Their design belongs to the kits, not to this package: see `../kits/README.md` (outside this repo).

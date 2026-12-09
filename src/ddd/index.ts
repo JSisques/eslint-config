@@ -10,7 +10,7 @@ import { independentModules } from './imports/index.js';
 import { typeOnlyViewModels } from './imports/type-only.js';
 import { folderStructure } from './structure/index.js';
 
-export type { DrivingLayer, IDddOptions } from './options.js';
+export type { DrivingLayer, IDddOptions, Layout } from './options.js';
 
 const SOURCE_FILES = ['src/**/*.ts', 'src/**/*.tsx', 'src/**/*.mts', 'src/**/*.cts'];
 
@@ -36,7 +36,12 @@ export function buildDdd(options: IInternalDddOptions): Linter.Config[] {
         // Same plugin object as base, so composing both never redefines the plugin.
         '@typescript-eslint': tseslint.plugin as unknown as ESLint.Plugin,
       },
-      settings: { jsisques: { drivingLayer: resolved.drivingLayer } },
+      // A single driving layer stays a string, so existing readers of the setting keep working.
+      settings: {
+        jsisques: {
+          drivingLayer: resolved.drivingLayers.length === 1 ? resolved.drivingLayers[0] : resolved.drivingLayers,
+        },
+      },
       rules: {
         'project-structure/folder-structure': ['warn', folderStructure(resolved)],
         'project-structure/independent-modules': ['warn', independentModules(resolved)],
@@ -56,7 +61,7 @@ export function buildDdd(options: IInternalDddOptions): Linter.Config[] {
       },
     },
     ...typeOnlyViewModels(resolved),
-    noClockInDomain,
-    ...customRules(),
+    noClockInDomain(resolved),
+    ...customRules(resolved),
   ];
 }
