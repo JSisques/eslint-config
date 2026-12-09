@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/JSisques/eslint-config/compare/v0.1.0...v0.2.0) (2026-12-09)
+
+
+### Features
+
+* **ddd:** support library layout and multiple driving layers ([#21](https://github.com/JSisques/eslint-config/issues/21)) ([b6eecd4](https://github.com/JSisques/eslint-config/commit/b6eecd46b58d3c69a0b286f5107219d6d7e10887))
+
 ## 0.1.0 (2026-12-02)
 
 
