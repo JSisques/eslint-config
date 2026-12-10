@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/JSisques/eslint-config/compare/v0.2.0...v0.2.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ddd:** allow a derived type in constants files ([#27](https://github.com/JSisques/eslint-config/issues/27)) ([b83ea11](https://github.com/JSisques/eslint-config/commit/b83ea11b0c343f97e2f0104abf08083df796d133))
+* **ddd:** resolve NodeNext .js imports in independent-modules ([#25](https://github.com/JSisques/eslint-config/issues/25)) ([b203e0a](https://github.com/JSisques/eslint-config/commit/b203e0a4137ea6dae37b78a2da05d77f947f4f99))
+
 ## [0.2.0](https://github.com/JSisques/eslint-config/compare/v0.1.0...v0.2.0) (2026-12-09)
 
 
