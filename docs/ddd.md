@@ -368,6 +368,9 @@ Rows import from columns. Draft from the answer given 2026-11-28:
 - Exactly one exported constant per file, named after the file. Example: `transport/shared/constants/refresh-token-cookie/refresh-token-cookie.constants.ts` exports only `REFRESH_TOKEN_COOKIE`.
 - Rejected: several related constants per file. "Related" cannot be checked by a rule; one per file is fully deterministic. Accepted cost: one folder and one file per constant.
 - Decided 2026-11-28.
+- A closed value set keeps its derived type in the same file: a `.constants.ts` may also export at most one type, with any PascalCase name (singular/plural cannot be derived from the file name). Example: `domain/.../constants/sort-directions/sort-directions.constants.ts` exports `SORT_DIRECTIONS = ['asc', 'desc'] as const` and `type SortDirection = (typeof SORT_DIRECTIONS)[number]`. The runtime list lets the driving layer validate input without repeating the values; a TypeScript `enum` is not an alternative (not erasable syntax, and it emits a runtime object anyway).
+- Rejected: allowing the pattern in any file (it reopens exported constants everywhere) and a new `.enum.ts` category (one more category for the same role).
+- Decided 2026-12-10 (issue #24).
 
 ### DDD-22. `ddd` in frontend projects
 

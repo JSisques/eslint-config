@@ -51,7 +51,7 @@ Tool legend:
 |---|---|---|
 | DDD-6, DDD-17 | `.command` / `.query`: one data-only class (properties and constructor); `.input` / `.result`: one interface; `.handler`: one class named after the file | ps/composition |
 | DDD-17 | `.handler` has an `execute` method | not enforced by ps/composition (it cannot require a method name); covered indirectly by DDD-5 for queries and NEST-1 for NestJS command handlers |
-| DDD-15 | Exported literal constants only in `.constants.ts`, exactly one per file, named after the file | ps/composition (confirmed by spike) |
+| DDD-15 | Exported literal constants only in `.constants.ts`, exactly one per file, named after the file; at most one exported type next to it | ps/composition (confirmed by spike) |
 | DDD-5 | Query handlers declare `execute` as returning `PaginatedResult<...>` or `Promise<PaginatedResult<...>>` (by type name); a missing annotation is reported, since no type information is used | custom: `jsisques/query-handler-returns-paginated-result` |
 | DDD-5 | No `services/read/assert-*` | ps/folder |
 | DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom: `jsisques/props-constructor` |
@@ -122,6 +122,8 @@ Throwaway project linted with ESLint 9.39.5, typescript-eslint 8.74.0 and eslint
 | Two constants in one `.constants.ts` | DDD-15 | ✅ `rootSelectorsLimits` |
 | `['active', 'archived'] as const` counts as a constant | DDD-15 | ✅ it is a `variable` |
 | Call result (`z.object(...)`) in a `.constants.ts` | DDD-15 | ✅ it is a `variableExpression`, rejected |
+| Closed value set plus its derived type in one `.constants.ts` | DDD-15 | ✅ `type` allowed with `rootSelectorsLimits` 1; a second type or an interface is rejected |
+| `.constants.ts` with a type but no constant | DDD-15 | ❌ `rootSelectorsLimits` is a maximum only; it cannot require the constant |
 | View model imported with `import type` only | DDD-25 | ❌ `independent-modules` does not distinguish type-only imports: a value import of the view model also passes. Covered by `@typescript-eslint/no-restricted-imports` + `allowTypeImports` (to be confirmed by a spike, Q7). |
 | Adapter to its own context (`plants/infrastructure/contexts/plants/`) | DDD-21 | ✅ when the folder tree is generated per context, with the target folder limited to `(qr\|spaces)` (every other existing context). With a generic `{kebab-case}` name it passed. |
 | Adapter to a context that does not exist (`contexts/qrr/`) | DDD-21 | ✅ same generated tree |
