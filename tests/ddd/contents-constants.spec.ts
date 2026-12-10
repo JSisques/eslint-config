@@ -21,6 +21,7 @@ describe('shared constants live in their own file (DDD-15)', () => {
     ['an array of literals', CONSTANTS.replaceAll('refresh-token-cookie', 'plant-statuses'), "export const PLANT_STATUSES = ['active', 'archived'] as const;\n"],
     ['a private constant in another file', VO, 'const MAX = 100;\nexport class PlantNameVo {\n  static readonly MAX_LENGTH = MAX;\n}\n'],
     ['an exported function in another file', VO, 'export const toSlug = (value: string): string => value;\nexport class PlantNameVo {}\n'],
+    ['a closed value set with its derived type', CONSTANTS.replaceAll('refresh-token-cookie', 'sort-directions'), "export const SORT_DIRECTIONS = ['asc', 'desc'] as const;\nexport type SortDirection = (typeof SORT_DIRECTIONS)[number];\n"],
     ['an exported call result in another file', 'src/contexts/plants/transport/mcp/schemas/plant-create/plant-create.schema.ts', 'declare const z: { object(value: object): object };\nexport const plantCreateSchema = z.object({});\n'],
   ])('accepts %s', async (_case, file, code) => {
     expect(await lint(file, code)).toEqual([]);
@@ -31,6 +32,8 @@ describe('shared constants live in their own file (DDD-15)', () => {
     ['two constants in one constants file', CONSTANTS, "export const REFRESH_TOKEN_COOKIE = 'a';\nexport const OTHER = 'b';\n"],
     ['a constant not named after its file', CONSTANTS, "export const COOKIE = 'refresh_token';\n"],
     ['a call result in a constants file', CONSTANTS, 'declare function build(): string;\nexport const REFRESH_TOKEN_COOKIE = build();\n'],
+    ['two types in one constants file', CONSTANTS.replaceAll('refresh-token-cookie', 'sort-directions'), "export const SORT_DIRECTIONS = ['asc', 'desc'] as const;\nexport type SortDirection = (typeof SORT_DIRECTIONS)[number];\nexport type Other = string;\n"],
+    ['an interface in a constants file', CONSTANTS, "export const REFRESH_TOKEN_COOKIE = 'a';\nexport interface ICookie {}\n"],
     ['an exported literal constant in src/core', 'src/core/config/app.ts', "export const PORT = 3000;\n"],
   ])('warns on %s', async (_case, file, code) => {
     const messages = await lint(file, code);

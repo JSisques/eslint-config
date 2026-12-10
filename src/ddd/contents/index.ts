@@ -54,12 +54,20 @@ const handlerFile = (bases: string[]): FileRules => ({
 /**
  * A constants file exports exactly one literal constant named after the file (DDD-15). Arrays and
  * objects of literals count as `variable`; call results are `variableExpression` and are rejected.
+ * One type may sit next to it, so a closed value set keeps its derived union in the same file
+ * (`SORT_DIRECTIONS` and `SortDirection`); its name is free because singular/plural cannot be derived.
  */
 const constantsFile: FileRules = {
   filePattern: 'src/**/*.constants.ts',
   allowOnlySpecifiedSelectors: true,
-  rootSelectorsLimits: [{ selector: 'variable', limit: 1 }],
-  rules: [{ selector: 'variable', scope: 'fileExport', format: '{FILE_NAME}', filenamePartsToRemove: '.constants' }],
+  rootSelectorsLimits: [
+    { selector: 'variable', limit: 1 },
+    { selector: 'type', limit: 1 },
+  ],
+  rules: [
+    { selector: 'variable', scope: 'fileExport', format: '{FILE_NAME}', filenamePartsToRemove: '.constants' },
+    { selector: 'type', scope: 'fileExport', format: '{PascalCase}' },
+  ],
 };
 
 /**
