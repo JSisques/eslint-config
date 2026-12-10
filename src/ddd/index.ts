@@ -7,6 +7,7 @@ import { noClockInDomain } from './contents/clock.js';
 import { fileComposition } from './contents/index.js';
 import { customRules } from './custom-rules.js';
 import { independentModules } from './imports/index.js';
+import { patchIndependentModules } from './imports/node-next.js';
 import { typeOnlyViewModels } from './imports/type-only.js';
 import { folderStructure } from './structure/index.js';
 
@@ -25,6 +26,8 @@ export function ddd(options: IDddOptions): Linter.Config[] {
 /** Framework entry points pass internal options (`routes`) on top of the public ones. */
 export function buildDdd(options: IInternalDddOptions): Linter.Config[] {
   const resolved = resolveOptions(options);
+  // NodeNext `./a.js` imports of `./a.ts` sources (#23); idempotent.
+  patchIndependentModules();
 
   return [
     {
