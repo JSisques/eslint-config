@@ -15,8 +15,8 @@ const HANDLER = 'src/contexts/plants/application/commands/plant-create/plant-cre
 /** Relative specifier from the adapter folder to `src/contexts/...`. */
 const fromAdapter = (target: string) => `../../../../../${target}`;
 
-async function lint(file: string, code: string) {
-  const messages = await lintText(ddd({ drivingLayer: 'transport', root: ROOT }), code, file, ROOT);
+async function lint(file: string, code: string, severity: 'error' | 'warn' = 'error') {
+  const messages = await lintText(ddd({ drivingLayer: 'transport', root: ROOT, severity }), code, file, ROOT);
   return messages.filter((message) => message.ruleId === MODULES || message.ruleId === TYPE_ONLY);
 }
 
@@ -45,5 +45,11 @@ describe('imports between contexts (DDD-25)', () => {
   it('errors when a file outside infrastructure/contexts imports another context', async () => {
     const code = "import { Value } from '@/contexts/qr/application/commands/qr-create/qr-create.command';\nexport type Copy = Value;\n";
     expect((await lint(HANDLER, code)).map((message) => message.ruleId)).toEqual([MODULES]);
+  });
+
+  it('downgrades type-only and module rules to warn with severity warn', async () => {
+    const statement = `import { Value } from '${fromAdapter('qr/domain/view-models/qr/qr.view-model')}';`;
+    const messages = await lint(ADAPTER, `${statement}\nexport type Copy = Value;\n`, 'warn');
+    expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([[TYPE_ONLY, 1]]);
   });
 });
