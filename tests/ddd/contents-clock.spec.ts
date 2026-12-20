@@ -21,10 +21,10 @@ describe('domain never reads the clock (DDD-11)', () => {
     ['Date.now()', DOMAIN, 'export class PlantViewModel {\n  at = Date.now();\n}\n'],
     ['new Date() without arguments', DOMAIN, 'export class PlantViewModel {\n  at = new Date();\n}\n'],
     ['new Date() in the shared kernel domain', SHARED_DOMAIN, 'export class TenantIdVo {\n  at = new Date();\n}\n'],
-  ])('warns on %s', async (_case, file, code) => {
+  ])('errors on %s', async (_case, file, code) => {
     const messages = await lint(file, code);
     expect(messages).toHaveLength(1);
-    expect(messages[0]?.severity).toBe(1);
+    expect(messages[0]?.severity).toBe(2);
   });
 
   it.each([

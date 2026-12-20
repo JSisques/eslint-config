@@ -12,7 +12,7 @@ export function noClockInDomain(options: IResolvedDddOptions): Linter.Config {
     files: layerBases(options).map((base) => `${base}/domain/**/*.{ts,tsx,mts,cts}`),
     rules: {
       'no-restricted-syntax': [
-        'warn',
+        options.severity,
         {
           selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
           message: 'DDD-11: domain never reads the clock; pass the current time in (for example `needsWatering(now)`).',

@@ -18,7 +18,7 @@ pnpm add -D @jsisques/eslint-config eslint typescript
 // eslint.config.js
 import base from '@jsisques/eslint-config';
 
-export default [...base];
+export default [...base()];
 ```
 
 ## Entry points
@@ -39,7 +39,7 @@ Each framework entry point includes the base config and re-exports `ddd()` alrea
 ```js
 import nestjs, { ddd } from '@jsisques/eslint-config/nestjs';
 
-export default [...nestjs, ...ddd()];
+export default [...nestjs(), ...ddd()];
 ```
 
 ### React
@@ -51,7 +51,7 @@ pnpm add -D eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y
 ```js
 import react, { ddd } from '@jsisques/eslint-config/react';
 
-export default [...react, ...ddd()];
+export default [...react(), ...ddd()];
 ```
 
 ### Next.js
@@ -63,7 +63,7 @@ pnpm add -D eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y
 ```js
 import nextjs, { ddd } from '@jsisques/eslint-config/nextjs';
 
-export default [...nextjs, ...ddd()];
+export default [...nextjs(), ...ddd()];
 ```
 
 The Next.js `ddd()` allows `src/app/` and limits it to importing presentation screens and layouts.
@@ -78,8 +78,8 @@ pnpm add -D eslint-plugin-astro eslint-plugin-jsx-a11y
 import astro, { ddd } from '@jsisques/eslint-config/astro';
 // With React islands, also: import react from '@jsisques/eslint-config/react';
 
-export default [...astro, ...ddd()];
-// With React islands: [...astro, ...react, ...ddd()]
+export default [...astro(), ...ddd()];
+// With React islands: [...astro(), ...react(), ...ddd()]
 ```
 
 The Astro `ddd()` allows `src/pages/` and limits `.astro` pages to importing presentation screens and layouts. Base rules apply to JS and TS files, not to `.astro` frontmatter.
@@ -90,7 +90,7 @@ The Astro `ddd()` allows `src/pages/` and limits `.astro` pages to importing pre
 import base from '@jsisques/eslint-config';
 import { ddd } from '@jsisques/eslint-config/ddd';
 
-export default [...base, ...ddd({ drivingLayer: 'transport' })];
+export default [...base(), ...ddd({ drivingLayer: 'transport' })];
 ```
 
 `drivingLayer` is required: `'transport'` for backends, `'presentation'` for frontends.
@@ -103,7 +103,7 @@ A package that ships DDD building blocks keeps its layers directly in `src/` ins
 import base from '@jsisques/eslint-config';
 import { ddd } from '@jsisques/eslint-config/ddd';
 
-export default [...base, ...ddd({ layout: 'library', drivingLayer: ['transport', 'presentation'] })];
+export default [...base(), ...ddd({ layout: 'library', drivingLayer: ['transport', 'presentation'] })];
 ```
 
 `layout: 'library'` accepts `src/{domain,application,infrastructure}/` plus the configured driving layers, and rejects `src/contexts/`, `src/shared/` and `src/core/`. `drivingLayer` accepts one value or an array, in any layout; driving layers never import each other. See [DDD-31](docs/ddd.md#ddd-31-libraries-keep-their-layers-directly-in-src).
@@ -115,9 +115,17 @@ export default [...base, ...ddd({ layout: 'library', drivingLayer: ['transport',
 - Path aliases are read from `tsconfig.json` `paths` in the project root.
 - Run ESLint from the project root, or pass `ddd({ root })`.
 
-## Severity and versioning
+## Severity
 
-Rules written for this package start as `warn` and are promoted to `error` in a later major. Third-party presets keep their upstream severities. Versions follow Conventional Commits through release-please; see [D4](docs/README.md#d4-versioning-release-please).
+Rules written for this package report as `error` by default. Every entry point accepts `severity: 'warn'` to downgrade them to warnings:
+
+```js
+import base from '@jsisques/eslint-config';
+
+export default [...base({ severity: 'warn' })];
+```
+
+The flag covers only severities this package sets itself; third-party presets keep their upstream severities. Versions follow Conventional Commits through release-please; see [D4](docs/README.md#d4-versioning-release-please).
 
 ## Documentation
 

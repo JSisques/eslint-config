@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import type { ISeverityOptions } from '../src/index.js';
 import nestjs, { ddd } from '../src/nestjs.js';
 import { lintText } from './helpers/lint.js';
 
@@ -22,15 +23,15 @@ export class PlantCreateHandler implements ICommandHandler<PlantCreateCommand> {
 }
 `;
 
-const ids = async (file: string, code: string, rules: string[]) =>
-  (await lintText(nestjs, code, file, ROOT))
+const ids = async (file: string, code: string, rules: string[], options: ISeverityOptions = {}) =>
+  (await lintText(nestjs(options), code, file, ROOT))
     .filter((message) => message.ruleId !== null && rules.includes(message.ruleId))
     .map((message) => [message.ruleId, message.severity]);
 
 describe('nestjs entry point', () => {
   it('includes base (D3)', async () => {
     expect(await ids(DOMAIN, 'export interface Plant { id: string }\n', ['@typescript-eslint/naming-convention'])).toEqual([
-      ['@typescript-eslint/naming-convention', 1],
+      ['@typescript-eslint/naming-convention', 2],
     ]);
   });
 
@@ -44,11 +45,11 @@ describe('nestjs entry point', () => {
       expect(await ids(COMMAND_HANDLER, WIRED_COMMAND_HANDLER, ['jsisques/cqrs-handler-wiring'])).toEqual([]);
     });
 
-    it('warns on a command handler without decorator and interface', async () => {
+    it('errors on a command handler without decorator and interface', async () => {
       const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
       expect(await ids(COMMAND_HANDLER, code, ['jsisques/cqrs-handler-wiring'])).toEqual([
-        ['jsisques/cqrs-handler-wiring', 1],
-        ['jsisques/cqrs-handler-wiring', 1],
+        ['jsisques/cqrs-handler-wiring', 2],
+        ['jsisques/cqrs-handler-wiring', 2],
       ]);
     });
 
@@ -56,14 +57,14 @@ describe('nestjs entry point', () => {
       const code = `@QueryHandler(PlantFindByIdQuery)
 export class PlantFindByIdHandler implements IQueryHandler<PlantFindByIdQuery, PlantViewModel> {}
 `;
-      expect(await ids(QUERY_HANDLER, code, ['jsisques/cqrs-handler-wiring'])).toEqual([['jsisques/cqrs-handler-wiring', 1]]);
+      expect(await ids(QUERY_HANDLER, code, ['jsisques/cqrs-handler-wiring'])).toEqual([['jsisques/cqrs-handler-wiring', 2]]);
     });
   });
 
   describe('NEST-2: no @nestjs/* in domain', () => {
-    it.each([DOMAIN, SHARED_DOMAIN])('warns in %s', async (file) => {
+    it.each([DOMAIN, SHARED_DOMAIN])('errors in %s', async (file) => {
       const code = "import { Injectable } from '@nestjs/common';\nexport const decorator = Injectable;\n";
-      expect(await ids(file, code, ['no-restricted-imports'])).toEqual([['no-restricted-imports', 1]]);
+      expect(await ids(file, code, ['no-restricted-imports'])).toEqual([['no-restricted-imports', 2]]);
     });
 
     it('allows @nestjs/* outside domain', async () => {
@@ -74,8 +75,8 @@ export class PlantFindByIdHandler implements IQueryHandler<PlantFindByIdQuery, P
   describe('DDD-18: the write side never depends on the query bus', () => {
     const code = "import { QueryBus } from '@nestjs/cqrs';\nexport const bus = QueryBus;\n";
 
-    it.each([COMMAND_HANDLER, WRITE_SERVICE])('warns on QueryBus in %s', async (file) => {
-      expect(await ids(file, code, ['no-restricted-imports'])).toEqual([['no-restricted-imports', 1]]);
+    it.each([COMMAND_HANDLER, WRITE_SERVICE])('errors on QueryBus in %s', async (file) => {
+      expect(await ids(file, code, ['no-restricted-imports'])).toEqual([['no-restricted-imports', 2]]);
     });
 
     it('allows QueryBus on the read side', async () => {
@@ -85,6 +86,35 @@ export class PlantFindByIdHandler implements IQueryHandler<PlantFindByIdQuery, P
     it('allows CommandBus on the write side', async () => {
       const commandBus = "import { CommandBus } from '@nestjs/cqrs';\nexport const bus = CommandBus;\n";
       expect(await ids(COMMAND_HANDLER, commandBus, ['no-restricted-imports'])).toEqual([]);
+    });
+  });
+
+  describe('severity option', () => {
+    it('downgrades our own rules to warnings with severity warn', async () => {
+      const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
+      expect(await ids(COMMAND_HANDLER, code, ['jsisques/cqrs-handler-wiring'], { severity: 'warn' })).toEqual([
+        ['jsisques/cqrs-handler-wiring', 1],
+        ['jsisques/cqrs-handler-wiring', 1],
+      ]);
+      const domainCode = "import { Injectable } from '@nestjs/common';\nexport const decorator = Injectable;\n";
+      expect(await ids(DOMAIN, domainCode, ['no-restricted-imports'], { severity: 'warn' })).toEqual([
+        ['no-restricted-imports', 1],
+      ]);
+      expect(
+        await ids(DOMAIN, 'export interface Plant { id: string }\n', ['@typescript-eslint/naming-convention'], {
+          severity: 'warn',
+        }),
+      ).toEqual([['@typescript-eslint/naming-convention', 1]]);
+    });
+
+    it('leaves upstream preset severities untouched with severity warn', async () => {
+      const code = 'export const value: any = 1;\n';
+      expect(
+        (await lintText(nestjs({ severity: 'warn' }), code, 'src/file.ts')).map((message) => [
+          message.ruleId,
+          message.severity,
+        ]),
+      ).toEqual([['@typescript-eslint/no-explicit-any', 2]]);
     });
   });
 });

@@ -1,3 +1,5 @@
+import { type ISeverityOptions, type Severity, resolveSeverity } from '../types/severity.js';
+
 export const DRIVING_LAYERS = ['transport', 'presentation'] as const;
 
 export type DrivingLayer = (typeof DRIVING_LAYERS)[number];
@@ -13,7 +15,7 @@ export type Layout = (typeof LAYOUTS)[number];
 /** Framework routing folder under `src/`: Next.js `app/` (NEXT-1), Astro `pages/` (ASTRO-5). */
 export type RoutesFolder = 'app' | 'pages';
 
-export interface IDddOptions {
+export type IDddOptions = {
   /**
    * Driving layer folder name: `transport` in backends, `presentation` in frontends (DDD-22). Pass
    * both when the project provides building blocks for both sides. Required.
@@ -23,7 +25,7 @@ export interface IDddOptions {
   layout?: Layout;
   /** Project root that contains `src/`. Defaults to `process.cwd()`. */
   root?: string;
-}
+} & ISeverityOptions;
 
 /** Set only by framework entry points; not part of the public `ddd()` options. */
 export interface IInternalDddOptions extends IDddOptions {
@@ -36,6 +38,8 @@ export interface IResolvedDddOptions {
   layout: Layout;
   root: string;
   routes?: RoutesFolder;
+  /** Resolved severity of our own rules (`error` by default). */
+  severity: Severity;
 }
 
 function resolveDrivingLayers(drivingLayer: unknown): DrivingLayer[] {
@@ -64,6 +68,7 @@ export function resolveOptions(options: IInternalDddOptions | undefined): IResol
     layout,
     root: options?.root ?? process.cwd(),
     ...(options?.routes ? { routes: options.routes } : {}),
+    severity: resolveSeverity(options),
   };
 }
 

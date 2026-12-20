@@ -10,8 +10,13 @@ const VALID = `${FIXTURES}valid`;
 const INVALID = `${FIXTURES}invalid`;
 const RULE = 'project-structure/folder-structure';
 
-const lintIn = async (root: string, filePath: string, drivingLayer: 'transport' | 'presentation' = 'transport') =>
-  (await lintText(ddd({ drivingLayer, root }), 'export {};\n', filePath, root)).filter(
+const lintIn = async (
+  root: string,
+  filePath: string,
+  drivingLayer: 'transport' | 'presentation' = 'transport',
+  severity: 'error' | 'warn' = 'error',
+) =>
+  (await lintText(ddd({ drivingLayer, root, severity }), 'export {};\n', filePath, root)).filter(
     (message) => message.ruleId === RULE,
   );
 
@@ -24,13 +29,22 @@ describe('ddd factory contract (DDD-22)', () => {
     expect(() => ddd({ drivingLayer: 'ui' } as never)).toThrow(/drivingLayer/);
   });
 
+  it('throws when severity is not error or warn', () => {
+    expect(() => ddd({ drivingLayer: 'transport', severity: 'critical' } as never)).toThrow(/severity/);
+  });
+
   it('exposes drivingLayer in settings.jsisques for custom rules', () => {
     const settings = ddd({ drivingLayer: 'presentation', root: VALID }).find((config) => config.settings)?.settings;
     expect(settings?.['jsisques']).toEqual({ drivingLayer: 'presentation' });
   });
 
-  it('ships folder-structure as warn', async () => {
+  it('ships folder-structure as error by default', async () => {
     const [message] = await lintIn(INVALID, 'src/utils/helper.ts');
+    expect(message?.severity).toBe(2);
+  });
+
+  it('downgrades folder-structure to warn with severity warn', async () => {
+    const [message] = await lintIn(INVALID, 'src/utils/helper.ts', 'transport', 'warn');
     expect(message?.severity).toBe(1);
   });
 });

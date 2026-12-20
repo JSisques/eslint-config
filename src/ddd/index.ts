@@ -46,9 +46,9 @@ export function buildDdd(options: IInternalDddOptions): Linter.Config[] {
         },
       },
       rules: {
-        'project-structure/folder-structure': ['warn', folderStructure(resolved)],
-        'project-structure/independent-modules': ['warn', independentModules(resolved)],
-        'project-structure/file-composition': ['warn', fileComposition(resolved)],
+        'project-structure/folder-structure': [resolved.severity, folderStructure(resolved)],
+        'project-structure/independent-modules': [resolved.severity, independentModules(resolved)],
+        'project-structure/file-composition': [resolved.severity, fileComposition(resolved)],
       },
     },
     {
@@ -58,9 +58,9 @@ export function buildDdd(options: IInternalDddOptions): Linter.Config[] {
       files: ['src/**/*.astro'],
       plugins: { 'project-structure': projectStructurePlugin as unknown as ESLint.Plugin },
       rules: {
-        'project-structure/folder-structure': ['warn', folderStructure(resolved)],
+        'project-structure/folder-structure': [resolved.severity, folderStructure(resolved)],
         // Frontmatter imports of .astro components, screens and pages (DDD-29, DDD-30, ASTRO-5).
-        'project-structure/independent-modules': ['warn', independentModules(resolved)],
+        'project-structure/independent-modules': [resolved.severity, independentModules(resolved)],
       },
     },
     ...typeOnlyViewModels(resolved),

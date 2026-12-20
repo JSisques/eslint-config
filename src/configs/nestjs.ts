@@ -3,6 +3,7 @@ import type { Linter } from 'eslint';
 import { ddd as coreDdd } from '../ddd/index.js';
 import type { IDddOptions } from '../ddd/options.js';
 import { jsisquesPlugin } from '../rules/index.js';
+import { type ISeverityOptions, resolveSeverity } from '../types/severity.js';
 import { base } from './base.js';
 
 const inUseCases = (kind: string, file: string) => [
@@ -21,52 +22,56 @@ const WRITE_SIDE_FILES = [
 
 /**
  * NestJS entry point (D3): base plus the rules that only exist because of NestJS (DDD-0). It does
- * not include `ddd`; compose it with the preconfigured `ddd()` export.
+ * not include `ddd`; compose it with the preconfigured `ddd()` export. Our own rules ship with the
+ * `severity` option (default `error`).
  */
-export const nestjs: Linter.Config[] = [
-  ...base,
-  {
-    name: '@jsisques/nestjs/command-handlers',
-    files: inUseCases('commands', '*.handler.ts'),
-    plugins: { jsisques: jsisquesPlugin },
-    rules: { 'jsisques/cqrs-handler-wiring': ['warn', { kind: 'command' }] },
-  },
-  {
-    name: '@jsisques/nestjs/query-handlers',
-    files: inUseCases('queries', '*.handler.ts'),
-    plugins: { jsisques: jsisquesPlugin },
-    rules: { 'jsisques/cqrs-handler-wiring': ['warn', { kind: 'query' }] },
-  },
-  {
-    // Also keeps `@Injectable()` off builders and their factories, which live in domain.
-    name: '@jsisques/nestjs/framework-free-domain',
-    files: DOMAIN_FILES,
-    rules: {
-      'no-restricted-imports': [
-        'warn',
-        { patterns: [{ group: ['@nestjs/*'], message: 'NEST-2: domain never imports @nestjs/*.' }] },
-      ],
+export const nestjs = (options: ISeverityOptions = {}): Linter.Config[] => {
+  const severity = resolveSeverity(options);
+  return [
+    ...base(options),
+    {
+      name: '@jsisques/nestjs/command-handlers',
+      files: inUseCases('commands', '*.handler.ts'),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/cqrs-handler-wiring': [severity, { kind: 'command' }] },
     },
-  },
-  {
-    name: '@jsisques/nestjs/write-side-without-query-bus',
-    files: WRITE_SIDE_FILES,
-    rules: {
-      'no-restricted-imports': [
-        'warn',
-        {
-          paths: [
-            {
-              name: '@nestjs/cqrs',
-              importNames: ['QueryBus'],
-              message: 'DDD-18: the write side never dispatches queries; check data through services/write/assert-*.',
-            },
-          ],
-        },
-      ],
+    {
+      name: '@jsisques/nestjs/query-handlers',
+      files: inUseCases('queries', '*.handler.ts'),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/cqrs-handler-wiring': [severity, { kind: 'query' }] },
     },
-  },
-];
+    {
+      // Also keeps `@Injectable()` off builders and their factories, which live in domain.
+      name: '@jsisques/nestjs/framework-free-domain',
+      files: DOMAIN_FILES,
+      rules: {
+        'no-restricted-imports': [
+          severity,
+          { patterns: [{ group: ['@nestjs/*'], message: 'NEST-2: domain never imports @nestjs/*.' }] },
+        ],
+      },
+    },
+    {
+      name: '@jsisques/nestjs/write-side-without-query-bus',
+      files: WRITE_SIDE_FILES,
+      rules: {
+        'no-restricted-imports': [
+          severity,
+          {
+            paths: [
+              {
+                name: '@nestjs/cqrs',
+                importNames: ['QueryBus'],
+                message: 'DDD-18: the write side never dispatches queries; check data through services/write/assert-*.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ];
+};
 
 /** `ddd` preconfigured for NestJS backends: the driving layer is `transport` (DDD-22). */
 export const ddd = (options: Omit<IDddOptions, 'drivingLayer'> = {}): Linter.Config[] =>

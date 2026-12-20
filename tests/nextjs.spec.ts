@@ -12,7 +12,7 @@ const MODULES = 'project-structure/independent-modules';
 const STRUCTURE = 'project-structure/folder-structure';
 
 const lint = async (file: string, code: string) =>
-  (await lintText([...nextjs, ...ddd({ root: ROOT })], code, file, ROOT)).map((message) => [message.ruleId, message.severity]);
+  (await lintText([...nextjs(), ...ddd({ root: ROOT })], code, file, ROOT)).map((message) => [message.ruleId, message.severity]);
 
 const ruleMessages = async (file: string, code: string, rule: string) =>
   (await lint(file, code)).filter(([ruleId]) => ruleId === rule);
@@ -59,8 +59,8 @@ describe('nextjs entry point', () => {
       ['a component', "import { value } from '../../contexts/plants/presentation/components/plant-card/plant-card.component';"],
       ['a provider', "import { value } from '../../contexts/plants/presentation/providers/session/session.provider';"],
       ['application', "import { value } from '../../contexts/plants/application/queries/plant-find-all/plant-find-all.query';"],
-    ])('warns when a page imports %s', async (_case, statement) => {
-      expect(await ruleMessages(PAGE, `${statement}\nexport const copy = value;\n`, MODULES)).toEqual([[MODULES, 1]]);
+    ])('errors when a page imports %s', async (_case, statement) => {
+      expect(await ruleMessages(PAGE, `${statement}\nexport const copy = value;\n`, MODULES)).toEqual([[MODULES, 2]]);
     });
   });
 });

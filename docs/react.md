@@ -2,6 +2,8 @@
 
 Status: draft. Rules for the `@jsisques/eslint-config/react` entry point, also inherited by `nextjs`. They only exist because of React; framework-free rules live in [ddd.md](./ddd.md) (criterion DDD-0).
 
+The entry point is a factory: `react({ severity: 'warn' })` downgrades this package's own rules and `exhaustive-deps` to warnings (default `'error'`, issue #28); `rules-of-hooks` stays `error` and upstream preset severities stay untouched.
+
 Baseline: `sisques-labs/gardenia-web` (see DDD-22 in [ddd.md](./ddd.md)).
 
 ## Moved to `ddd`

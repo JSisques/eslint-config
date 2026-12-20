@@ -8,6 +8,8 @@ Tool legend:
 - **ps/folder**, **ps/modules**, **ps/composition**: `eslint-plugin-project-structure` rules `folder-structure`, `independent-modules`, `file-composition`.
 - **custom**: a rule written inside this package.
 
+Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (default `'error'`, issue #28): the flag controls only the severities this package sets itself; upstream presets keep theirs.
+
 ## base (`@jsisques/eslint-config`)
 
 | Decision | Rule | Tool |
@@ -90,7 +92,7 @@ Tool legend:
 
 | Decision | Rule | Tool |
 |---|---|---|
-| ASTRO-1 | Independent of `react`; composes as `[...astro, ...react]` without plugin redefinition errors | entry point (confirmed 2026-12-02: astro's a11y rules live under `astro/jsx-a11y/*`, and base is scoped to JS/TS files so it never overrides the `.astro` parser) |
+| ASTRO-1 | Independent of `react`; composes as `[...astro(), ...react()]` without plugin redefinition errors | entry point (confirmed 2026-12-02: astro's a11y rules live under `astro/jsx-a11y/*`, and base is scoped to JS/TS files so it never overrides the `.astro` parser) |
 | ASTRO-2 | Re-exports `ddd()` preconfigured with `drivingLayer: 'presentation'` | factory |
 | ASTRO-3 | Presentation structure from `ddd` (DDD-27 to DDD-30), `.astro` allowed as component format | ps/folder and ps/independent-modules on `.astro` files, without setting a parser |
 | ASTRO-4 | Required `.spec.ts` next to `.astro` components, screens and layouts | enforced by `ddd` (see the REACT-2, ASTRO-4 row above) |
@@ -143,4 +145,4 @@ Consequences:
 - Every `ps/*` row now has fixture tests, including DDD-20 DTO names and the DDD-21 closed lists. A project with a single context omits `infrastructure/contexts/` entirely.
 - DDD-20: the plugin cannot tie a DTO file name to its folder name minus `-request` / `-response`; both are checked against the same `{entity}[-{action}]-{protocol}` pattern instead.
 - Assumptions made in implementation, not fixed by a decision: persistence kind folders are `entities/`, `mappers/` and `repositories/` (gardenia-api baseline); single-kind categories (messaging, cache, storage, mail, `apis/{provider}`, `infrastructure/contexts/{target}`, `transport/cli`) hold artifact folders directly; other transport kinds use kind folders (`controllers/`, `resolvers/`, `enums/`, `registries/`, `tools/`, `schemas/`, `consumers/`, `jobs/`); `websocket` and `sse` only allow `mappers/` until their kinds are decided; constants folders are allowed in every layer, and only under `transport/shared/` in transport.
-- Initial severity follows D4: each rule ships as `warn` and is promoted to `error` in a later major.
+- Severity follows the `severity` option (issue #28): each of our own rules ships as `error` by default and can be downgraded to `warn` per project; upstream presets keep their severities.
