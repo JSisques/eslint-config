@@ -35,9 +35,9 @@ describe('shared constants live in their own file (DDD-15)', () => {
     ['two types in one constants file', CONSTANTS.replaceAll('refresh-token-cookie', 'sort-directions'), "export const SORT_DIRECTIONS = ['asc', 'desc'] as const;\nexport type SortDirection = (typeof SORT_DIRECTIONS)[number];\nexport type Other = string;\n"],
     ['an interface in a constants file', CONSTANTS, "export const REFRESH_TOKEN_COOKIE = 'a';\nexport interface ICookie {}\n"],
     ['an exported literal constant in src/core', 'src/core/config/app.ts', "export const PORT = 3000;\n"],
-  ])('warns on %s', async (_case, file, code) => {
+  ])('errors on %s', async (_case, file, code) => {
     const messages = await lint(file, code);
     expect(messages.length).toBeGreaterThan(0);
-    expect(messages.every((message) => message.severity === 1)).toBe(true);
+    expect(messages.every((message) => message.severity === 2)).toBe(true);
   });
 });

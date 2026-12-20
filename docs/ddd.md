@@ -396,7 +396,8 @@ Baseline observed in `sisques-labs/gardenia-web` (reviewed 2026-11-28):
   - `nestjs`: `export const ddd = () => coreDdd({ drivingLayer: 'transport' })`.
   - `react`: `drivingLayer: 'presentation'`; `nextjs` re-exports the `react` one.
   - `astro`: `drivingLayer: 'presentation'` (ASTRO-2, added 2026-12-02).
-- Usage: `import nestjs, { ddd } from '@jsisques/eslint-config/nestjs'; export default [...nestjs, ...ddd()];`
+- Usage: `import nestjs, { ddd } from '@jsisques/eslint-config/nestjs'; export default [...nestjs(), ...ddd()];`
+- Every entry point factory accepts `severity?: 'error' | 'warn'`, default `'error'` (issue #28): it controls only the severities this package sets itself; upstream preset severities stay untouched.
 - Projects without a framework call `ddd({ drivingLayer })` from `@jsisques/eslint-config/ddd`; the parameter is required (no default, which would fail silently in a frontend).
 - Dependency direction mirrors DDD-14: framework entry points depend on `ddd`, never the other way round.
 - Decided 2026-11-28. Revised the same day: replaces the first version, where framework entry points declared `drivingLayer` only through `settings`.

@@ -22,7 +22,7 @@ export function typeOnlyViewModels(options: IResolvedDddOptions): Linter.Config[
         files: [`src/contexts/${context}/infrastructure/contexts/${target}/**/*.{ts,tsx,mts,cts}`],
         rules: {
           '@typescript-eslint/no-restricted-imports': [
-            'warn',
+            options.severity,
             {
               patterns: [
                 {

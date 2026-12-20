@@ -2,12 +2,14 @@
 
 Status: draft. Rules for the `@jsisques/eslint-config/astro` entry point. They only exist because of Astro; framework-free rules live in [ddd.md](./ddd.md) (criterion DDD-0).
 
+The entry point is a factory: `astro({ severity: 'warn' })` downgrades this package's own rules to warnings (default `'error'`, issue #28); upstream preset severities stay untouched.
+
 ## Decisions
 
 ### ASTRO-1. `astro` is independent and composes with `react`
 
 - `astro` includes base plus `eslint-plugin-astro`, and nothing from React.
-- A project with React islands composes both: `export default [...astro, ...react];`. A pure Astro site installs nothing from React (optional `peerDependencies`, D3).
+- A project with React islands composes both: `export default [...astro(), ...react()];`. A pure Astro site installs nothing from React (optional `peerDependencies`, D3).
 - Both entry points include base. Composing them must not break: they import the same plugin objects from the package, so flat config sees the same instance twice instead of a conflicting redefinition. To be confirmed in implementation.
 - Rejected: `astro` built on `react` like `nextjs` (forces React on static sites), and never linting React islands.
 - Decided 2026-12-02.
@@ -15,7 +17,7 @@ Status: draft. Rules for the `@jsisques/eslint-config/astro` entry point. They o
 ### ASTRO-2. DDD is optional, as everywhere
 
 - `astro` re-exports `ddd` preconfigured with `drivingLayer: 'presentation'` (DDD-22), like `react`.
-- A content site does not add it; an Astro app with logic does: `import astro, { ddd } from '@jsisques/eslint-config/astro'; export default [...astro, ...ddd()];`.
+- A content site does not add it; an Astro app with logic does: `import astro, { ddd } from '@jsisques/eslint-config/astro'; export default [...astro(), ...ddd()];`.
 - With React islands, both preconfigured `ddd` exports pass the same `drivingLayer`; the project calls only one of them.
 - Rejected: `astro` without `ddd`.
 - Decided 2026-12-02.

@@ -2,6 +2,8 @@
 
 Status: draft. Rules for the `@jsisques/eslint-config/nestjs` entry point. They only exist because of NestJS; framework-free rules live in [ddd.md](./ddd.md) (criterion DDD-0).
 
+The entry point is a factory: `nestjs({ severity: 'warn' })` downgrades this package's own rules to warnings (default `'error'`, issue #28); upstream preset severities stay untouched.
+
 ## Decisions
 
 ### NEST-1. CQRS handlers are wired with `@nestjs/cqrs`

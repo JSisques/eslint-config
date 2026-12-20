@@ -49,9 +49,9 @@ describe('command, query, input, result and handler shapes (DDD-6, DDD-17)', () 
     ['an input file with a class', `${COMMAND}.input.ts`, 'export class IPlantCreateInput {}\n'],
     ['a result with an extra export', `${COMMAND}.result.ts`, "export interface IPlantCreateResult { id: string }\nexport const RESULT = 'x';\n"],
     ['a handler not named after the file', `${COMMAND}.handler.ts`, 'export class CreatePlantHandler {\n  execute(): void {}\n}\n'],
-  ])('warns on %s', async (_case, file, code) => {
+  ])('errors on %s', async (_case, file, code) => {
     const messages = await lint(file, code);
     expect(messages.length).toBeGreaterThan(0);
-    expect(messages.every((message) => message.severity === 1)).toBe(true);
+    expect(messages.every((message) => message.severity === 2)).toBe(true);
   });
 });

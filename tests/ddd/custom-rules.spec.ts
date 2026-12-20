@@ -9,19 +9,19 @@ const ROOT = fileURLToPath(new URL('../fixtures/ddd/contents/', import.meta.url)
 const QUERY_HANDLER = 'src/contexts/plants/application/queries/plant-find-by-id/plant-find-by-id.handler.ts';
 const COMMAND_HANDLER = 'src/contexts/plants/application/commands/plant-create/plant-create.handler.ts';
 
-const customMessages = async (file: string, code: string) =>
-  (await lintText(ddd({ drivingLayer: 'transport', root: ROOT }), code, file, ROOT)).filter((message) =>
+const customMessages = async (file: string, code: string, severity: 'error' | 'warn' = 'error') =>
+  (await lintText(ddd({ drivingLayer: 'transport', root: ROOT, severity }), code, file, ROOT)).filter((message) =>
     message.ruleId?.startsWith('jsisques/'),
   );
 
 describe('ddd custom rules wiring', () => {
-  it('DDD-5 warns on a query handler without PaginatedResult', async () => {
+  it('DDD-5 errors on a query handler without PaginatedResult', async () => {
     const messages = await customMessages(
       QUERY_HANDLER,
       'export class PlantFindByIdHandler {\n  async execute(): Promise<number> {\n    return 1;\n  }\n}\n',
     );
     expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
-      ['jsisques/query-handler-returns-paginated-result', 1],
+      ['jsisques/query-handler-returns-paginated-result', 2],
     ]);
   });
 
@@ -30,9 +30,11 @@ describe('ddd custom rules wiring', () => {
     'src/contexts/plants/domain/aggregates/plant/plant.aggregate.ts',
     'src/shared/domain/events/tenant-created/tenant-created.event.ts',
     'src/contexts/plants/application/commands/plant-create/plant-create.command.ts',
-  ])('DDD-8 warns on positional constructor parameters in %s', async (file) => {
+  ])('DDD-8 errors on positional constructor parameters in %s', async (file) => {
     const messages = await customMessages(file, 'export class Thing {\n  constructor(a: string, b: string) {}\n}\n');
-    expect(messages.map((message) => message.ruleId)).toEqual(['jsisques/props-constructor']);
+    expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
+      ['jsisques/props-constructor', 2],
+    ]);
   });
 
   it('DDD-8 leaves injection kinds alone', async () => {
@@ -40,23 +42,34 @@ describe('ddd custom rules wiring', () => {
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);
   });
 
-  it('DDD-26 warns on an injected builder anywhere in src', async () => {
+  it('DDD-26 errors on an injected builder anywhere in src', async () => {
     const code = 'export class PlantCreateHandler {\n  constructor(private readonly builder: PlantBuilder) {}\n  async execute(): Promise<void> {}\n}\n';
-    expect((await customMessages(COMMAND_HANDLER, code)).map((message) => message.ruleId)).toEqual([
-      'jsisques/no-injected-builder',
-    ]);
+    expect(
+      (await customMessages(COMMAND_HANDLER, code)).map((message) => [message.ruleId, message.severity]),
+    ).toEqual([['jsisques/no-injected-builder', 2]]);
   });
 
-  it('DDD-26 warns on a builder that returns a view model', async () => {
+  it('DDD-26 errors on a builder that returns a view model', async () => {
     const file = 'src/contexts/plants/domain/builders/plant/plant.builder.ts';
     const code = 'export class PlantBuilder {\n  build(): PlantViewModel {\n    return x;\n  }\n}\n';
-    expect((await customMessages(file, code)).map((message) => message.ruleId)).toEqual([
-      'jsisques/builder-builds-aggregate',
+    expect((await customMessages(file, code)).map((message) => [message.ruleId, message.severity])).toEqual([
+      ['jsisques/builder-builds-aggregate', 2],
     ]);
   });
 
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);
+  });
+
+  it('downgrades custom rules to warn with severity warn', async () => {
+    const messages = await customMessages(
+      QUERY_HANDLER,
+      'export class PlantFindByIdHandler {\n  async execute(): Promise<number> {\n    return 1;\n  }\n}\n',
+      'warn',
+    );
+    expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
+      ['jsisques/query-handler-returns-paginated-result', 1],
+    ]);
   });
 });

@@ -22,25 +22,25 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       files: propsKindFiles,
       ignores: ['**/*.spec.ts'],
       plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/props-constructor': 'warn' },
+      rules: { 'jsisques/props-constructor': options.severity },
     },
     {
       name: '@jsisques/ddd/builders-injection',
       files: ['src/**/*.{ts,tsx,mts,cts}'],
       plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/no-injected-builder': 'warn' },
+      rules: { 'jsisques/no-injected-builder': options.severity },
     },
     {
       name: '@jsisques/ddd/builders',
       files: ['src/**/domain/builders/**/*.builder.ts'],
       plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/builder-builds-aggregate': 'warn' },
+      rules: { 'jsisques/builder-builds-aggregate': options.severity },
     },
     {
       name: '@jsisques/ddd/query-handlers',
       files: inUseCases('queries', '*.handler.ts'),
       plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/query-handler-returns-paginated-result': 'warn' },
+      rules: { 'jsisques/query-handler-returns-paginated-result': options.severity },
     },
   ];
 }

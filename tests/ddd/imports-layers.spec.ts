@@ -56,9 +56,9 @@ describe('layer import matrix (DDD-14)', () => {
     ['transport', 'infrastructure'],
     ['domain', 'sharedApplication'],
     ['sharedDomain', 'sharedApplication'],
-  ])('warns when %s imports %s', async (from, to) => {
+  ])('errors when %s imports %s', async (from, to) => {
     const messages = await lintImport(from, to);
     expect(messages).toHaveLength(1);
-    expect(messages[0]?.severity).toBe(1);
+    expect(messages[0]?.severity).toBe(2);
   });
 });

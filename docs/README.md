@@ -18,7 +18,7 @@ A deterministic check that enforces my own conventions in every TypeScript proje
 
 ### D2. Distribution
 
-- One npm package, `@jsisques/eslint-config`, exporting ESLint flat config arrays. Peer dependency `eslint: ^10`.
+- One npm package, `@jsisques/eslint-config`, exporting ESLint flat config factories (revised for #28: arrays became factories `base(options?)`, `nestjs(options?)`, ...). Peer dependency `eslint: ^10`.
 - ESLint 10, not 9 (revised 2026-12-02): `eslint-plugin-astro` 2.x and later require ESLint 10. Accepted cost: `eslint-plugin-react` and `eslint-plugin-jsx-a11y` still declare peers up to ESLint 9, so `react` consumers may see peer warnings. They also call context methods removed in ESLint 10 (`context.getFilename()`), so the package wraps their presets with `fixupConfigRules` from `@eslint/compat` (found in implementation, 2026-12-02).
 - Source in TypeScript compiled to ESM with type declarations; pnpm in the repository (decided 2026-12-02).
 - Renovate opens a PR in each consuming project for every new version; that PR's CI shows what breaks before merge.
@@ -39,10 +39,12 @@ DDD is a way of working, not a framework, so it composes with any framework entr
 ```js
 import nestjs, { ddd } from '@jsisques/eslint-config/nestjs';
 
-export default [...nestjs, ...ddd()];
+export default [...nestjs(), ...ddd()];
 ```
 
 Each framework entry point re-exports `ddd` already configured for it; projects without a framework call `ddd({ drivingLayer })` from `@jsisques/eslint-config/ddd` (DDD-22).
+
+Every factory accepts a `severity` option: `severity?: 'error' | 'warn'`, default `'error'` (issue #28). It controls only the severities this package sets itself (`jsisques/*`, `project-structure/*`, `naming-convention`, `consistent-type-definitions`, `react-hooks/exhaustive-deps`, `no-restricted-imports`, `no-restricted-syntax`); upstream preset severities (typescript-eslint, react, next, astro, jsx-a11y) stay untouched. Pass `{ severity: 'warn' }` to downgrade our own rules back to warnings. Exception: `react-hooks/rules-of-hooks` is always `error`.
 
 Framework-specific plugins are optional `peerDependencies`, so a NestJS project installs nothing from React.
 
@@ -57,7 +59,7 @@ Trade-off accepted: one package means one version. A rule that becomes `error` i
 | Rule fixed without becoming stricter | `fix:` | patch |
 | Third-party preset enabled, or plugin upgrade with stricter rules | `feat!:` | major |
 
-Third-party presets keep their upstream severities; the `warn`-first rollout applies only to my own rules (REACT-6, decided 2026-12-02).
+Third-party presets keep their upstream severities (REACT-6, decided 2026-12-02). Revised for #28: my own rules ship as `error` by default instead of the `warn`-first rollout; the `severity` option downgrades them to `warn` per project.
 
 ### D5. Published to public npm
 

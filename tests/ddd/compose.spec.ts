@@ -11,7 +11,7 @@ const ADAPTER = 'src/contexts/plants/infrastructure/contexts/qr/plant-qr/plant-q
 
 describe('composing base and ddd', () => {
   it('lints with both configs without plugin redefinition errors', async () => {
-    const config = [...base, ...ddd({ drivingLayer: 'transport', root: ROOT })];
+    const config = [...base(), ...ddd({ drivingLayer: 'transport', root: ROOT })];
     const messages = await lintText(config, 'export interface Plant { id: string }\n', ADAPTER, ROOT);
     expect(messages.map((message) => message.ruleId)).toContain('@typescript-eslint/naming-convention');
     expect(messages.filter((message) => message.ruleId === null)).toEqual([]);

@@ -2,6 +2,8 @@
 
 Status: draft. Rules for the `@jsisques/eslint-config/nextjs` entry point, which includes `react` ([react.md](./react.md)). They only exist because of Next.js; framework-free rules live in [ddd.md](./ddd.md) (criterion DDD-0).
 
+The entry point is a factory: `nextjs({ severity: 'warn' })` downgrades this package's own rules to warnings (default `'error'`, issue #28); upstream preset severities stay untouched.
+
 ## Decisions
 
 ### NEXT-1. `src/app/` holds thin routes
