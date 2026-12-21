@@ -531,7 +531,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - `drivingLayer` also accepts an array, in either layout: a kit that provides building blocks for backends and frontends passes `['transport', 'presentation']`.
 - With layout `library`:
   - `src/` holds only the layers and loose files such as `index.ts`, its public surface; those files have no import limits. `src/contexts/`, `src/shared/` and `src/core/` are errors: a library has no contexts, and `src/core/` would be a way around the layers.
-  - Inside each layer, the folder structure is the same as in a context (DDD-2, DDD-9, DDD-21, DDD-27): the kit follows the conventions it defines.
+  - Inside each layer, the interior is free: any sub-folder and any file name. A kit library declares its own kind folders (`aggregate-root/`, `querying/`, `value-objects/`, `persistence/`, `messaging/`, …) and file names; the artifact conventions of DDD-2, DDD-9, DDD-21 and DDD-27 are not enforced inside library layers. Only the layer skeleton above is checked.
   - Content rules (DDD-8, DDD-11, DDD-17, DDD-26 and the rest) apply to `src/{layer}/` as they apply to a context.
 - With several driving layers, in either layout:
   - Each one follows the onion of DDD-14 and they never import each other: `transport` and `presentation` are both outer layers.
@@ -539,7 +539,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
   - `settings.jsisques.drivingLayer` holds the array; with a single driving layer it stays a string.
 - Rejected: a separate entry point for libraries (duplicates public API), and only accepting an array so the kit moves its layers to `src/shared/` (forces a context-free package to fake an application layout).
 - The `nestjs` entry point's own rules (NEST-1, NEST-2) still target `src/contexts/` and `src/shared/`; a library does not use it.
-- Decided 2026-12-09 (issue #20).
+- Decided 2026-12-09 (issue #20); redefined 2026-12-21 (issue #30): the clause "Inside each layer, the folder structure is the same as in a context" was superseded by the free-interior rule above, so framework-free kit libraries pass `project-structure/folder-structure` with their own kind folders.
 
 ### DDD-12. Projections, event store and outbox (deferred)
 

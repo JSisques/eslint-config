@@ -1,0 +1,4643 @@
+{
+  "projectRoot": "<ROOT>",
+  "structureRoot": "src",
+  "longPathsInfo": false,
+  "structure": [
+    {
+      "name": "{kebab-case}(.{kebab-case})?.(ts|tsx|mts|cts)"
+    },
+    {
+      "name": "contexts",
+      "children": [
+        {
+          "name": "{kebab-case}(.{kebab-case})?.(ts|tsx|mts|cts)"
+        },
+        {
+          "name": "plants",
+          "children": [
+            {
+              "name": "{kebab-case}(.{kebab-case})?.(ts|tsx|mts|cts)"
+            },
+            {
+              "name": "domain",
+              "children": [
+                {
+                  "name": "aggregates",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.aggregate.ts",
+                        "{node-name}.aggregate.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.aggregate.ts"
+                        },
+                        {
+                          "name": "{folder-name}.aggregate.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "enums",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.enum.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.enum.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "exceptions",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.exception.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.exception.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "interfaces",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.interface.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.interface.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "primitives",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.primitives.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.primitives.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "repositories",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.repository.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.repository.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "value-objects",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.vo.ts",
+                        "{node-name}.vo.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.vo.ts"
+                        },
+                        {
+                          "name": "{folder-name}.vo.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "view-models",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.view-model.ts",
+                        "{node-name}.view-model.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.view-model.ts"
+                        },
+                        {
+                          "name": "{folder-name}.view-model.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "constants",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.constants.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.constants.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "events",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.event.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.event.ts"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "field-changed",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.event.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.event.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "builders",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.builder.ts",
+                        "{node-name}-builder.factory.ts",
+                        "{node-name}.builder.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.builder.ts"
+                        },
+                        {
+                          "name": "{folder-name}-builder.factory.ts"
+                        },
+                        {
+                          "name": "{folder-name}.builder.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "application",
+              "children": [
+                {
+                  "name": "commands",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.command.ts",
+                        "{node-name}.input.ts",
+                        "{node-name}.handler.ts",
+                        "{node-name}.result.ts",
+                        "{node-name}.handler.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.command.ts"
+                        },
+                        {
+                          "name": "{folder-name}.input.ts"
+                        },
+                        {
+                          "name": "{folder-name}.handler.ts"
+                        },
+                        {
+                          "name": "{folder-name}.result.ts"
+                        },
+                        {
+                          "name": "{folder-name}.handler.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "queries",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.query.ts",
+                        "{node-name}.input.ts",
+                        "{node-name}.handler.ts",
+                        "{node-name}.handler.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.query.ts"
+                        },
+                        {
+                          "name": "{folder-name}.input.ts"
+                        },
+                        {
+                          "name": "{folder-name}.handler.ts"
+                        },
+                        {
+                          "name": "{folder-name}.handler.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "services",
+                  "children": [
+                    {
+                      "name": "read",
+                      "children": [
+                        {
+                          "name": "(?!assert-){kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.service.ts",
+                            "{node-name}.service.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.service.ts"
+                            },
+                            {
+                              "name": "{folder-name}.service.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "write",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.service.ts",
+                            "{node-name}.service.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.service.ts"
+                            },
+                            {
+                              "name": "{folder-name}.service.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "ports",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.port.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.port.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "constants",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.constants.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.constants.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "infrastructure",
+              "children": [
+                {
+                  "name": "persistence",
+                  "children": [
+                    {
+                      "name": "typeorm",
+                      "children": [
+                        {
+                          "name": "entities",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.entity.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.entity.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "mappers",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.mapper.ts",
+                                "{node-name}.mapper.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.mapper.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.mapper.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "repositories",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-(read|write)-typeorm",
+                              "enforceExistence": [
+                                "{node-name}.repository.ts",
+                                "{node-name}.repository.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.repository.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.repository.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "prisma",
+                      "children": [
+                        {
+                          "name": "entities",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.entity.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.entity.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "mappers",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.mapper.ts",
+                                "{node-name}.mapper.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.mapper.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.mapper.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "repositories",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-(read|write)-prisma",
+                              "enforceExistence": [
+                                "{node-name}.repository.ts",
+                                "{node-name}.repository.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.repository.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.repository.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mikro-orm",
+                      "children": [
+                        {
+                          "name": "entities",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.entity.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.entity.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "mappers",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.mapper.ts",
+                                "{node-name}.mapper.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.mapper.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.mapper.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "repositories",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-(read|write)-mikro-orm",
+                              "enforceExistence": [
+                                "{node-name}.repository.ts",
+                                "{node-name}.repository.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.repository.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.repository.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "drizzle",
+                      "children": [
+                        {
+                          "name": "entities",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.entity.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.entity.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "mappers",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.mapper.ts",
+                                "{node-name}.mapper.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.mapper.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.mapper.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "repositories",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-(read|write)-drizzle",
+                              "enforceExistence": [
+                                "{node-name}.repository.ts",
+                                "{node-name}.repository.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.repository.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.repository.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "kysely",
+                      "children": [
+                        {
+                          "name": "entities",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.entity.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.entity.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "mappers",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.mapper.ts",
+                                "{node-name}.mapper.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.mapper.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.mapper.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "repositories",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-(read|write)-kysely",
+                              "enforceExistence": [
+                                "{node-name}.repository.ts",
+                                "{node-name}.repository.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.repository.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.repository.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "knex",
+                      "children": [
+                        {
+                          "name": "entities",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.entity.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.entity.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "mappers",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.mapper.ts",
+                                "{node-name}.mapper.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.mapper.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.mapper.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "repositories",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-(read|write)-knex",
+                              "enforceExistence": [
+                                "{node-name}.repository.ts",
+                                "{node-name}.repository.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.repository.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.repository.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "sequelize",
+                      "children": [
+                        {
+                          "name": "entities",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.entity.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.entity.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "mappers",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.mapper.ts",
+                                "{node-name}.mapper.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.mapper.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.mapper.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "repositories",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-(read|write)-sequelize",
+                              "enforceExistence": [
+                                "{node-name}.repository.ts",
+                                "{node-name}.repository.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.repository.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.repository.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mongoose",
+                      "children": [
+                        {
+                          "name": "entities",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.entity.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.entity.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "mappers",
+                          "children": [
+                            {
+                              "name": "{kebab-case}",
+                              "enforceExistence": [
+                                "{node-name}.mapper.ts",
+                                "{node-name}.mapper.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.mapper.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.mapper.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "repositories",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-(read|write)-mongoose",
+                              "enforceExistence": [
+                                "{node-name}.repository.ts",
+                                "{node-name}.repository.spec.ts"
+                              ],
+                              "children": [
+                                {
+                                  "name": "{folder-name}.repository.ts"
+                                },
+                                {
+                                  "name": "{folder-name}.repository.spec.ts"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "messaging",
+                  "children": [
+                    {
+                      "name": "kafka",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "rabbitmq",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "nats",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "sqs",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "sns",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "google-pubsub",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "azure-service-bus",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "eventbridge",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "bullmq",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "redis-streams",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.publisher.ts",
+                            "{node-name}.publisher.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.publisher.ts"
+                            },
+                            {
+                              "name": "{folder-name}.publisher.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "cache",
+                  "children": [
+                    {
+                      "name": "redis",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.cache.ts",
+                            "{node-name}.cache.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.cache.ts"
+                            },
+                            {
+                              "name": "{folder-name}.cache.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "memcached",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.cache.ts",
+                            "{node-name}.cache.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.cache.ts"
+                            },
+                            {
+                              "name": "{folder-name}.cache.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "in-memory",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.cache.ts",
+                            "{node-name}.cache.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.cache.ts"
+                            },
+                            {
+                              "name": "{folder-name}.cache.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "storage",
+                  "children": [
+                    {
+                      "name": "s3",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.storage.ts",
+                            "{node-name}.storage.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.storage.ts"
+                            },
+                            {
+                              "name": "{folder-name}.storage.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "gcs",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.storage.ts",
+                            "{node-name}.storage.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.storage.ts"
+                            },
+                            {
+                              "name": "{folder-name}.storage.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "azure-blob",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.storage.ts",
+                            "{node-name}.storage.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.storage.ts"
+                            },
+                            {
+                              "name": "{folder-name}.storage.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "local",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.storage.ts",
+                            "{node-name}.storage.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.storage.ts"
+                            },
+                            {
+                              "name": "{folder-name}.storage.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "mail",
+                  "children": [
+                    {
+                      "name": "smtp",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mailer.ts",
+                            "{node-name}.mailer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mailer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mailer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "ses",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mailer.ts",
+                            "{node-name}.mailer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mailer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mailer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "sendgrid",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mailer.ts",
+                            "{node-name}.mailer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mailer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mailer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "resend",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mailer.ts",
+                            "{node-name}.mailer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mailer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mailer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "apis",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.adapter.ts",
+                            "{node-name}.adapter.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.adapter.ts"
+                            },
+                            {
+                              "name": "{folder-name}.adapter.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "constants",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.constants.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.constants.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "transport",
+              "children": [
+                {
+                  "name": "rest",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "controllers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.controller.ts",
+                            "{node-name}.controller.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.controller.ts"
+                            },
+                            {
+                              "name": "{folder-name}.controller.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "dtos",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-{kebab-case}-rest-request",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-{kebab-case}-rest.request.dto.ts"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "{kebab-case}-rest-response",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-rest.response.dto.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "graphql",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "resolvers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.resolver.ts",
+                            "{node-name}.resolver.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.resolver.ts"
+                            },
+                            {
+                              "name": "{folder-name}.resolver.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "enums",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.graphql-enum.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.graphql-enum.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "registries",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.registry.ts",
+                            "{node-name}.registry.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.registry.ts"
+                            },
+                            {
+                              "name": "{folder-name}.registry.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "dtos",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-{kebab-case}-graphql-request",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-{kebab-case}-graphql.request.dto.ts"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "{kebab-case}-graphql-response",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-graphql.response.dto.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "grpc",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "dtos",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-{kebab-case}-grpc-request",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-{kebab-case}-grpc.request.dto.ts"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "{kebab-case}-grpc-response",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-grpc.response.dto.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "mcp",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "tools",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.tool.ts",
+                            "{node-name}.tool.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.tool.ts"
+                            },
+                            {
+                              "name": "{folder-name}.tool.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "schemas",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.schema.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.schema.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "websocket",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sse",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "cli",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.cli.ts",
+                        "{node-name}.cli.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.cli.ts"
+                        },
+                        {
+                          "name": "{folder-name}.cli.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "cron",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "jobs",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.job.ts",
+                            "{node-name}.job.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.job.ts"
+                            },
+                            {
+                              "name": "{folder-name}.job.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "kafka",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "rabbitmq",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "nats",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sqs",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sns",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "google-pubsub",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "azure-service-bus",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "eventbridge",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "bullmq",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "redis-streams",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "consumers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.consumer.ts",
+                            "{node-name}.consumer.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.consumer.ts"
+                            },
+                            {
+                              "name": "{folder-name}.consumer.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "shared",
+                  "children": [
+                    {
+                      "name": "guards",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.guard.ts",
+                            "{node-name}.guard.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.guard.ts"
+                            },
+                            {
+                              "name": "{folder-name}.guard.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "decorators",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.decorator.ts",
+                            "{node-name}.decorator.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.decorator.ts"
+                            },
+                            {
+                              "name": "{folder-name}.decorator.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "strategies",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.strategy.ts",
+                            "{node-name}.strategy.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.strategy.ts"
+                            },
+                            {
+                              "name": "{folder-name}.strategy.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "exception-filters",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.exception-filter.ts",
+                            "{node-name}.exception-filter.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.exception-filter.ts"
+                            },
+                            {
+                              "name": "{folder-name}.exception-filter.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "constants",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.constants.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.constants.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shared",
+      "children": [
+        {
+          "name": "domain",
+          "children": [
+            {
+              "name": "aggregates",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.aggregate.ts",
+                    "{node-name}.aggregate.spec.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.aggregate.ts"
+                    },
+                    {
+                      "name": "{folder-name}.aggregate.spec.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "enums",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.enum.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.enum.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "exceptions",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.exception.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.exception.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "interfaces",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.interface.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.interface.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "primitives",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.primitives.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.primitives.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "repositories",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.repository.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.repository.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "value-objects",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.vo.ts",
+                    "{node-name}.vo.spec.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.vo.ts"
+                    },
+                    {
+                      "name": "{folder-name}.vo.spec.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "view-models",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.view-model.ts",
+                    "{node-name}.view-model.spec.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.view-model.ts"
+                    },
+                    {
+                      "name": "{folder-name}.view-model.spec.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "constants",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.constants.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.constants.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "events",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.event.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.event.ts"
+                    }
+                  ]
+                },
+                {
+                  "name": "field-changed",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.event.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.event.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "builders",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.builder.ts",
+                    "{node-name}-builder.factory.ts",
+                    "{node-name}.builder.spec.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.builder.ts"
+                    },
+                    {
+                      "name": "{folder-name}-builder.factory.ts"
+                    },
+                    {
+                      "name": "{folder-name}.builder.spec.ts"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "application",
+          "children": [
+            {
+              "name": "commands",
+              "children": [
+                {
+                  "name": "{kebab-case}-{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.command.ts",
+                    "{node-name}.input.ts",
+                    "{node-name}.handler.ts",
+                    "{node-name}.result.ts",
+                    "{node-name}.handler.spec.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.command.ts"
+                    },
+                    {
+                      "name": "{folder-name}.input.ts"
+                    },
+                    {
+                      "name": "{folder-name}.handler.ts"
+                    },
+                    {
+                      "name": "{folder-name}.result.ts"
+                    },
+                    {
+                      "name": "{folder-name}.handler.spec.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "queries",
+              "children": [
+                {
+                  "name": "{kebab-case}-{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.query.ts",
+                    "{node-name}.input.ts",
+                    "{node-name}.handler.ts",
+                    "{node-name}.handler.spec.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.query.ts"
+                    },
+                    {
+                      "name": "{folder-name}.input.ts"
+                    },
+                    {
+                      "name": "{folder-name}.handler.ts"
+                    },
+                    {
+                      "name": "{folder-name}.handler.spec.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "services",
+              "children": [
+                {
+                  "name": "read",
+                  "children": [
+                    {
+                      "name": "(?!assert-){kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.service.ts",
+                        "{node-name}.service.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.service.ts"
+                        },
+                        {
+                          "name": "{folder-name}.service.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "write",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.service.ts",
+                        "{node-name}.service.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.service.ts"
+                        },
+                        {
+                          "name": "{folder-name}.service.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "ports",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.port.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.port.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "constants",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.constants.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.constants.ts"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "infrastructure",
+          "children": [
+            {
+              "name": "persistence",
+              "children": [
+                {
+                  "name": "typeorm",
+                  "children": [
+                    {
+                      "name": "entities",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.entity.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.entity.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repositories",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-(read|write)-typeorm",
+                          "enforceExistence": [
+                            "{node-name}.repository.ts",
+                            "{node-name}.repository.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.repository.ts"
+                            },
+                            {
+                              "name": "{folder-name}.repository.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "prisma",
+                  "children": [
+                    {
+                      "name": "entities",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.entity.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.entity.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repositories",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-(read|write)-prisma",
+                          "enforceExistence": [
+                            "{node-name}.repository.ts",
+                            "{node-name}.repository.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.repository.ts"
+                            },
+                            {
+                              "name": "{folder-name}.repository.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "mikro-orm",
+                  "children": [
+                    {
+                      "name": "entities",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.entity.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.entity.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repositories",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-(read|write)-mikro-orm",
+                          "enforceExistence": [
+                            "{node-name}.repository.ts",
+                            "{node-name}.repository.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.repository.ts"
+                            },
+                            {
+                              "name": "{folder-name}.repository.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "drizzle",
+                  "children": [
+                    {
+                      "name": "entities",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.entity.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.entity.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repositories",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-(read|write)-drizzle",
+                          "enforceExistence": [
+                            "{node-name}.repository.ts",
+                            "{node-name}.repository.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.repository.ts"
+                            },
+                            {
+                              "name": "{folder-name}.repository.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "kysely",
+                  "children": [
+                    {
+                      "name": "entities",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.entity.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.entity.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repositories",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-(read|write)-kysely",
+                          "enforceExistence": [
+                            "{node-name}.repository.ts",
+                            "{node-name}.repository.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.repository.ts"
+                            },
+                            {
+                              "name": "{folder-name}.repository.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "knex",
+                  "children": [
+                    {
+                      "name": "entities",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.entity.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.entity.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repositories",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-(read|write)-knex",
+                          "enforceExistence": [
+                            "{node-name}.repository.ts",
+                            "{node-name}.repository.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.repository.ts"
+                            },
+                            {
+                              "name": "{folder-name}.repository.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sequelize",
+                  "children": [
+                    {
+                      "name": "entities",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.entity.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.entity.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repositories",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-(read|write)-sequelize",
+                          "enforceExistence": [
+                            "{node-name}.repository.ts",
+                            "{node-name}.repository.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.repository.ts"
+                            },
+                            {
+                              "name": "{folder-name}.repository.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "mongoose",
+                  "children": [
+                    {
+                      "name": "entities",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.entity.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.entity.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "repositories",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-(read|write)-mongoose",
+                          "enforceExistence": [
+                            "{node-name}.repository.ts",
+                            "{node-name}.repository.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.repository.ts"
+                            },
+                            {
+                              "name": "{folder-name}.repository.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "messaging",
+              "children": [
+                {
+                  "name": "kafka",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "rabbitmq",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "nats",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sqs",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sns",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "google-pubsub",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "azure-service-bus",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "eventbridge",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "bullmq",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "redis-streams",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.publisher.ts",
+                        "{node-name}.publisher.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.publisher.ts"
+                        },
+                        {
+                          "name": "{folder-name}.publisher.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "cache",
+              "children": [
+                {
+                  "name": "redis",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.cache.ts",
+                        "{node-name}.cache.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.cache.ts"
+                        },
+                        {
+                          "name": "{folder-name}.cache.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "memcached",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.cache.ts",
+                        "{node-name}.cache.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.cache.ts"
+                        },
+                        {
+                          "name": "{folder-name}.cache.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "in-memory",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.cache.ts",
+                        "{node-name}.cache.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.cache.ts"
+                        },
+                        {
+                          "name": "{folder-name}.cache.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "storage",
+              "children": [
+                {
+                  "name": "s3",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.storage.ts",
+                        "{node-name}.storage.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.storage.ts"
+                        },
+                        {
+                          "name": "{folder-name}.storage.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "gcs",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.storage.ts",
+                        "{node-name}.storage.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.storage.ts"
+                        },
+                        {
+                          "name": "{folder-name}.storage.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "azure-blob",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.storage.ts",
+                        "{node-name}.storage.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.storage.ts"
+                        },
+                        {
+                          "name": "{folder-name}.storage.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "local",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.storage.ts",
+                        "{node-name}.storage.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.storage.ts"
+                        },
+                        {
+                          "name": "{folder-name}.storage.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "mail",
+              "children": [
+                {
+                  "name": "smtp",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mailer.ts",
+                        "{node-name}.mailer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mailer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mailer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "ses",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mailer.ts",
+                        "{node-name}.mailer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mailer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mailer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "sendgrid",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mailer.ts",
+                        "{node-name}.mailer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mailer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mailer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "resend",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mailer.ts",
+                        "{node-name}.mailer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mailer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mailer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "apis",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.adapter.ts",
+                        "{node-name}.adapter.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.adapter.ts"
+                        },
+                        {
+                          "name": "{folder-name}.adapter.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "constants",
+              "children": [
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.constants.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.constants.ts"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "transport",
+          "children": [
+            {
+              "name": "rest",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "controllers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.controller.ts",
+                        "{node-name}.controller.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.controller.ts"
+                        },
+                        {
+                          "name": "{folder-name}.controller.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "dtos",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-{kebab-case}-rest-request",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-{kebab-case}-rest.request.dto.ts"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "{kebab-case}-rest-response",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-rest.response.dto.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "graphql",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "resolvers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.resolver.ts",
+                        "{node-name}.resolver.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.resolver.ts"
+                        },
+                        {
+                          "name": "{folder-name}.resolver.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "enums",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.graphql-enum.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.graphql-enum.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "registries",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.registry.ts",
+                        "{node-name}.registry.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.registry.ts"
+                        },
+                        {
+                          "name": "{folder-name}.registry.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "dtos",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-{kebab-case}-graphql-request",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-{kebab-case}-graphql.request.dto.ts"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "{kebab-case}-graphql-response",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-graphql.response.dto.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "grpc",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "dtos",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-{kebab-case}-grpc-request",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-{kebab-case}-grpc.request.dto.ts"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "{kebab-case}-grpc-response",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-grpc.response.dto.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "mcp",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "tools",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.tool.ts",
+                        "{node-name}.tool.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.tool.ts"
+                        },
+                        {
+                          "name": "{folder-name}.tool.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "schemas",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.schema.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.schema.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "websocket",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "sse",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "cli",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.cli.ts",
+                    "{node-name}.cli.spec.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.cli.ts"
+                    },
+                    {
+                      "name": "{folder-name}.cli.spec.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "cron",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "jobs",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.job.ts",
+                        "{node-name}.job.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.job.ts"
+                        },
+                        {
+                          "name": "{folder-name}.job.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "kafka",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "rabbitmq",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "nats",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "sqs",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "sns",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "google-pubsub",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "azure-service-bus",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "eventbridge",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "bullmq",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "redis-streams",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "consumers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.consumer.ts",
+                        "{node-name}.consumer.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.consumer.ts"
+                        },
+                        {
+                          "name": "{folder-name}.consumer.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "shared",
+              "children": [
+                {
+                  "name": "guards",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.guard.ts",
+                        "{node-name}.guard.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.guard.ts"
+                        },
+                        {
+                          "name": "{folder-name}.guard.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "decorators",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.decorator.ts",
+                        "{node-name}.decorator.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.decorator.ts"
+                        },
+                        {
+                          "name": "{folder-name}.decorator.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "strategies",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.strategy.ts",
+                        "{node-name}.strategy.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.strategy.ts"
+                        },
+                        {
+                          "name": "{folder-name}.strategy.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "exception-filters",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.exception-filter.ts",
+                        "{node-name}.exception-filter.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.exception-filter.ts"
+                        },
+                        {
+                          "name": "{folder-name}.exception-filter.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "constants",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.constants.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.constants.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "core",
+      "children": []
+    }
+  ]
+}

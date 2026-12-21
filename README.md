@@ -106,7 +106,7 @@ import { ddd } from '@jsisques/eslint-config/ddd';
 export default [...base(), ...ddd({ layout: 'library', drivingLayer: ['transport', 'presentation'] })];
 ```
 
-`layout: 'library'` accepts `src/{domain,application,infrastructure}/` plus the configured driving layers, and rejects `src/contexts/`, `src/shared/` and `src/core/`. `drivingLayer` accepts one value or an array, in any layout; driving layers never import each other. See [DDD-31](docs/ddd.md#ddd-31-libraries-keep-their-layers-directly-in-src).
+`layout: 'library'` enforces only the layer skeleton: `src/{domain,application,infrastructure}/` plus the configured driving layers, and rejects `src/contexts/`, `src/shared/` and `src/core/`. Inside each layer the interior is free — any sub-folder and any file name — so a kit library can declare its own kind folders (`aggregate-root/`, `querying/`, `value-objects/`, `persistence/`, `messaging/`, …); the artifact conventions apply to applications, not to libraries. `drivingLayer` accepts one value or an array, in any layout; driving layers never import each other. See [DDD-31](docs/ddd.md#ddd-31-libraries-keep-their-layers-directly-in-src).
 
 ## Using `ddd()`
 
