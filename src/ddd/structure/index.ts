@@ -15,6 +15,16 @@ const COMPOSITION_ROOT_FILE: FolderRule = { name: '{kebab-case}(.{kebab-case})?.
 /** Placeholder for a folder whose content a later rule set defines. */
 const anyContent = (name: string): FolderRule => ({ name, children: [] });
 
+/**
+ * Library (kit) layer: only the skeleton is enforced, the interior is free (issue #30). A kit
+ * library declares its own kind folders (`aggregate-root/`, `querying/`, …) and file names; the
+ * layer name and the import boundaries are what this package guarantees (DDD-31). Every layer rule
+ * built by `layers` carries a literal name.
+ */
+function kitLayer(layer: FolderRule): FolderRule {
+  return { name: layer.name as string, children: [] };
+}
+
 function layers(options: IResolvedDddOptions, targets: string[]): FolderRule[] {
   return [
     domainLayer,
@@ -49,9 +59,12 @@ function contextFolders(options: IResolvedDddOptions): FolderRule[] {
   );
 }
 
-/** Application: contexts, shared kernel and core (DDD-24). Library: the layers directly in `src/`. */
+/**
+ * Application: contexts, shared kernel and core (DDD-24). Library: the layer skeleton directly in
+ * `src/`, with a free interior (issue #30).
+ */
 function topLevel(options: IResolvedDddOptions): FolderRule[] {
-  if (options.layout === 'library') return layers(options, []);
+  if (options.layout === 'library') return layers(options, []).map(kitLayer);
   return [
     { name: 'contexts', children: [COMPOSITION_ROOT_FILE, ...contextFolders(options)] },
     sharedFolder(options),

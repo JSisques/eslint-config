@@ -6,6 +6,7 @@ import { ddd, type IDddOptions } from '../../src/ddd.js';
 import { lintText } from '../helpers/lint.js';
 
 const ROOT = fileURLToPath(new URL('../fixtures/ddd/library/', import.meta.url));
+const KIT = fileURLToPath(new URL('../fixtures/ddd/library-kit/', import.meta.url));
 const SKELETON = fileURLToPath(new URL('../fixtures/ddd/skeleton/valid/', import.meta.url));
 const STRUCTURE = 'project-structure/folder-structure';
 const IMPORTS = 'project-structure/independent-modules';
@@ -71,6 +72,34 @@ describe('library layout structure', () => {
   it('accepts both driving layers inside a context in the application layout', async () => {
     const options: IDddOptions = { drivingLayer: ['transport', 'presentation'], root: SKELETON };
     expect(await only(STRUCTURE, options, 'src/contexts/plants/transport/shared/constants/cookie-name/cookie-name.constants.ts')).toEqual([]);
+  });
+});
+
+describe('library layout kit mode (issue #30)', () => {
+  const KIT_OPTIONS: IDddOptions = { layout: 'library', drivingLayer: ['transport', 'presentation'], root: KIT };
+
+  it.each([
+    'src/domain/aggregate-root.ts',
+    'src/domain/entity.ts',
+    'src/domain/querying/in-memory-query.ts',
+    'src/infrastructure/persistence/event-sourced-repository.ts',
+    'src/infrastructure/messaging/in-memory-outbox.ts',
+    'src/transport/errors/http-exception.ts',
+    'src/presentation/state/app-state.ts',
+  ])('accepts kit-shaped %s with free interior', async (filePath) => {
+    expect(await only(STRUCTURE, KIT_OPTIONS, filePath)).toEqual([]);
+  });
+
+  it.each(['src/kinds/entity.ts', 'src/misc/helper.ts', 'src/contexts/plants/x.ts', 'src/shared/x.ts', 'src/core/x.ts', 'src/utils/x.ts'])(
+    'rejects %s outside the layer skeleton',
+    async (filePath) => {
+      expect(await only(STRUCTURE, KIT_OPTIONS, filePath)).toHaveLength(1);
+    },
+  );
+
+  it('rejects a driving layer that is not configured in kit mode', async () => {
+    const options: IDddOptions = { layout: 'library', drivingLayer: 'transport', root: KIT };
+    expect(await only(STRUCTURE, options, 'src/presentation/state/app-state.ts')).toHaveLength(1);
   });
 });
 
