@@ -183,7 +183,7 @@ importers:
         version: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-project-structure:
         specifier: ^3.14.6
-        version: 3.14.6(eslint@10.16.0)(typescript@6.0.3)
+        version: 3.14.7(eslint@10.16.0)(typescript@6.0.3)
       typescript-eslint:
         specifier: ^8.74.0
         version: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -978,8 +978,8 @@ packages:
     peerDependencies:
       eslint: ^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9
 
-  eslint-plugin-project-structure@3.14.6:
-    resolution: {integrity: sha512-AHYVzA6UB+OsFOwh0iAUwl2h5Pi54EaStaZllvvwDfu/4FUx45BTLdJFtMER5dej37T3fQTBswPxCrU1TydjVA==}
+  eslint-plugin-project-structure@3.14.7:
+    resolution: {integrity: sha512-/RRkzy9TOpFbC5cK/pfxcElYXGq23kCIVm/65lZadUIRnkxyOxvCKpMonGhbGveaI8zGpkgrik6FL30lv4aKwg==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
   eslint-plugin-react-hooks@7.1.1:
@@ -2808,7 +2808,7 @@ snapshots:
       safe-regex-test: 1.1.0
       string.prototype.includes: 2.0.1
 
-  eslint-plugin-project-structure@3.14.6(eslint@10.16.0)(typescript@6.0.3):
+  eslint-plugin-project-structure@3.14.7(eslint@10.16.0)(typescript@6.0.3):
     dependencies:
       '@typescript-eslint/utils': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
       comment-json: 5.0.0
