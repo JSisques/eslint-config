@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/JSisques/eslint-config/compare/v0.3.0...v0.4.0) (2026-12-22)
+
+
+### Features
+
+* **ddd:** library layout enforces only the layer skeleton ([#32](https://github.com/JSisques/eslint-config/issues/32)) ([fd6c49a](https://github.com/JSisques/eslint-config/commit/fd6c49a2c4f2f5d0a7b7ad7dee6da796e633e53a))
+
 ## [0.3.0](https://github.com/JSisques/eslint-config/compare/v0.2.0...v0.3.0) (2026-12-20)
 
 
