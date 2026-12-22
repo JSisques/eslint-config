@@ -20,7 +20,8 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
     {
       name: '@jsisques/ddd/props-constructors',
       files: propsKindFiles,
-      ignores: ['**/*.spec.ts'],
+      // `propsRuleIgnores` (issue #31) exempts deliberate non-props constructors, e.g. base-class kits.
+      ignores: ['**/*.spec.ts', ...options.propsRuleIgnores],
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/props-constructor': options.severity },
     },

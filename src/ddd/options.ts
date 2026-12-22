@@ -25,6 +25,13 @@ export type IDddOptions = {
   layout?: Layout;
   /** Project root that contains `src/`. Defaults to `process.cwd()`. */
   root?: string;
+  /**
+   * Flat-config globs (relative to `root`) exempt from DDD-8 `props-constructor`, for deliberate
+   * non-props constructors in base-class kits (issue #31). Merged into the `ignores` of the
+   * `@jsisques/ddd/props-constructors` entry only; no other rule entry is affected. Defaults to
+   * `[]`. A single string or a non-empty array of non-empty strings.
+   */
+  propsRuleIgnores?: string | readonly string[];
 } & ISeverityOptions;
 
 /** Set only by framework entry points; not part of the public `ddd()` options. */
@@ -40,6 +47,8 @@ export interface IResolvedDddOptions {
   routes?: RoutesFolder;
   /** Resolved severity of our own rules (`error` by default). */
   severity: Severity;
+  /** Extra DDD-8 ignores (issue #31): normalized to an array, `[]` by default. */
+  propsRuleIgnores: readonly string[];
 }
 
 function resolveDrivingLayers(drivingLayer: unknown): DrivingLayer[] {
@@ -56,6 +65,18 @@ function resolveDrivingLayers(drivingLayer: unknown): DrivingLayer[] {
   return layers as DrivingLayer[];
 }
 
+function resolvePropsRuleIgnores(propsRuleIgnores: unknown): readonly string[] {
+  if (propsRuleIgnores === undefined) return [];
+  const globs: unknown[] = Array.isArray(propsRuleIgnores) ? propsRuleIgnores : [propsRuleIgnores];
+  const valid = globs.length > 0 && globs.every((glob) => typeof glob === 'string' && glob.length > 0);
+  if (!valid) {
+    throw new Error(
+      `@jsisques/eslint-config/ddd: propsRuleIgnores must be a non-empty string or a non-empty array of non-empty strings (received ${JSON.stringify(propsRuleIgnores)}).`,
+    );
+  }
+  return globs as string[];
+}
+
 export function resolveOptions(options: IInternalDddOptions | undefined): IResolvedDddOptions {
   const layout = options?.layout ?? 'application';
   if (!LAYOUTS.includes(layout)) {
@@ -69,6 +90,7 @@ export function resolveOptions(options: IInternalDddOptions | undefined): IResol
     root: options?.root ?? process.cwd(),
     ...(options?.routes ? { routes: options.routes } : {}),
     severity: resolveSeverity(options),
+    propsRuleIgnores: resolvePropsRuleIgnores(options?.propsRuleIgnores),
   };
 }
 
