@@ -214,7 +214,7 @@ Infrastructure and transport kinds (revised 2026-11-28 against DDD-16, DDD-20, D
 | infrastructure | `persistence/{technology}/` | entity | `.entity.ts` | No | — |
 | infrastructure | `persistence/{technology}/` | mapper | `.mapper.ts` | Yes | injection |
 | infrastructure | `persistence/{technology}/` | repository | `{entity}-{read\|write}-{technology}.repository.ts` | Yes | injection |
-| infrastructure | `api/graphql/` (frontend, DDD-22) | operation | `.graphql-query.ts`, `.graphql-mutation.ts` | No | — |
+| infrastructure | `api/graphql/` (frontend, DDD-22) | operation, fragment | `.graphql-query.ts`, `.graphql-mutation.ts`, `.graphql-fragment.ts` | No | — |
 | infrastructure | `api/graphql/`, `api/rest/` (frontend, DDD-22) | response | `.graphql-response.ts`, `.rest-response.ts` | No | — |
 | infrastructure | `api/{protocol}/` (frontend, DDD-22) | mapper, repository | as in `persistence/` | Yes | injection |
 | infrastructure | `messaging/{technology}/` | publisher | `.publisher.ts` | Yes | injection |
@@ -391,15 +391,17 @@ Rows import from columns. Draft from the answer given 2026-11-28:
 |---|---|---|---|
 | `graphql` | `queries/{entity}-{action}/` | `plant-find-by-id.graphql-query.ts` | `PLANT_FIND_BY_ID_QUERY` |
 | `graphql` | `mutations/{entity}-{action}/` | `plant-create.graphql-mutation.ts` | `PLANT_CREATE_MUTATION` |
+| `graphql` | `fragments/{name}/` | `plant-fields.graphql-fragment.ts` | `PLANT_FIELDS_FRAGMENT` |
 | `graphql` | `responses/{name}/` | `plant.graphql-response.ts` | `IPlantGraphqlResponse` |
 | `rest` | `responses/{name}/` | `plant.rest-response.ts` | not checked |
 | `grpc-web`, `websocket` | `entities/{name}/` | `plant.entity.ts` | not checked |
 
 - The suffixes name the protocol because `.query.ts` belongs to application queries: one suffix means one kind (DDD-9).
+- `fragments/` holds field lists shared by several operations, which import and interpolate them (issue #56).
 - REST has no operation files: there is no document to separate, so the URL and the method stay in the repository.
 - `ddd({ api: ['graphql', 'rest'] })` declares the protocols a project uses, several at once:
   - only the declared protocols are allowed under `infrastructure/api/`; `persistence/` is not affected;
-  - with `graphql`, the "only export" column above is checked, and `gql` (tagged template or call) is an error outside `queries/` and `mutations/`. `transport/` is exempt, for projects that configure both driving layers;
+  - with `graphql`, the "only export" column above is checked, and `gql` (tagged template or call) is an error outside `queries/`, `mutations/` and `fragments/`. `transport/` is exempt, for projects that configure both driving layers;
   - when omitted, the four protocols are accepted and the content rules stay off;
   - it throws without the `presentation` driving layer, and the `nestjs` entry point does not take it.
 - Migration: move `infrastructure/persistence/{graphql,rest,grpc-web,websocket}/` to `infrastructure/api/`. In `graphql` and `rest`, `entities/` becomes `responses/`.

@@ -63,8 +63,8 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required | factory (config build time) |
 | DDD-22 | `persistence/{technology}` closed list selected by `drivingLayer` (`presentation`: `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
 | DDD-22 | Frontend only: `infrastructure/api/{protocol}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`), narrowed by the `api` option | ps/folder, list chosen by the factory |
-| DDD-22 | With `api` including `graphql`: one export per `.graphql-query`, `.graphql-mutation` and `.graphql-response` file, named after the file | ps/composition |
-| DDD-22 | With `api` including `graphql`: no `gql` outside `api/graphql/{queries,mutations}/` (`transport/` exempt); matches the name `gql` only, not aliases or other tags | custom: `jsisques/no-inline-graphql` |
+| DDD-22 | With `api` including `graphql`: one export per `.graphql-query`, `.graphql-mutation`, `.graphql-fragment` and `.graphql-response` file, named after the file | ps/composition |
+| DDD-22 | With `api` including `graphql`: no `gql` outside `api/graphql/{queries,mutations,fragments}/` (`transport/` exempt); matches the name `gql` only, not aliases or other tags | custom: `jsisques/no-inline-graphql` |
 | DDD-27 | `presentation/` grouping folders: `components`, `hooks`, `screens`, `layouts`, `providers`, `stores` (only with `drivingLayer: 'presentation'`) | ps/folder |
 | DDD-28 | Presentation main file suffix per kind (`.component.{tsx,astro}`, `.screen.{tsx,astro}`, `.layout.{tsx,astro}`, `.provider.tsx`, `use-*.hook.ts`, `.store.ts`) | ps/folder |
 | REACT-2, ASTRO-4 | Files required next to each presentation main file, chosen by its extension (`.tsx`: spec and story or spec only per REACT-2; `.astro`: `.spec.ts`) | ps/folder (required siblings) in the `ddd` presentation tree: it is one folder-structure config, so the framework entry points cannot add siblings to it |

@@ -12,6 +12,7 @@ const CONTEXT = 'src/contexts/plants';
 const API = `${CONTEXT}/infrastructure/api`;
 const QUERY = `${API}/graphql/queries/plant-find-by-id/plant-find-by-id.graphql-query.ts`;
 const MUTATION = `${API}/graphql/mutations/plant-create/plant-create.graphql-mutation.ts`;
+const FRAGMENT = `${API}/graphql/fragments/plant-fields/plant-fields.graphql-fragment.ts`;
 const RESPONSE = `${API}/graphql/responses/plant/plant.graphql-response.ts`;
 const REPOSITORY = `${API}/graphql/repositories/plant-write-graphql/plant-write-graphql.repository.ts`;
 const GQL = "import { gql } from 'graphql-tag';\n";
@@ -35,6 +36,7 @@ describe('frontend infrastructure/api structure (DDD-22)', () => {
   it.each([
     QUERY,
     MUTATION,
+    FRAGMENT,
     RESPONSE,
     REPOSITORY,
     `${API}/rest/responses/plant/plant.rest-response.ts`,
@@ -52,6 +54,7 @@ describe('frontend infrastructure/api structure (DDD-22)', () => {
     ['a mutation under queries/', `${API}/graphql/queries/plant-create/plant-create.graphql-mutation.ts`],
     ['an operation without its own folder', `${API}/graphql/queries/plant-find-by-id.graphql-query.ts`],
     ['an operation without {entity}-{action}', `${API}/graphql/mutations/create/create.graphql-mutation.ts`],
+    ['fragments under rest', `${API}/rest/fragments/plant-fields/plant-fields.graphql-fragment.ts`],
     ['operations under rest', `${API}/rest/queries/plant-find-by-id/plant-find-by-id.graphql-query.ts`],
   ])('errors on %s', async (_case, file) => {
     expect((await structure(file)).length).toBeGreaterThan(0);
@@ -111,6 +114,12 @@ describe('GraphQL operation files (DDD-22)', () => {
     ['a query named after its file', QUERY, GQL + query('PLANT_FIND_BY_ID_QUERY')],
     ['a query built by a gql() call', QUERY, `${GQL}export const PLANT_FIND_BY_ID_QUERY = gql('query { a }');\n`],
     ['a mutation named after its file', MUTATION, `${GQL}export const PLANT_CREATE_MUTATION = gql\`mutation { a }\`;\n`],
+    ['a fragment named after its file', FRAGMENT, `${GQL}export const PLANT_FIELDS_FRAGMENT = gql\`fragment PlantFields on Plant { id }\`;\n`],
+    [
+      'a query that uses a shared fragment',
+      QUERY,
+      `${GQL}import { PLANT_FIELDS_FRAGMENT } from '../../fragments/plant-fields/plant-fields.graphql-fragment';\nexport const PLANT_FIND_BY_ID_QUERY = gql\`query { plant { ...PlantFields } } \${PLANT_FIELDS_FRAGMENT}\`;\n`,
+    ],
     ['a response named after its file', RESPONSE, 'export interface IPlantGraphqlResponse {\n  id: string;\n}\n'],
   ])('accepts %s', async (_case, file, code) => {
     expect(await contents(file, code)).toEqual([]);
@@ -121,6 +130,12 @@ describe('GraphQL operation files (DDD-22)', () => {
     ['two operations in one file', QUERY, GQL + query('PLANT_FIND_BY_ID_QUERY') + query('PLANT_FIND_ALL_QUERY')],
     ['a private operation next to the exported one', QUERY, `${GQL}const OTHER = gql\`query { a }\`;\n${query('PLANT_FIND_BY_ID_QUERY')}`],
     ['a mutation not named after its file', MUTATION, `${GQL}export const CREATE = gql\`mutation { a }\`;\n`],
+    ['a fragment not named after its file', FRAGMENT, `${GQL}export const FIELDS = gql\`fragment A on B { id }\`;\n`],
+    [
+      'two fragments in one file',
+      FRAGMENT,
+      `${GQL}export const PLANT_FIELDS_FRAGMENT = gql\`fragment A on B { id }\`;\nexport const OTHER_FRAGMENT = gql\`fragment C on D { id }\`;\n`,
+    ],
     ['a response not named after its file', RESPONSE, 'export interface IPlant {\n  id: string;\n}\n'],
   ])('errors on %s', async (_case, file, code) => {
     const messages = await contents(file, code);
