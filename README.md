@@ -84,6 +84,27 @@ export default [...astro(), ...ddd()];
 
 The Astro `ddd()` allows `src/pages/` and limits `.astro` pages to importing presentation screens and layouts. Base rules apply to JS and TS files, not to `.astro` frontmatter.
 
+### Frontend API protocols
+
+The `react`, `nextjs` and `astro` `ddd()` keep the client of your own backend in `infrastructure/api/{protocol}/`. Declare the protocols the project uses, one or several of `graphql`, `rest`, `grpc-web` and `websocket`:
+
+```js
+export default [...react(), ...ddd({ api: ['graphql', 'rest'] })];
+```
+
+Only the declared folders are allowed. With `graphql`, each operation also needs its own file, and `gql` is an error anywhere else:
+
+```
+src/contexts/plants/infrastructure/api/graphql/
+├── queries/plant-find-by-id/plant-find-by-id.graphql-query.ts       PLANT_FIND_BY_ID_QUERY
+├── mutations/plant-create/plant-create.graphql-mutation.ts          PLANT_CREATE_MUTATION
+├── responses/plant/plant.graphql-response.ts                        IPlantGraphqlResponse
+├── mappers/
+└── repositories/
+```
+
+Without `api`, the four protocols are accepted and the GraphQL file rules stay off. See [DDD-22](docs/ddd.md#ddd-22-ddd-in-frontend-projects).
+
 ### Without a framework
 
 ```js

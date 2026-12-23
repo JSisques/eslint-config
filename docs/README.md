@@ -106,7 +106,7 @@ Same setup as `JSisques/agent-radar` (reviewed 2026-12-02):
 ## Open questions
 
 - [x] Q1. Exact DDD folder structure (layers, module layout, naming): [ddd.md](./ddd.md). NestJS-specific rules: [nestjs.md](./nestjs.md).
-- [x] Q2. Does `ddd` apply identically to frontend and backend, or does it need options? DDD-22 in [ddd.md](./ddd.md): `ddd({ drivingLayer })` factory, re-exported preconfigured by each framework entry point; `drivingLayer` also selects the `persistence/{protocol}` list.
+- [x] Q2. Does `ddd` apply identically to frontend and backend, or does it need options? DDD-22 in [ddd.md](./ddd.md): `ddd({ drivingLayer })` factory, re-exported preconfigured by each framework entry point; `drivingLayer` also selects the `persistence/{technology}` list, and frontends can declare their `api` protocols.
 - [x] Q3. Full list of conventions per entry point and the tool that enforces each: [rules.md](./rules.md). Server code in frontend frameworks (Q9) and `.astro` stories (Q10) are deferred.
 - [x] Q4. Publish target: public npm (D5).
 - [x] Q5. Pre-commit and CI setup in consuming projects (D6).

@@ -70,6 +70,46 @@ const constantsFile: FileRules = {
   ],
 };
 
+/** One exported operation `{NAME}_QUERY` / `{NAME}_MUTATION` and nothing else (DDD-22). */
+const operationFile = (bases: string[], folder: string, suffix: string, constant: string): FileRules => ({
+  filePattern: bases.map((base) => `${base}/infrastructure/api/graphql/${folder}/*/*.${suffix}.ts`),
+  allowOnlySpecifiedSelectors: true,
+  rootSelectorsLimits: [{ selector: 'variableExpression', limit: 1 }],
+  rules: [
+    {
+      selector: 'variableExpression',
+      scope: 'fileExport',
+      format: `{FILE_NAME}_${constant}`,
+      filenamePartsToRemove: `.${suffix}`,
+    },
+  ],
+});
+
+/** One interface `I{Name}GraphqlResponse` and nothing else (DDD-22). */
+const graphqlResponseFile = (bases: string[]): FileRules => ({
+  filePattern: bases.map((base) => `${base}/infrastructure/api/graphql/responses/*/*.graphql-response.ts`),
+  allowOnlySpecifiedSelectors: true,
+  rootSelectorsLimits: [{ selector: 'interface', limit: 1 }],
+  rules: [
+    {
+      selector: 'interface',
+      scope: 'fileExport',
+      format: 'I{FileName}GraphqlResponse',
+      filenamePartsToRemove: '.graphql-response',
+    },
+  ],
+});
+
+/** Only for projects that declare `graphql` in the `api` option (DDD-22). */
+function graphqlFiles(options: IResolvedDddOptions, bases: string[]): FileRules[] {
+  if (!options.api?.includes('graphql')) return [];
+  return [
+    operationFile(bases, 'queries', 'graphql-query', 'QUERY'),
+    operationFile(bases, 'mutations', 'graphql-mutation', 'MUTATION'),
+    graphqlResponseFile(bases),
+  ];
+}
+
 /**
  * Anywhere else an exported literal constant is an error: shared constants need their own file
  * (DDD-15). Every other export kind stays allowed, and non-exported constants stay private.
@@ -98,6 +138,7 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       singleInterface(bases, 'commands', 'result', 'Result'),
       handlerFile(bases),
       constantsFile,
+      ...graphqlFiles(options, bases),
       // Last: the first matching file rule wins.
       noExportedConstants,
     ],

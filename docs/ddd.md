@@ -214,6 +214,9 @@ Infrastructure and transport kinds (revised 2026-11-28 against DDD-16, DDD-20, D
 | infrastructure | `persistence/{technology}/` | entity | `.entity.ts` | No | — |
 | infrastructure | `persistence/{technology}/` | mapper | `.mapper.ts` | Yes | injection |
 | infrastructure | `persistence/{technology}/` | repository | `{entity}-{read\|write}-{technology}.repository.ts` | Yes | injection |
+| infrastructure | `api/graphql/` (frontend, DDD-22) | operation | `.graphql-query.ts`, `.graphql-mutation.ts` | No | — |
+| infrastructure | `api/graphql/`, `api/rest/` (frontend, DDD-22) | response | `.graphql-response.ts`, `.rest-response.ts` | No | — |
+| infrastructure | `api/{protocol}/` (frontend, DDD-22) | mapper, repository | as in `persistence/` | Yes | injection |
 | infrastructure | `messaging/{technology}/` | publisher | `.publisher.ts` | Yes | injection |
 | infrastructure | `cache/{technology}/` | cache | `.cache.ts` | Yes | injection |
 | infrastructure | `storage/{technology}/` | storage | `.storage.ts` | Yes | injection |
@@ -376,11 +379,32 @@ Rows import from columns. Draft from the answer given 2026-11-28:
 
 - Frontend use-cases (today in `application/use-cases/`) behave as commands or queries, so the frontend uses `application/commands/` and `application/queries/` too.
 - A frontend handler persists or reads by calling the backend API. The application starts that communication, so the API client lives in `infrastructure` (DDD-16).
-- For a frontend, the backend API is its persistence: repositories that implement application ports live in `infrastructure/persistence/{protocol}/`, the same category and rule as the backend (DDD-21). Only the closed list changes with `drivingLayer`:
-  - `drivingLayer: 'presentation'`: `graphql`, `rest`, `grpc-web`, `websocket`, `local-storage`, `indexed-db`.
-  - `drivingLayer: 'transport'`: the backend list in DDD-21.
-- Rejected: a frontend-only `infrastructure/api/` category (one more category for the same role), and reusing `infrastructure/apis/{provider}/` (mixes the own backend with third-party APIs and loses the protocol level). Third-party APIs called from a frontend still use `apis/{provider}/`.
-- Decided 2026-12-02.
+- The same technology plays opposite roles on each side. In a backend, GraphQL and REST are inbound: they live in `transport/{protocol}/`. In a frontend they are outbound: repositories that implement application ports live in `infrastructure/api/{protocol}/`.
+- Closed lists with `drivingLayer: 'presentation'`:
+  - `infrastructure/api/{protocol}/`, the own backend: `graphql`, `rest`, `grpc-web`, `websocket`.
+  - `infrastructure/persistence/{technology}/`, data kept in the browser: `local-storage`, `indexed-db`.
+- With `drivingLayer: 'transport'`, `persistence/` uses the backend list in DDD-21 and `infrastructure/api/` does not exist.
+- Third-party APIs called from a frontend still use `apis/{provider}/`. `api/` and `apis/` cannot be mixed up silently: the first only accepts the protocols above, the second only adapters.
+- Kinds under `infrastructure/api/{protocol}/`, besides `mappers/` and `repositories/` (`{entity}-{read|write}-{protocol}.repository.ts`):
+
+| Protocol | Folder | File | Only export |
+|---|---|---|---|
+| `graphql` | `queries/{entity}-{action}/` | `plant-find-by-id.graphql-query.ts` | `PLANT_FIND_BY_ID_QUERY` |
+| `graphql` | `mutations/{entity}-{action}/` | `plant-create.graphql-mutation.ts` | `PLANT_CREATE_MUTATION` |
+| `graphql` | `responses/{name}/` | `plant.graphql-response.ts` | `IPlantGraphqlResponse` |
+| `rest` | `responses/{name}/` | `plant.rest-response.ts` | not checked |
+| `grpc-web`, `websocket` | `entities/{name}/` | `plant.entity.ts` | not checked |
+
+- The suffixes name the protocol because `.query.ts` belongs to application queries: one suffix means one kind (DDD-9).
+- REST has no operation files: there is no document to separate, so the URL and the method stay in the repository.
+- `ddd({ api: ['graphql', 'rest'] })` declares the protocols a project uses, several at once:
+  - only the declared protocols are allowed under `infrastructure/api/`; `persistence/` is not affected;
+  - with `graphql`, the "only export" column above is checked, and `gql` (tagged template or call) is an error outside `queries/` and `mutations/`. `transport/` is exempt, for projects that configure both driving layers;
+  - when omitted, the four protocols are accepted and the content rules stay off;
+  - it throws without the `presentation` driving layer, and the `nestjs` entry point does not take it.
+- Migration: move `infrastructure/persistence/{graphql,rest,grpc-web,websocket}/` to `infrastructure/api/`. In `graphql` and `rest`, `entities/` becomes `responses/`.
+- Rejected: treating the backend API as the frontend's persistence (the first version of this decision: it hid the difference between calling a server and storing data in the browser), `infrastructure/backend/` as the name, and reusing `infrastructure/apis/{provider}/` (mixes the own backend with third-party APIs and loses the protocol level).
+- Decided 2026-12-02; revised for issue #53.
 
 Baseline observed in `sisques-labs/gardenia-web` (reviewed 2026-11-28):
 
@@ -535,7 +559,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
   - Content rules (DDD-8, DDD-11, DDD-17, DDD-26 and the rest) apply to `src/{layer}/` as they apply to a context.
 - With several driving layers, in either layout:
   - Each one follows the onion of DDD-14 and they never import each other: `transport` and `presentation` are both outer layers.
-  - `infrastructure/persistence/{protocol}/` accepts the backend and frontend lists together (DDD-22).
+  - `infrastructure/persistence/{technology}/` accepts the backend and frontend lists together, and `infrastructure/api/{protocol}/` is allowed (DDD-22).
   - `settings.jsisques.drivingLayer` holds the array; with a single driving layer it stays a string.
 - Rejected: a separate entry point for libraries (duplicates public API), and only accepting an array so the kit moves its layers to `src/shared/` (forces a context-free package to fake an application layout).
 - The `nestjs` entry point's own rules (NEST-1, NEST-2) still target `src/contexts/` and `src/shared/`; a library does not use it.

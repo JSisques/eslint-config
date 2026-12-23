@@ -3,7 +3,8 @@ import type { DrivingLayer } from './options.js';
 /** Closed technology and protocol lists (DDD-21, DDD-22). Adding a value loosens a rule: `feat:`. */
 export const BACKEND_PERSISTENCE = ['typeorm', 'prisma', 'mikro-orm', 'drizzle', 'kysely', 'knex', 'sequelize', 'mongoose'];
 
-export const FRONTEND_PERSISTENCE = ['graphql', 'rest', 'grpc-web', 'websocket', 'local-storage', 'indexed-db'];
+/** Browser storage; a frontend reaches its own backend through `infrastructure/api/` (DDD-22). */
+export const FRONTEND_PERSISTENCE = ['local-storage', 'indexed-db'];
 
 export const MESSAGING = [
   'kafka',
