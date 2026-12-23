@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/JSisques/eslint-config/compare/v0.4.0...v0.4.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ddd:** find packages installed only in a workspace app ([#51](https://github.com/JSisques/eslint-config/issues/51)) ([0971125](https://github.com/JSisques/eslint-config/commit/09711251645f462bfa7ce2aa8a82254ee5da2af0))
+
 ## [0.4.0](https://github.com/JSisques/eslint-config/compare/v0.3.0...v0.4.0) (2026-12-22)
 
 
