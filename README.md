@@ -122,6 +122,7 @@ The globs use the flat-config `ignores` syntax and are relative to the config ro
 - Context names are read from `src/contexts/` when the config is built. After adding a context, restart the editor's ESLint server; `eslint .` in CI always sees the current folders.
 - Path aliases are read from `tsconfig.json` `paths` in the project root.
 - Run ESLint from the project root, or pass `ddd({ root })`.
+- In a monorepo, set `root` to the app folder (`import.meta.dirname` in its `eslint.config.js`): packages are looked up in the app's `node_modules` and in the workspace root's.
 
 ## Severity
 
