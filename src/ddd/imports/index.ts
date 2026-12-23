@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { createIndependentModules, type IndependentModulesConfig } from 'eslint-plugin-project-structure';
 
 import { readContexts } from '../contexts.js';
@@ -207,6 +209,9 @@ function applicationModules(options: IResolvedDddOptions): Module[] {
 
 export function independentModules(options: IResolvedDddOptions): IndependentModulesConfig {
   return createIndependentModules({
+    // Also look for packages in the app's own `node_modules`: pnpm does not hoist them to the
+    // workspace root. Absolute, because the plugin resolves it from its own root, not from the cwd.
+    packageRoot: resolve(options.root),
     // Anchors every pattern to `root`, whatever the consumer's tsconfig `baseUrl` says.
     pathAliases: { baseUrl: baseUrlFor(options.root), paths: readPathAliases(options.root) },
     modules: [
