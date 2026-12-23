@@ -65,6 +65,14 @@ describe('astro entry point', () => {
     expect(settings?.['jsisques']).toEqual({ drivingLayer: 'presentation' });
   });
 
+  it('errors on gql in .astro frontmatter when api includes graphql (DDD-22)', async () => {
+    const config = [...astro(), ...ddd({ root: ROOT, api: ['graphql'] })];
+    const code = "---\nimport { gql } from 'graphql-tag';\nconst FIND = gql`query { a }`;\n---\n<p>{FIND}</p>\n";
+    expect((await ruleIds(config, COMPONENT, code)).filter(([ruleId]) => ruleId === 'jsisques/no-inline-graphql')).toEqual([
+      ['jsisques/no-inline-graphql', 2],
+    ]);
+  });
+
   describe('ASTRO-5: .astro pages only import presentation screens and layouts', () => {
     const config = [...astro(), ...ddd({ root: ROOT })];
 

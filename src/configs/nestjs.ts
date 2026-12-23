@@ -73,6 +73,6 @@ export const nestjs = (options: ISeverityOptions = {}): Linter.Config[] => {
   ];
 };
 
-/** `ddd` preconfigured for NestJS backends: the driving layer is `transport` (DDD-22). */
-export const ddd = (options: Omit<IDddOptions, 'drivingLayer'> = {}): Linter.Config[] =>
+/** `ddd` preconfigured for NestJS backends: the driving layer is `transport`, so `api` does not apply (DDD-22). */
+export const ddd = (options: Omit<IDddOptions, 'drivingLayer' | 'api'> = {}): Linter.Config[] =>
   coreDdd({ ...options, drivingLayer: 'transport' });

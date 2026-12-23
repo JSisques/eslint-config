@@ -11,7 +11,7 @@ import { patchIndependentModules } from './imports/node-next.js';
 import { typeOnlyViewModels } from './imports/type-only.js';
 import { folderStructure } from './structure/index.js';
 
-export type { DrivingLayer, IDddOptions, Layout } from './options.js';
+export type { ApiProtocol, DrivingLayer, IDddOptions, Layout } from './options.js';
 
 const SOURCE_FILES = ['src/**/*.ts', 'src/**/*.tsx', 'src/**/*.mts', 'src/**/*.cts'];
 

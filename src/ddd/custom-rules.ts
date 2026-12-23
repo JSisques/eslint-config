@@ -6,6 +6,26 @@ import { type IResolvedDddOptions, layerBases } from './options.js';
 /** Kinds whose constructor takes a props object, from the DDD-9 table. */
 const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'value-objects', 'view-models'];
 
+/**
+ * With `graphql` in the `api` option, operations only live in `api/graphql/{queries,mutations}/`
+ * (DDD-22). `transport/` is the backend side of a mixed project, where `gql` declares the schema.
+ */
+function inlineGraphql(options: IResolvedDddOptions, bases: string[]): Linter.Config[] {
+  if (!options.api?.includes('graphql')) return [];
+  return [
+    {
+      name: '@jsisques/ddd/inline-graphql',
+      files: ['src/**/*.{ts,tsx,mts,cts,astro}'],
+      ignores: bases.flatMap((base) => [
+        `${base}/infrastructure/api/graphql/{queries,mutations}/**`,
+        `${base}/transport/**`,
+      ]),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/no-inline-graphql': options.severity },
+    },
+  ];
+}
+
 /** Rules written in this package for decisions no existing rule covers (rules.md, `custom`). */
 export function customRules(options: IResolvedDddOptions): Linter.Config[] {
   const bases = layerBases(options);
@@ -43,5 +63,6 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/query-handler-returns-paginated-result': options.severity },
     },
+    ...inlineGraphql(options, bases),
   ];
 }

@@ -35,13 +35,8 @@ describe('infrastructure categories (DDD-9, DDD-21, DDD-22)', () => {
     expect(await lintIn(VALID, file)).toEqual([]);
   });
 
-  it('accepts a frontend persistence protocol with drivingLayer presentation (DDD-22)', async () => {
-    const file = 'persistence/graphql/repositories/plant-write-graphql/plant-write-graphql.repository.ts';
-    expect(await lintIn(FRONTEND, file, 'presentation')).toEqual([]);
-  });
-
-  it('rejects a frontend persistence protocol with drivingLayer transport (DDD-22)', async () => {
-    expect(await lintIn(INVALID, 'persistence/graphql/entities/plant/plant.entity.ts', 'transport')).toHaveLength(1);
+  it.each(['local-storage', 'indexed-db'])('accepts persistence/%s with drivingLayer presentation (DDD-22)', async (name) => {
+    expect(await lintIn(FRONTEND, `persistence/${name}/entities/plant/plant.entity.ts`, 'presentation')).toEqual([]);
   });
 
   it('rejects a backend persistence technology with drivingLayer presentation (DDD-22)', async () => {
