@@ -70,8 +70,8 @@ const constantsFile: FileRules = {
   ],
 };
 
-/** One exported operation `{NAME}_QUERY` / `{NAME}_MUTATION` and nothing else (DDD-22). */
-const operationFile = (bases: string[], folder: string, suffix: string, constant: string): FileRules => ({
+/** One exported document `{NAME}_QUERY`, `{NAME}_MUTATION` or `{NAME}_FRAGMENT` and nothing else (DDD-22). */
+const documentFile = (bases: string[], folder: string, suffix: string, constant: string): FileRules => ({
   filePattern: bases.map((base) => `${base}/infrastructure/api/graphql/${folder}/*/*.${suffix}.ts`),
   allowOnlySpecifiedSelectors: true,
   rootSelectorsLimits: [{ selector: 'variableExpression', limit: 1 }],
@@ -104,8 +104,9 @@ const graphqlResponseFile = (bases: string[]): FileRules => ({
 function graphqlFiles(options: IResolvedDddOptions, bases: string[]): FileRules[] {
   if (!options.api?.includes('graphql')) return [];
   return [
-    operationFile(bases, 'queries', 'graphql-query', 'QUERY'),
-    operationFile(bases, 'mutations', 'graphql-mutation', 'MUTATION'),
+    documentFile(bases, 'queries', 'graphql-query', 'QUERY'),
+    documentFile(bases, 'mutations', 'graphql-mutation', 'MUTATION'),
+    documentFile(bases, 'fragments', 'graphql-fragment', 'FRAGMENT'),
     graphqlResponseFile(bases),
   ];
 }

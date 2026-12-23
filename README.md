@@ -92,12 +92,13 @@ The `react`, `nextjs` and `astro` `ddd()` keep the client of your own backend in
 export default [...react(), ...ddd({ api: ['graphql', 'rest'] })];
 ```
 
-Only the declared folders are allowed. With `graphql`, each operation also needs its own file, and `gql` is an error anywhere else:
+Only the declared folders are allowed. With `graphql`, each operation and shared fragment also needs its own file, and `gql` is an error anywhere else:
 
 ```
 src/contexts/plants/infrastructure/api/graphql/
 ├── queries/plant-find-by-id/plant-find-by-id.graphql-query.ts       PLANT_FIND_BY_ID_QUERY
 ├── mutations/plant-create/plant-create.graphql-mutation.ts          PLANT_CREATE_MUTATION
+├── fragments/plant-fields/plant-fields.graphql-fragment.ts          PLANT_FIELDS_FRAGMENT
 ├── responses/plant/plant.graphql-response.ts                        IPlantGraphqlResponse
 ├── mappers/
 └── repositories/

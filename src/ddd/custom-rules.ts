@@ -7,7 +7,7 @@ import { type IResolvedDddOptions, layerBases } from './options.js';
 const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'value-objects', 'view-models'];
 
 /**
- * With `graphql` in the `api` option, operations only live in `api/graphql/{queries,mutations}/`
+ * With `graphql` in the `api` option, documents only live in `api/graphql/{queries,mutations,fragments}/`
  * (DDD-22). `transport/` is the backend side of a mixed project, where `gql` declares the schema.
  */
 function inlineGraphql(options: IResolvedDddOptions, bases: string[]): Linter.Config[] {
@@ -17,7 +17,7 @@ function inlineGraphql(options: IResolvedDddOptions, bases: string[]): Linter.Co
       name: '@jsisques/ddd/inline-graphql',
       files: ['src/**/*.{ts,tsx,mts,cts,astro}'],
       ignores: bases.flatMap((base) => [
-        `${base}/infrastructure/api/graphql/{queries,mutations}/**`,
+        `${base}/infrastructure/api/graphql/{queries,mutations,fragments}/**`,
         `${base}/transport/**`,
       ]),
       plugins: { jsisques: jsisquesPlugin },

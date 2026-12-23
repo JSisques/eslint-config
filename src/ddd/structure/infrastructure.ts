@@ -41,6 +41,7 @@ const API_KINDS: Record<ApiProtocol, FolderRule[]> = {
   graphql: [
     operationsFolder('queries', 'graphql-query'),
     operationsFolder('mutations', 'graphql-mutation'),
+    kindFolder({ folder: 'fragments', suffix: 'graphql-fragment', spec: false }),
     responsesFolder('graphql'),
   ],
   rest: [responsesFolder('rest')],
