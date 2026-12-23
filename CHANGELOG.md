@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0](https://github.com/JSisques/eslint-config/compare/v0.4.1...v1.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ddd:** move the frontend API client to infrastructure/api ([#54](https://github.com/JSisques/eslint-config/issues/54))
+
+### Features
+
+* **ddd:** add a folder for shared GraphQL fragments ([#57](https://github.com/JSisques/eslint-config/issues/57)) ([fd68eee](https://github.com/JSisques/eslint-config/commit/fd68eee5076236d97b45db07481d587f59414466))
+* **ddd:** move the frontend API client to infrastructure/api ([#54](https://github.com/JSisques/eslint-config/issues/54)) ([1f806e9](https://github.com/JSisques/eslint-config/commit/1f806e9e724af33671a17fcb44af5e7c9ab8bd6e))
+
 ## [0.4.1](https://github.com/JSisques/eslint-config/compare/v0.4.0...v0.4.1) (2026-12-23)
 
 
