@@ -1,28 +1,8 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 
+import { isExported } from './ast.js';
 import { createRule } from './create-rule.js';
 import { memberName } from './type-names.js';
-
-type ClassNode = TSESTree.ClassDeclarationWithName | TSESTree.ClassDeclarationWithOptionalName;
-
-/** Exported in its declaration or by a separate `export { X }` / `export default X`. */
-function isExported(node: ClassNode, program: TSESTree.Program): boolean {
-  if (
-    node.parent.type === AST_NODE_TYPES.ExportNamedDeclaration ||
-    node.parent.type === AST_NODE_TYPES.ExportDefaultDeclaration
-  ) {
-    return true;
-  }
-  const isOwnName = (name: TSESTree.Node): boolean =>
-    name.type === AST_NODE_TYPES.Identifier && name.name === node.id?.name;
-  return program.body.some(
-    (statement) =>
-      (statement.type === AST_NODE_TYPES.ExportNamedDeclaration &&
-        !statement.source &&
-        statement.specifiers.some((specifier) => isOwnName(specifier.local))) ||
-      (statement.type === AST_NODE_TYPES.ExportDefaultDeclaration && isOwnName(statement.declaration)),
-  );
-}
 
 function isTypeofClass(type: TSESTree.TypeNode | undefined, className: string | undefined): boolean {
   return (

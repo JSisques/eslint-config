@@ -1,9 +1,9 @@
 import { basename, dirname } from 'node:path';
 
-import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
+import { isExported, literalValue } from './ast.js';
 import { createRule } from './create-rule.js';
-import { literalValue } from './literals.js';
 import { memberName } from './type-names.js';
 
 /** DDD-19: the name an MCP client sees is the one of the use case, so it is read from the folder. */
@@ -21,9 +21,8 @@ export const mcpToolName = createRule({
   create(context) {
     const expected = basename(dirname(context.filename));
     return {
-      'ExportNamedDeclaration > ClassDeclaration, ExportDefaultDeclaration > ClassDeclaration'(
-        node: TSESTree.ClassDeclaration,
-      ) {
+      ClassDeclaration(node) {
+        if (!isExported(node, context.sourceCode.ast)) return;
         const name = node.body.body.find((member) => memberName(member) === 'name' && !('static' in member && member.static));
         const value = name?.type === AST_NODE_TYPES.PropertyDefinition ? name.value : undefined;
         if (literalValue(value) !== expected) {

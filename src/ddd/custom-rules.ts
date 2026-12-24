@@ -160,6 +160,18 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/query-handler-returns-paginated-result': options.severity },
     },
+    {
+      name: '@jsisques/ddd/mcp-tools',
+      files: bases.map((base) => `${base}/transport/mcp/tools/**/*.tool.ts`),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/mcp-tool-serialize-result': options.severity },
+    },
+    {
+      name: '@jsisques/ddd/transport-mappers',
+      files: bases.map((base) => `${base}/transport/*/mappers/**/*.mapper.ts`),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/mapper-writes-each-field': options.severity },
+    },
     ...integrationEvents(options),
     ...publishedNames(options, bases),
     ...inlineGraphql(options, bases),

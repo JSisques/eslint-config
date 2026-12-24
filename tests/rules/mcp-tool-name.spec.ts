@@ -13,6 +13,7 @@ ruleTester.run('mcp-tool-name (DDD-19)', mcpToolName, {
   ],
   invalid: [
     { ...tool('readonly name = "create-note";'), errors },
+    { filename, code: 'class NoteCreateTool { readonly name = "create-note"; }\nexport { NoteCreateTool };', errors },
     { ...tool('readonly name = TOOL_NAME;'), errors },
     { ...tool('get name() { return "note-create"; }'), errors },
     { ...tool('static readonly name = "note-create";'), errors },

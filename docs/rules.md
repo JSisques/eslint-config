@@ -30,7 +30,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-6b | Query folder has `.query`, `.input`, `.handler`, `.handler.spec`; no `.result` | ps/folder |
 | DDD-7, DDD-9 | Spec required per kind (table) | ps/folder |
 | DDD-19 | `{entity}-{action}` names of commands, queries, request DTOs, MCP tools and MCP schemas; the entity is a folder of `domain/aggregates/` or `domain/view-models/` of the same context, or any when it has none | ps/folder, tree generated per context |
-| DDD-20 | DTO names include protocol and `.request` / `.response`; no grouping under `dtos/` | ps/folder |
+| DDD-20 | DTO names include protocol and `.request` / `.response`; no grouping under `dtos/`; `mcp/` only has responses | ps/folder |
 | DDD-21 | Technology / protocol folders from closed lists; `transport/shared/` kinds limited; `apis/{provider}` kebab-case | ps/folder |
 | DDD-21 | `infrastructure/contexts/{target}/`: target exists and is not the own context | ps/folder, tree generated per context (confirmed by spike) |
 | DDD-23 | Contexts in `src/contexts/` | ps/folder |
@@ -77,6 +77,9 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-38 | The contract has exactly `name`, `version` and `payload`; `version` is a literal integer that matches the `-v{n}` of the folder (1 without it), and `name` a literal text that matches the rest; the file is named after its folder, which ps/folder cannot check with a version | custom: `jsisques/integration-event-contract` |
 | DDD-19 | The `name` property of a `transport/mcp/tools/*/*.tool.ts` is a literal text, the same as its folder | custom: `jsisques/mcp-tool-name` |
 | DDD-19 | The first argument of `@InputType` in a `transport/graphql/dtos/*-request/*.request.dto.ts` is the literal text `{Entity}{Action}Input`, taken from the file | custom: `jsisques/graphql-input-name` |
+| DDD-20 | A `*.response.dto.ts` exports one class `{Name}ResponseDto`; a `*.request.dto.ts`, one class `{Name}RequestDto` or one schema `{name}RequestSchema`; nothing else in the file | ps/composition |
+| DDD-20 | The exported class of `transport/mcp/tools/**/*.tool.ts` declares `serializeResult` | custom: `jsisques/mcp-tool-serialize-result` |
+| DDD-20 | In `transport/*/mappers/**/*.mapper.ts`, a method whose return type ends in `ResponseDto` returns an object literal, without a spread | custom: `jsisques/mapper-writes-each-field` |
 | DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required | factory (config build time) |
 | DDD-22 | `persistence/{technology}` closed list selected by `drivingLayer` (`presentation`: `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
 | DDD-22 | Frontend only: `infrastructure/api/{protocol}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`), narrowed by the `api` option | ps/folder, list chosen by the factory |
@@ -97,6 +100,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 |---|---|---|
 | NEST-1 | Command handlers: `@CommandHandler` + `ICommandHandler`; query handlers: `@QueryHandler` + `IQueryHandler<Q, PaginatedResult<...>>`, or `IQueryHandler<Q>` when it comes from ddd-kit | custom: `jsisques/cqrs-handler-wiring` |
 | NEST-2 | No `@nestjs/*` in `domain` | config: `no-restricted-imports` (files override) |
+| NEST-3 | Routes of `transport/rest/controllers/**/*.controller.ts` declare a `*RestResponseDto`, an array of it, `void` or `StreamableFile`, alone or inside `Promise` or `Observable` | custom: `jsisques/transport-response-dto` |
 | DDD-22 | Re-exports `ddd()` preconfigured with `drivingLayer: 'transport'` | factory |
 
 ## react / nextjs

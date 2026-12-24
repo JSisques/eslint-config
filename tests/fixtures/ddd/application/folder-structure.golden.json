@@ -1655,6 +1655,19 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "name": "dtos",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-mcp-response",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-mcp.response.dto.ts"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -3986,6 +3999,19 @@
                       "children": [
                         {
                           "name": "{folder-name}.schema.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "dtos",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-mcp-response",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-mcp.response.dto.ts"
                         }
                       ]
                     }

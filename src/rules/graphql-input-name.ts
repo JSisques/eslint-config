@@ -2,8 +2,8 @@ import { basename } from 'node:path';
 
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
+import { literalValue } from './ast.js';
 import { createRule } from './create-rule.js';
-import { literalValue } from './literals.js';
 
 /** `note-create` → `NoteCreateInput`. */
 function inputName(useCase: string): string {

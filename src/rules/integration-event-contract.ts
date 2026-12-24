@@ -2,8 +2,8 @@ import { basename, dirname } from 'node:path';
 
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 
+import { literalValue, unwrap } from './ast.js';
 import { createRule } from './create-rule.js';
-import { literalValue, unwrap } from './literals.js';
 
 /** The fields of `IEventContract` in ddd-kit. */
 const FIELDS = ['name', 'version', 'payload'];
