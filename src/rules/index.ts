@@ -9,12 +9,15 @@ import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
 import { eventData } from './event-data.js';
 import { eventPlainData } from './event-plain-data.js';
 import { integrationEventContract } from './integration-event-contract.js';
+import { mapperWritesEachField } from './mapper-writes-each-field.js';
+import { mcpToolSerializeResult } from './mcp-tool-serialize-result.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
 import { noParentImports } from './no-parent-imports.js';
 import { noStaticAggregateMethods } from './no-static-aggregate-methods.js';
 import { propsConstructor } from './props-constructor.js';
 import { queryHandlerReturnsPaginatedResult } from './query-handler-returns-paginated-result.js';
+import { transportResponseDto } from './transport-response-dto.js';
 import { valueObjectBrand } from './value-object-brand.js';
 import { valueObjectConstructor } from './value-object-constructor.js';
 
@@ -31,12 +34,15 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'event-data': eventData,
     'event-plain-data': eventPlainData,
     'integration-event-contract': integrationEventContract,
+    'mapper-writes-each-field': mapperWritesEachField,
+    'mcp-tool-serialize-result': mcpToolSerializeResult,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,
     'no-parent-imports': noParentImports,
     'no-static-aggregate-methods': noStaticAggregateMethods,
     'props-constructor': propsConstructor,
     'query-handler-returns-paginated-result': queryHandlerReturnsPaginatedResult,
+    'transport-response-dto': transportResponseDto,
     'value-object-brand': valueObjectBrand,
     'value-object-constructor': valueObjectConstructor,
   } as unknown as ESLint.Plugin['rules'],

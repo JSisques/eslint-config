@@ -2,19 +2,13 @@ import { basename, dirname } from 'node:path';
 
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 
+import { unwrap } from './ast.js';
 import { createRule } from './create-rule.js';
 
 /** The fields of `IEventContract` in ddd-kit. */
 const FIELDS = ['name', 'version', 'payload'];
 
 const VERSION_SUFFIX = /-v(\d+)$/;
-
-/** The value itself, without `as` or `satisfies`. */
-function unwrap(node: TSESTree.Node | null | undefined): TSESTree.Node | null | undefined {
-  return node?.type === AST_NODE_TYPES.TSAsExpression || node?.type === AST_NODE_TYPES.TSSatisfiesExpression
-    ? unwrap(node.expression)
-    : node;
-}
 
 /** The object of the contract, written directly or as the first argument of a call. */
 function contractObject(init: TSESTree.Expression | null): TSESTree.ObjectExpression | undefined {
