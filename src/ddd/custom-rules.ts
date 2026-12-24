@@ -3,8 +3,8 @@ import type { Linter } from 'eslint';
 import { jsisquesPlugin } from '../rules/index.js';
 import { type IResolvedDddOptions, layerBases } from './options.js';
 
-/** Kinds whose constructor takes a props object, from the DDD-9 table. */
-const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'value-objects', 'view-models'];
+/** Kinds whose constructor always takes a props object, from the DDD-9 table. */
+const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'view-models'];
 
 /**
  * With `graphql` in the `api` option, documents only live in `api/graphql/{queries,mutations,fragments}/`
@@ -57,6 +57,13 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       ignores: ['**/*.spec.ts', ...options.propsRuleIgnores],
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/props-constructor': options.severity },
+    },
+    {
+      name: '@jsisques/ddd/value-object-constructors',
+      files: bases.map((base) => `${base}/domain/value-objects/**/*.ts`),
+      ignores: ['**/*.spec.ts', ...options.propsRuleIgnores],
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/value-object-constructor': options.severity },
     },
     {
       name: '@jsisques/ddd/builders-injection',

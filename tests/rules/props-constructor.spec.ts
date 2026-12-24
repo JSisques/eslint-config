@@ -4,7 +4,7 @@ import { ruleTester } from './setup.js';
 ruleTester.run('props-constructor (DDD-8)', propsConstructor, {
   valid: [
     'export class PlantCreateCommand { readonly name: string; constructor(props: IPlantCreateInput) { this.name = props.name; } }',
-    'export class PlantNameVo { constructor(props: IPlantNameProps) {} }',
+    'export class PlantRenamedEvent { constructor(props: IPlantRenamedProps) {} }',
     'export class PlantNotFoundException extends Error {}',
     'export class PlantAggregate { constructor(props: Readonly<IPlantProps>) {} }',
   ],
@@ -14,23 +14,23 @@ ruleTester.run('props-constructor (DDD-8)', propsConstructor, {
       errors: [{ messageId: 'singleProps' }],
     },
     {
-      code: 'export class PlantNameVo { constructor(value: string) {} }',
+      code: 'export class PlantRenamedEvent { constructor(value: string) {} }',
       errors: [{ messageId: 'interfaceTyped' }],
     },
     {
-      code: 'export class PlantNameVo { constructor(props) {} }',
+      code: 'export class PlantRenamedEvent { constructor(props) {} }',
       errors: [{ messageId: 'interfaceTyped' }],
     },
     {
-      code: 'export class PlantNameVo { constructor(props: { value: string }) {} }',
+      code: 'export class PlantRenamedEvent { constructor(props: { value: string }) {} }',
       errors: [{ messageId: 'interfaceTyped' }],
     },
     {
-      code: 'export class PlantNameVo { constructor(private readonly props: IPlantNameProps) {} }',
+      code: 'export class PlantRenamedEvent { constructor(private readonly props: IPlantRenamedProps) {} }',
       errors: [{ messageId: 'interfaceTyped' }],
     },
     {
-      code: 'export class PlantNameVo { constructor() {} }',
+      code: 'export class PlantRenamedEvent { constructor() {} }',
       errors: [{ messageId: 'singleProps' }],
     },
   ],

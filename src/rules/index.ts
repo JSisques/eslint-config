@@ -10,6 +10,7 @@ import { noStaticAggregateMethods } from './no-static-aggregate-methods.js';
 import { propsConstructor } from './props-constructor.js';
 import { queryHandlerReturnsPaginatedResult } from './query-handler-returns-paginated-result.js';
 import { valueObjectBrand } from './value-object-brand.js';
+import { valueObjectConstructor } from './value-object-constructor.js';
 
 /** Custom rules of this package, registered under the `jsisques/` prefix. One shared object. */
 export const jsisquesPlugin: ESLint.Plugin = {
@@ -25,5 +26,6 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'props-constructor': propsConstructor,
     'query-handler-returns-paginated-result': queryHandlerReturnsPaginatedResult,
     'value-object-brand': valueObjectBrand,
+    'value-object-constructor': valueObjectConstructor,
   } as unknown as ESLint.Plugin['rules'],
 };

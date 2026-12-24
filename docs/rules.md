@@ -57,6 +57,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-5 | Query handlers declare `execute` as returning `PaginatedResult<...>` or `Promise<PaginatedResult<...>>` (by type name); a missing annotation is reported, since no type information is used | custom: `jsisques/query-handler-returns-paginated-result` |
 | DDD-5 | No `services/read/assert-*` | ps/folder |
 | DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom: `jsisques/props-constructor` |
+| DDD-8, DDD-9 | Value object constructor: one typed parameter, the value itself or an interface-typed object of several values; a props interface of one member declared in the same file is reported (an imported or extending one cannot be counted) | custom: `jsisques/value-object-constructor` |
 | DDD-11 | No `Date.now()` / argument-less `new Date()` in `domain` | config: `no-restricted-syntax` |
 | DDD-26 | No constructor parameter typed `*Builder` anywhere in `src/` | custom: `jsisques/no-injected-builder` |
 | DDD-26 | `builders/` only builds aggregates: no member of a `*.builder.ts` returns a `*ViewModel` (annotated members only) | custom: `jsisques/builder-builds-aggregate` |
