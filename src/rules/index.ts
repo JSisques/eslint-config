@@ -17,6 +17,7 @@ import { propsConstructor } from './props-constructor.js';
 import { queryHandlerReturnsPaginatedResult } from './query-handler-returns-paginated-result.js';
 import { valueObjectBrand } from './value-object-brand.js';
 import { valueObjectConstructor } from './value-object-constructor.js';
+import { valueObjectLimits } from './value-object-limits.js';
 
 /** Custom rules of this package, registered under the `jsisques/` prefix. One shared object. */
 export const jsisquesPlugin: ESLint.Plugin = {
@@ -39,5 +40,6 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'query-handler-returns-paginated-result': queryHandlerReturnsPaginatedResult,
     'value-object-brand': valueObjectBrand,
     'value-object-constructor': valueObjectConstructor,
+    'value-object-limits': valueObjectLimits,
   } as unknown as ESLint.Plugin['rules'],
 };

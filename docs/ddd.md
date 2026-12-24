@@ -371,6 +371,25 @@ Rows import from columns. Draft from the answer given 2026-11-28:
 ### DDD-15. Shared constants live in their own file
 
 - DDD itself says nothing about constants files; it says a value object protects its own invariants, so a limit such as a name's max length stays with the value object (for example `static readonly MAX_LENGTH = 100`).
+- The lint checks it in the options a value object gives to `super(...)`: a limit is a `static readonly` member of the same class. Whoever needs it reads it from there (`title: p.string().length(NoteTitle.MAX_LENGTH)` in the ORM entity), so the column and the domain cannot disagree.
+
+  ```ts
+  export class NoteTitle extends StringValueObject {
+    static readonly MAX_LENGTH = 120;
+
+    declare protected readonly brand: typeof NoteTitle;
+
+    constructor(value: string) {
+      super(value, { minLength: 1, maxLength: NoteTitle.MAX_LENGTH });
+    }
+  }
+  ```
+
+  - Errors: a number without a name, an imported constant, a constant of the same file, a member of another class, and a static member that is not `readonly`.
+  - `0` and `1` need no name. Regular expressions, texts and booleans are not limits, and neither is `values`, the list of a closed set, which can come from `domain/constants/`.
+  - Not checked: options that are not an object literal, and the same number written in another file.
+  - Rejected: `no-magic-numbers` of ESLint. It also reports the numbers of a validation, and accepts an imported constant.
+  - Decided 2026-12-24 (issue #79).
 - A constant shared by several files goes in its own file.
 - ESLint analyses one file at a time, so "used in several files" is detected through `export`: an exported constant must live in a constants file; a non-exported one stays private to its file.
 - Rejected: detecting repeated values across files. It needs whole-project analysis (breaks ESLint caching and editor determinism), and equal values do not imply equal meaning.

@@ -121,7 +121,10 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       name: '@jsisques/ddd/value-objects',
       files: bases.map((base) => `${base}/domain/value-objects/**/*.vo.ts`),
       plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/value-object-brand': options.severity },
+      rules: {
+        'jsisques/value-object-brand': options.severity,
+        'jsisques/value-object-limits': options.severity,
+      },
     },
     {
       name: '@jsisques/ddd/commands',
