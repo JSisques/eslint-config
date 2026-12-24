@@ -1,5 +1,8 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 
+/** Specifier of a value object file (DDD-1), with or without extension. */
+export const VALUE_OBJECT_MODULE = /\.vo(\.[cm]?[jt]s)?$/;
+
 /** Name of a type reference (`Foo` or `ns.Foo` → `Foo`), or undefined for other type nodes. */
 export function typeReferenceName(node: TSESTree.TypeNode | undefined): string | undefined {
   if (node?.type !== AST_NODE_TYPES.TSTypeReference) return undefined;

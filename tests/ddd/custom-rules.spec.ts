@@ -144,6 +144,24 @@ describe('ddd custom rules wiring', () => {
     expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([[rule, 1]]);
   });
 
+  const PLAIN_COMMAND = 'export class PlantCreateCommand {\n  readonly name: string;\n}\n';
+  const VALUE_OBJECT_INPUT =
+    "import type { PlantName } from './plant-name.vo';\nexport interface IPlantCreateInput {\n  name: PlantName;\n}\n";
+
+  it.each(['src/contexts/plants', 'src/shared', 'src'])('DDD-35 applies to commands and their inputs in %s', async (base) => {
+    const config = ddd({ layout: base === 'src' ? 'library' : 'application', drivingLayer: 'transport', root: ROOT, severity: 'warn' });
+    const lint = async (file: string, code: string) =>
+      (await lintText(config, code, `${base}/application/${file}`, ROOT))
+        .filter((message) => message.ruleId?.startsWith('jsisques/'))
+        .map((message) => [message.ruleId, message.severity]);
+    const command = 'commands/plant-create/plant-create';
+    const query = 'queries/plant-find-by-id/plant-find-by-id';
+    expect(await lint(`${command}.command.ts`, PLAIN_COMMAND)).toEqual([['jsisques/command-value-objects', 1]]);
+    expect(await lint(`${command}.input.ts`, VALUE_OBJECT_INPUT)).toEqual([['jsisques/command-input-plain-values', 1]]);
+    expect(await lint(`${query}.query.ts`, PLAIN_COMMAND)).toEqual([]);
+    expect(await lint(`${query}.input.ts`, VALUE_OBJECT_INPUT)).toEqual([]);
+  });
+
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);
