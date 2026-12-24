@@ -1,7 +1,5 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
-
 import { createRule } from './create-rule.js';
-import { VALUE_OBJECT_MODULE } from './type-names.js';
+import { importsValueObject } from './type-names.js';
 
 /**
  * DDD-35: the input of a command is what a transport can build. With value objects in it, each
@@ -22,15 +20,7 @@ export const commandInputPlainValues = createRule({
   create(context) {
     return {
       ImportDeclaration(node) {
-        const importsValueObject =
-          VALUE_OBJECT_MODULE.test(node.source.value) ||
-          node.specifiers.some(
-            (specifier) =>
-              specifier.type === AST_NODE_TYPES.ImportSpecifier &&
-              specifier.imported.type === AST_NODE_TYPES.Identifier &&
-              specifier.imported.name.endsWith('ValueObject'),
-          );
-        if (importsValueObject) context.report({ node, messageId: 'valueObject' });
+        if (importsValueObject(node)) context.report({ node, messageId: 'valueObject' });
       },
     };
   },

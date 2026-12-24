@@ -115,6 +115,29 @@ function graphqlFiles(options: IResolvedDddOptions, bases: string[]): FileRules[
   ];
 }
 
+/** Every kind of exported declaration except a class and a literal constant, with any name. */
+const otherExports: FileRules['rules'] = [
+  {
+    selector: ['function', 'arrowFunction', 'type', 'interface', 'enum', 'variableExpression'],
+    scope: 'fileExport',
+    // The plugin defaults to {camelCase}; only what is exported matters here, not its name.
+    format: ['{camelCase}', '{PascalCase}', '{SNAKE_CASE}'],
+  },
+];
+
+/**
+ * The exported class is `{Name}Aggregate`: events store its name as `aggregateType` (DDD-37). Any other
+ * declaration stays allowed, except an exported literal constant (DDD-15).
+ */
+const aggregateFile = (bases: string[]): FileRules => ({
+  filePattern: bases.map((base) => `${base}/domain/aggregates/**/*.aggregate.ts`),
+  allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
+  rules: [
+    { selector: 'class', scope: 'fileExport', format: '{FileName}Aggregate', filenamePartsToRemove: '.aggregate' },
+    ...otherExports,
+  ],
+});
+
 /**
  * Anywhere else an exported literal constant is an error: shared constants need their own file
  * (DDD-15). Every other export kind stays allowed, and non-exported constants stay private.
@@ -123,12 +146,8 @@ const noExportedConstants: FileRules = {
   filePattern: 'src/**/*.{ts,tsx,mts,cts}',
   allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
   rules: [
-    {
-      selector: ['class', 'function', 'arrowFunction', 'type', 'interface', 'enum', 'variableExpression'],
-      scope: 'fileExport',
-      // The plugin defaults to {camelCase}; naming is not this rule's concern, only what is exported.
-      format: ['{camelCase}', '{PascalCase}', '{SNAKE_CASE}'],
-    },
+    { selector: 'class', scope: 'fileExport', format: ['{camelCase}', '{PascalCase}', '{SNAKE_CASE}'] },
+    ...otherExports,
   ],
 };
 
@@ -142,6 +161,7 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       singleInterface(bases, '{commands,queries}', 'input', 'Input'),
       singleInterface(bases, 'commands', 'result', 'Result'),
       handlerFile(bases),
+      aggregateFile(bases),
       constantsFile,
       ...graphqlFiles(options, bases),
       // Last: the first matching file rule wins.
