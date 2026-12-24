@@ -1,23 +1,29 @@
 import type { ESLint } from 'eslint';
 
+import { aggregateBuiltByBuilder } from './aggregate-built-by-builder.js';
 import { builderBuildsAggregate } from './builder-builds-aggregate.js';
 import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
 import { noParentImports } from './no-parent-imports.js';
+import { noStaticAggregateMethods } from './no-static-aggregate-methods.js';
 import { propsConstructor } from './props-constructor.js';
 import { queryHandlerReturnsPaginatedResult } from './query-handler-returns-paginated-result.js';
+import { valueObjectBrand } from './value-object-brand.js';
 
 /** Custom rules of this package, registered under the `jsisques/` prefix. One shared object. */
 export const jsisquesPlugin: ESLint.Plugin = {
   meta: { name: '@jsisques/eslint-plugin' },
   rules: {
+    'aggregate-built-by-builder': aggregateBuiltByBuilder,
     'builder-builds-aggregate': builderBuildsAggregate,
     'cqrs-handler-wiring': cqrsHandlerWiring,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,
     'no-parent-imports': noParentImports,
+    'no-static-aggregate-methods': noStaticAggregateMethods,
     'props-constructor': propsConstructor,
     'query-handler-returns-paginated-result': queryHandlerReturnsPaginatedResult,
+    'value-object-brand': valueObjectBrand,
   } as unknown as ESLint.Plugin['rules'],
 };

@@ -72,6 +72,64 @@ describe('ddd custom rules wiring', () => {
     expect(messages.map((message) => message.ruleId)).not.toContain('jsisques/no-parent-imports');
   });
 
+  const AGGREGATE = 'domain/aggregates/plant/plant.aggregate.ts';
+  const VALUE_OBJECT = 'domain/value-objects/plant-id/plant-id.vo.ts';
+  const STATIC_CREATE = 'export class Plant {\n  static create(): void {}\n}\n';
+  const UNBRANDED = 'export class PlantId extends UuidValueObject {}\n';
+  const CONSTRUCTION = "import { Plant } from '@/contexts/plants/domain/aggregates/plant/plant.aggregate';\nnew Plant({});\n";
+
+  it.each([
+    COMMAND_HANDLER,
+    COMMAND_HANDLER.replace('.ts', '.spec.ts'),
+    'src/contexts/plants/application/services/write/plant-sync/plant-sync.service.ts',
+    'src/contexts/plants/infrastructure/persistence/typeorm/mappers/plant-typeorm/plant-typeorm.mapper.ts',
+    'src/contexts/plants/domain/builders/plant/plant.builder.spec.ts',
+    'src/shared/application/services/write/plant-sync/plant-sync.service.ts',
+  ])('DDD-26 errors on an aggregate constructed in %s', async (file) => {
+    expect((await customMessages(file, CONSTRUCTION)).map((message) => [message.ruleId, message.severity])).toEqual([
+      ['jsisques/aggregate-built-by-builder', 2],
+    ]);
+  });
+
+  it('DDD-26 lets the builder construct its aggregate', async () => {
+    expect(await customMessages('src/contexts/plants/domain/builders/plant/plant.builder.ts', CONSTRUCTION)).toEqual([]);
+  });
+
+  it('DDD-26 errors on an aggregate that constructs itself', async () => {
+    const code = 'export class Plant {\n  copy(): Plant {\n    return new Plant();\n  }\n}\n';
+    expect((await customMessages(`src/contexts/plants/${AGGREGATE}`, code)).map((message) => message.ruleId)).toEqual([
+      'jsisques/aggregate-built-by-builder',
+    ]);
+  });
+
+  it.each(['src/contexts/plants', 'src/shared'])('DDD-33 and DDD-34 apply in %s', async (base) => {
+    expect(
+      (await customMessages(`${base}/${AGGREGATE}`, STATIC_CREATE)).map((message) => [message.ruleId, message.severity]),
+    ).toEqual([['jsisques/no-static-aggregate-methods', 2]]);
+    expect(
+      (await customMessages(`${base}/${VALUE_OBJECT}`, UNBRANDED)).map((message) => [message.ruleId, message.severity]),
+    ).toEqual([['jsisques/value-object-brand', 2]]);
+  });
+
+  it('DDD-33 leaves static methods of value objects alone, and DDD-34 leaves specs alone', async () => {
+    const branded =
+      'export class PlantId extends UuidValueObject {\n  declare protected readonly brand: typeof PlantId;\n  static generate(): void {}\n}\n';
+    expect(await customMessages(`src/contexts/plants/${VALUE_OBJECT}`, branded)).toEqual([]);
+    expect(
+      await customMessages(`src/contexts/plants/${VALUE_OBJECT.replace('.ts', '.spec.ts')}`, UNBRANDED),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['src/application/plant-create.ts', "import { Plant } from '../domain/plant.aggregate.js';\nnew Plant({});\n", 'jsisques/aggregate-built-by-builder'],
+    [`src/${AGGREGATE}`, STATIC_CREATE, 'jsisques/no-static-aggregate-methods'],
+    [`src/${VALUE_OBJECT}`, UNBRANDED, 'jsisques/value-object-brand'],
+  ])('reports %s in a library, with the configured severity', async (file, code, rule) => {
+    const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT, severity: 'warn' });
+    const messages = (await lintText(library, code, file, ROOT)).filter((message) => message.ruleId?.startsWith('jsisques/'));
+    expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([[rule, 1]]);
+  });
+
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);
