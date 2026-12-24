@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/JSisques/eslint-config/compare/v1.0.0...v1.1.0) (2026-12-24)
+
+
+### Features
+
+* **nestjs:** accept the query handler contract of ddd-kit ([#58](https://github.com/JSisques/eslint-config/issues/58)) ([276831b](https://github.com/JSisques/eslint-config/commit/276831b39a2957c83a2f1b6ded77383b2f3414f7))
+
 ## [1.0.0](https://github.com/JSisques/eslint-config/compare/v0.4.1...v1.0.0) (2026-12-23)
 
 
