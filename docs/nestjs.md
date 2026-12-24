@@ -19,3 +19,14 @@ The entry point is a factory: `nestjs({ severity: 'warn' })` downgrades this pac
 - This also keeps `@Injectable()` off builders and builder factories (both live in `domain`); the factory is registered in the context module with `{ provide: TOKEN, useClass: Factory }` (DDD-26).
 - Consequence: aggregates stop extending `AggregateRoot` from `@nestjs/cqrs`; a framework-free base aggregate comes from a kit (see `../kits/README.md`).
 - Decided 2026-11-28 (was proposal P1).
+
+### NEST-3. The routes of a REST controller answer with a response DTO
+
+- In `transport/rest/controllers/`, every method with a route decorator of `@nestjs/common` (`@Get`, `@Post`, `@Put`, `@Patch`, `@Delete`, `@All`...) has a written return type. It is one of these, alone or inside `Promise` or `Observable`:
+  - a type whose name ends in `RestResponseDto`, or an array of it;
+  - `void`;
+  - `StreamableFile`, for files.
+- The DTO is built by a mapper (DDD-20). A view model, the result of a command, `any` and `unknown` are errors.
+- Without type information the rule reads the annotation, and matches the types by name.
+- A method that is not a route is not checked, and neither is `@Sse()`, which answers with events. Resolvers are not checked: each GraphQL field is declared with `@Field`.
+- Decided 2026-12-24 (issue #80).

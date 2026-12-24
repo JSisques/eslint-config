@@ -240,6 +240,7 @@ Infrastructure and transport kinds (revised 2026-11-28 against DDD-16, DDD-20, D
 | driving | any protocol | mapper | `.mapper.ts` | Yes | injection |
 | driving | `mcp/` | tool | `.tool.ts` | Yes | injection |
 | driving | `mcp/` | schema | `.schema.ts` | No | — |
+| driving | `mcp/` | DTO | `.response.dto.ts` only (DDD-20) | No | — |
 | driving | messaging protocols | consumer | `.consumer.ts` | Yes | injection |
 | driving | `cron/` | job | `.job.ts` | Yes | injection |
 | driving | `cli/` | CLI command | `.cli.ts` | Yes | injection |
@@ -355,18 +356,67 @@ Rows import from columns. Draft from the answer given 2026-11-28:
 ### DDD-19. Names are `{entity}-{action}` everywhere
 
 - Every use-case-related name puts the entity first: commands (`plant-create`, `PlantCreateCommand`), queries (`plant-find-by-id`), inputs (`IPlantCreateInput`), results (`IPlantCreateResult`), DTOs, schemas and tools.
+- The entity is not a guess, because the context declares it: it is a folder of its `domain/aggregates/` or of its `domain/view-models/` (a context can be read-only and have no aggregate). With `domain/aggregates/note/`, `note-create` is valid, and `create-note`, `notes-find` and `note` are errors. `src/shared/` reads its own.
+- A context with no aggregate and no view model yet accepts any entity, so it can start by its commands.
+- It applies to the folders of commands, queries, request DTOs, MCP tools and MCP schemas. Services do not change (`assert-note-exists`, DDD-3 and DDD-5), and neither do consumers, jobs and CLI commands, which often start from something external.
+- The names that clients see follow it too, as literal texts: the `name` of an MCP tool is the one of its folder (`note-create`), and `@InputType` receives `{Entity}{Action}Input` (`NoteCreateInput`). Without an argument, GraphQL would publish the name of the class, `NoteCreateGraphqlRequestDto`. The names of queries and mutations (`createNote`) are not checked: they are the verbs of the API.
+- Rejected: a list of verbs forbidden at the start (never complete, and `order` or `record` are also entities), and the name of the context (`notes` is not `note`, and a context can have several aggregates).
 - Reason: everything about one entity sorts together in the file explorer and autocomplete, and searching `plant-create` finds the whole path from DTO to handler.
 - Accepted cost: class names read less naturally in English (`PlantCreateCommand` instead of `CreatePlantCommand`).
 - Replaces gardenia-api's mix (`commands/create-plant/` vs `queries/plant-find-by-id/`, REST `create-plant.dto.ts`).
-- Decided 2026-11-28.
+- Decided 2026-11-28; the entity is checked since 2026-12-24 (issue #76).
 
-### DDD-20. DTO names include the protocol
+### DDD-20. DTOs: names, contents and when they are needed
+
+Names:
 
 - Response DTOs: `transport/{protocol}/dtos/{entity}-{protocol}-response/{entity}-{protocol}.response.dto.ts` (for example `plant-graphql.response.dto.ts`, `plant-rest.response.dto.ts`).
 - Request DTOs: `transport/{protocol}/dtos/{entity}-{action}-{protocol}-request/{entity}-{action}-{protocol}.request.dto.ts` (for example `plant-create-graphql.request.dto.ts`).
 - No grouping folders under `dtos/` (gardenia-api's `requests/`, `responses/` and per-entity folders such as `requests/plant/` go away): the `.request` / `.response` suffix already says it.
+- MCP only has response DTOs (`note-mcp.response.dto.ts`): its requests are the schemas in `transport/mcp/schemas/`.
 - Reason: same as repositories in DDD-3; two files with the same name would make file search ambiguous.
-- Decided 2026-11-28.
+- Decided 2026-11-28. MCP added 2026-12-24 (issue #80).
+
+Contents: a DTO file has one DTO, named after the file, and nothing else, not even a private function.
+
+| File | Export |
+|---|---|
+| `note-graphql.response.dto.ts` | class `NoteGraphqlResponseDto` |
+| `note-create-graphql.request.dto.ts` | class `NoteCreateGraphqlRequestDto` |
+| `note-create-rest.request.dto.ts` | class `NoteCreateRestRequestDto`, or schema `noteCreateRestRequestSchema` |
+
+- The schema is for requests validated with a Standard Schema, such as one of Zod. A response is always a class.
+- A page and the result of a command are DTOs of their own: `note-page-rest.response.dto.ts`, `note-created-rest.response.dto.ts`.
+
+When a response DTO is needed:
+
+- REST, gRPC and MCP answer with a response DTO, built by a mapper. GraphQL answers with its declared types and needs no mapper.
+- Reason: a view model returned as it is makes every field added to it public, and nobody decides it.
+- REST: the routes of a controller declare the DTO as their return type (NEST-3).
+- MCP: a tool declares `serializeResult`, where it calls the mapper. It is optional in the `IMcpTool` of ddd-kit, and without it the whole result is written as JSON.
+- gRPC: no rule checks it yet.
+
+```ts
+serializeResult(page: PaginatedResult<NoteViewModel>): string {
+  return JSON.stringify(this.mapper.toPageResponse(page));
+}
+```
+
+A mapper writes each field. In `transport/*/mappers/`, a method whose return type ends in `ResponseDto`, also inside `Promise`, returns an object literal without a spread:
+
+```ts
+toResponse(note: NoteViewModel): NoteRestResponseDto {
+  return { id: note.id, title: note.title }; // valid
+  return note; // error: compiles, and leaks every field of the view model
+  return { ...note }; // error: the same
+}
+```
+
+- TypeScript only reports extra fields in an object literal, so the other two compile.
+- Nested literals follow the same rule. Copying a list (`tags: [...note.tags]`) and mapping one (`items: page.items.map((item) => this.toResponse(item))`) are valid.
+- Known limit: the rule does not read what a field holds, so `author: note.author`, or a spread inside the callback of a `map`, is not reported. Methods that return an array or a union of DTOs are not checked either.
+- Rejected: answering with the view model and calling it the contract of the API (it also serves GraphQL, MCP and other contexts, so a change for one changes the others), and filtering the fields when serializing (found at run time, and needs a declaration of the fields anyway).
+- Decided 2026-12-24 (issue #80).
 
 ### DDD-15. Shared constants live in their own file
 
@@ -603,7 +653,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
   - `infrastructure/persistence/{technology}/` accepts the backend and frontend lists together, and `infrastructure/api/{protocol}/` is allowed (DDD-22).
   - `settings.jsisques.drivingLayer` holds the array; with a single driving layer it stays a string.
 - Rejected: a separate entry point for libraries (duplicates public API), and only accepting an array so the kit moves its layers to `src/shared/` (forces a context-free package to fake an application layout).
-- The `nestjs` entry point's own rules (NEST-1, NEST-2) still target `src/contexts/` and `src/shared/`; a library does not use it.
+- The `nestjs` entry point's own rules (NEST-1 to NEST-3) still target `src/contexts/` and `src/shared/`; a library does not use it.
 - Decided 2026-12-09 (issue #20); redefined 2026-12-21 (issue #30): the clause "Inside each layer, the folder structure is the same as in a context" was superseded by the free-interior rule above, so framework-free kit libraries pass `project-structure/folder-structure` with their own kind folders.
 
 ### DDD-32. Modules of other folders are imported through the alias

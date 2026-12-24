@@ -8,13 +8,18 @@ import { commandValueObjects } from './command-value-objects.js';
 import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
 import { eventData } from './event-data.js';
 import { eventPlainData } from './event-plain-data.js';
+import { graphqlInputName } from './graphql-input-name.js';
 import { integrationEventContract } from './integration-event-contract.js';
+import { mapperWritesEachField } from './mapper-writes-each-field.js';
+import { mcpToolName } from './mcp-tool-name.js';
+import { mcpToolSerializeResult } from './mcp-tool-serialize-result.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
 import { noParentImports } from './no-parent-imports.js';
 import { noStaticAggregateMethods } from './no-static-aggregate-methods.js';
 import { propsConstructor } from './props-constructor.js';
 import { queryHandlerReturnsPaginatedResult } from './query-handler-returns-paginated-result.js';
+import { transportResponseDto } from './transport-response-dto.js';
 import { valueObjectBrand } from './value-object-brand.js';
 import { valueObjectConstructor } from './value-object-constructor.js';
 import { valueObjectLimits } from './value-object-limits.js';
@@ -31,13 +36,18 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'cqrs-handler-wiring': cqrsHandlerWiring,
     'event-data': eventData,
     'event-plain-data': eventPlainData,
+    'graphql-input-name': graphqlInputName,
     'integration-event-contract': integrationEventContract,
+    'mapper-writes-each-field': mapperWritesEachField,
+    'mcp-tool-name': mcpToolName,
+    'mcp-tool-serialize-result': mcpToolSerializeResult,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,
     'no-parent-imports': noParentImports,
     'no-static-aggregate-methods': noStaticAggregateMethods,
     'props-constructor': propsConstructor,
     'query-handler-returns-paginated-result': queryHandlerReturnsPaginatedResult,
+    'transport-response-dto': transportResponseDto,
     'value-object-brand': valueObjectBrand,
     'value-object-constructor': valueObjectConstructor,
     'value-object-limits': valueObjectLimits,

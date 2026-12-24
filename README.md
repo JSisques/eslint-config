@@ -141,7 +141,7 @@ The globs use the flat-config `ignores` syntax and are relative to the config ro
 ## Using `ddd()`
 
 - Add `projectStructure.cache.json` to `.gitignore`: eslint-plugin-project-structure writes it in the project root.
-- Context names are read from `src/contexts/` when the config is built. After adding a context, restart the editor's ESLint server; `eslint .` in CI always sees the current folders.
+- Context names are read from `src/contexts/` when the config is built, and so are the aggregates and view models of each one, which start the names of its use cases ([DDD-19](docs/ddd.md#ddd-19-names-are-entity-action-everywhere)). After adding a context, an aggregate or a view model, restart the editor's ESLint server; `eslint .` in CI always sees the current folders.
 - Declare a path alias for `src/` in `tsconfig.json`, such as `"paths": { "@/*": ["./src/*"] }`: inside `src/`, `../` is an error and only `./` is relative ([DDD-32](docs/ddd.md#ddd-32-modules-of-other-folders-are-imported-through-the-alias)). It does not apply to `layout: 'library'`.
 - Path aliases are read from `tsconfig.json` `paths` in the project root.
 - Run ESLint from the project root, or pass `ddd({ root })`.
