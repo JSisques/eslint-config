@@ -1,6 +1,6 @@
 import { createFolderStructure, type FolderStructureConfig } from 'eslint-plugin-project-structure';
 
-import { readContexts } from '../contexts.js';
+import { readContexts, readEntities } from '../contexts.js';
 import type { IResolvedDddOptions } from '../options.js';
 import type { FolderRule } from './artifact.js';
 import { applicationLayer } from './application.js';
@@ -25,36 +25,37 @@ function kitLayer(layer: FolderRule): FolderRule {
   return { name: layer.name as string, children: [] };
 }
 
-function layers(options: IResolvedDddOptions, targets: string[]): FolderRule[] {
+function layers(options: IResolvedDddOptions, targets: string[], entities: string[]): FolderRule[] {
   return [
     domainLayer,
-    applicationLayer,
+    applicationLayer(entities),
     infrastructureLayer(options, targets),
-    ...options.drivingLayers.map((layer) => (layer === 'transport' ? transportLayer : presentationLayer)),
+    ...options.drivingLayers.map((layer) => (layer === 'transport' ? transportLayer(entities) : presentationLayer)),
   ];
 }
 
-function contextFolder(options: IResolvedDddOptions, name: string, targets: string[]): FolderRule {
-  return { name, children: [COMPOSITION_ROOT_FILE, ...layers(options, targets)] };
+function contextFolder(options: IResolvedDddOptions, name: string, targets: string[], entities: string[]): FolderRule {
+  return { name, children: [COMPOSITION_ROOT_FILE, ...layers(options, targets, entities)] };
 }
 
 /** Shared kernel: layered like a context, never adapting to a context (DDD-24). */
 function sharedFolder(options: IResolvedDddOptions): FolderRule {
-  return { name: 'shared', children: layers(options, []) };
+  return { name: 'shared', children: layers(options, [], readEntities(options.root, 'shared')) };
 }
 
 /**
- * One tree per existing context, so each one knows its valid adapter targets (DDD-21). Without
- * contexts on disk, a generic kebab-case context is accepted.
+ * One tree per existing context, so each one knows its valid adapter targets (DDD-21) and
+ * its entities (DDD-19). Without contexts on disk, a generic kebab-case context is accepted.
  */
 function contextFolders(options: IResolvedDddOptions): FolderRule[] {
   const contexts = readContexts(options.root);
-  if (contexts.length === 0) return [contextFolder(options, '{kebab-case}', [])];
+  if (contexts.length === 0) return [contextFolder(options, '{kebab-case}', [], [])];
   return contexts.map((context) =>
     contextFolder(
       options,
       context,
       contexts.filter((other) => other !== context),
+      readEntities(options.root, `contexts/${context}`),
     ),
   );
 }
@@ -64,7 +65,7 @@ function contextFolders(options: IResolvedDddOptions): FolderRule[] {
  * `src/`, with a free interior (issue #30).
  */
 function topLevel(options: IResolvedDddOptions): FolderRule[] {
-  if (options.layout === 'library') return layers(options, []).map(kitLayer);
+  if (options.layout === 'library') return layers(options, [], []).map(kitLayer);
   return [
     { name: 'contexts', children: [COMPOSITION_ROOT_FILE, ...contextFolders(options)] },
     sharedFolder(options),

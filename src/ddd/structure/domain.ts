@@ -39,5 +39,5 @@ const buildersFolder: FolderRule = {
 
 export const domainLayer: FolderRule = {
   name: 'domain',
-  children: [...DOMAIN_KINDS.map(kindFolder), eventsFolder, buildersFolder],
+  children: [...DOMAIN_KINDS.map((kind) => kindFolder(kind)), eventsFolder, buildersFolder],
 };

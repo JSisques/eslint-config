@@ -197,6 +197,22 @@ export class NoteCreatedEvent {
     }
   });
 
+  const TOOL = 'transport/mcp/tools/note-create/note-create.tool.ts';
+  const INPUT = 'transport/graphql/dtos/note-create-graphql-request/note-create-graphql.request.dto.ts';
+
+  it.each([
+    [TOOL, 'export class NoteCreateTool {\n  readonly name = "create-note";\n  serializeResult(): void {}\n}\n', 'jsisques/mcp-tool-name'],
+    [INPUT, '@InputType()\nexport class NoteCreateGraphqlRequestDto {}\n', 'jsisques/graphql-input-name'],
+  ])('DDD-19 checks the published name in %s, but not in a library', async (file, code, rule) => {
+    for (const base of ['src/contexts/notes', 'src/shared']) {
+      const messages = await customMessages(`${base}/${file}`, code, 'warn');
+      expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([[rule, 1]]);
+    }
+    const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT });
+    const messages = await lintText(library, code, `src/${file}`, ROOT);
+    expect(messages.map((message) => message.ruleId)).not.toContain(rule);
+  });
+
   const LEAKING_MAPPER = 'export class NoteMapper {\n  toResponse(note: Note): NoteResponseDto {\n    return note;\n  }\n}\n';
 
   it.each(['src/contexts/notes', 'src/shared', 'src'])('DDD-20 applies to MCP tools and transport mappers in %s', async (base) => {
@@ -206,7 +222,7 @@ export class NoteCreatedEvent {
         .filter((message) => message.ruleId?.startsWith('jsisques/'))
         .map((message) => [message.ruleId, message.severity]);
     const tool = 'transport/mcp/tools/note-find/note-find.tool';
-    expect(await lint(`${tool}.ts`, 'export class NoteFindTool {}\n')).toEqual([['jsisques/mcp-tool-serialize-result', 1]]);
+    expect(await lint(`${tool}.ts`, 'export class NoteFindTool {\n  readonly name = "note-find";\n}\n')).toEqual([['jsisques/mcp-tool-serialize-result', 1]]);
     expect(await lint(`${tool}.spec.ts`, 'export class NoteFindTool {}\n')).toEqual([]);
     for (const protocol of ['rest', 'graphql', 'mcp']) {
       const mapper = `transport/${protocol}/mappers/note-${protocol}/note-${protocol}.mapper.ts`;

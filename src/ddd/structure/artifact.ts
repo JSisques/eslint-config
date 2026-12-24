@@ -12,14 +12,22 @@ export interface IArtifactKind {
 }
 
 /**
- * One folder per artifact, named after it (DDD-2): `{name}/{name}.{suffix}.ts`, plus the spec when
- * DDD-9 requires one. Any other file in the folder is an error.
+ * Use-case names are `{entity}-{action}`, with an entity of the context (DDD-19). Without entities yet,
+ * any name of two words, so a new context can start by its commands.
  */
-export function artifactFolder(kind: Pick<IArtifactKind, 'suffix' | 'spec'>): FolderRule {
+export function useCaseName(entities: string[]): string {
+  return `${entities.length > 0 ? `(${entities.join('|')})` : '{kebab-case}'}-{kebab-case}`;
+}
+
+/**
+ * One folder per artifact, named after it (DDD-2): `{name}/{name}.{suffix}.ts`, plus the spec when
+ * DDD-9 requires one. Any other file in the folder is an error. `name` narrows the folder name.
+ */
+export function artifactFolder(kind: Pick<IArtifactKind, 'suffix' | 'spec'>, name = '{kebab-case}'): FolderRule {
   const main = `{folder-name}.${kind.suffix}.ts`;
   const spec = `{folder-name}.${kind.suffix}.spec.ts`;
   return {
-    name: '{kebab-case}',
+    name,
     enforceExistence: kind.spec
       ? [`{node-name}.${kind.suffix}.ts`, `{node-name}.${kind.suffix}.spec.ts`]
       : [`{node-name}.${kind.suffix}.ts`],
@@ -27,6 +35,6 @@ export function artifactFolder(kind: Pick<IArtifactKind, 'suffix' | 'spec'>): Fo
   };
 }
 
-export function kindFolder(kind: IArtifactKind): FolderRule {
-  return { name: kind.folder, children: [artifactFolder(kind)] };
+export function kindFolder(kind: IArtifactKind, name?: string): FolderRule {
+  return { name: kind.folder, children: [artifactFolder(kind, name)] };
 }

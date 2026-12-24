@@ -2,7 +2,7 @@ import { basename, dirname } from 'node:path';
 
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 
-import { unwrap } from './ast.js';
+import { literalValue, unwrap } from './ast.js';
 import { createRule } from './create-rule.js';
 
 /** The fields of `IEventContract` in ddd-kit. */
@@ -21,11 +21,6 @@ function contractObject(init: TSESTree.Expression | null): TSESTree.ObjectExpres
 function fieldName(member: TSESTree.ObjectLiteralElement): string | undefined {
   if (member.type !== AST_NODE_TYPES.Property || member.computed) return undefined;
   return member.key.type === AST_NODE_TYPES.Identifier ? member.key.name : String(member.key.value);
-}
-
-function literalValue(node: TSESTree.Node): unknown {
-  const value = unwrap(node);
-  return value?.type === AST_NODE_TYPES.Literal ? value.value : undefined;
 }
 
 /**

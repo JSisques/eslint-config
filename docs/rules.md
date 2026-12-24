@@ -29,7 +29,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-6 | Command folder has `.command`, `.input`, `.handler`, `.result`, `.handler.spec` | ps/folder (required siblings) |
 | DDD-6b | Query folder has `.query`, `.input`, `.handler`, `.handler.spec`; no `.result` | ps/folder |
 | DDD-7, DDD-9 | Spec required per kind (table) | ps/folder |
-| DDD-19 | `{entity}-{action}` names | ps/folder (name regex) |
+| DDD-19 | `{entity}-{action}` names of commands, queries, request DTOs, MCP tools and MCP schemas; the entity is a folder of `domain/aggregates/` or `domain/view-models/` of the same context, or any when it has none | ps/folder, tree generated per context |
 | DDD-20 | DTO names include protocol and `.request` / `.response`; no grouping under `dtos/`; `mcp/` only has responses | ps/folder |
 | DDD-21 | Technology / protocol folders from closed lists; `transport/shared/` kinds limited; `apis/{provider}` kebab-case | ps/folder |
 | DDD-21 | `infrastructure/contexts/{target}/`: target exists and is not the own context | ps/folder, tree generated per context (confirmed by spike) |
@@ -75,6 +75,8 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |
 | DDD-38 | A `*.integration-event.ts` exports at most one constant `{name}Contract` and one type `{Name}Payload`, and nothing else | ps/composition |
 | DDD-38 | The contract has exactly `name`, `version` and `payload`; `version` is a literal integer that matches the `-v{n}` of the folder (1 without it), and `name` a literal text that matches the rest; the file is named after its folder, which ps/folder cannot check with a version | custom: `jsisques/integration-event-contract` |
+| DDD-19 | The `name` property of a `transport/mcp/tools/*/*.tool.ts` is a literal text, the same as its folder | custom: `jsisques/mcp-tool-name` |
+| DDD-19 | The first argument of `@InputType` in a `transport/graphql/dtos/*-request/*.request.dto.ts` is the literal text `{Entity}{Action}Input`, taken from the file | custom: `jsisques/graphql-input-name` |
 | DDD-20 | A `*.response.dto.ts` exports one class `{Name}ResponseDto`; a `*.request.dto.ts`, one class `{Name}RequestDto` or one schema `{name}RequestSchema`; nothing else in the file | ps/composition |
 | DDD-20 | The exported class of `transport/mcp/tools/**/*.tool.ts` declares `serializeResult` | custom: `jsisques/mcp-tool-serialize-result` |
 | DDD-20 | In `transport/*/mappers/**/*.mapper.ts`, a method whose return type ends in `ResponseDto` returns an object literal, without a spread | custom: `jsisques/mapper-writes-each-field` |
