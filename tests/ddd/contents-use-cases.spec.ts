@@ -54,4 +54,47 @@ describe('command, query, input, result and handler shapes (DDD-6, DDD-17)', () 
     expect(messages.length).toBeGreaterThan(0);
     expect(messages.every((message) => message.severity === 2)).toBe(true);
   });
+
+  const HANDLERS = [
+    [`${COMMAND}.handler.ts`, 'PlantCreateHandler'],
+    [`${QUERY}.handler.ts`, 'PlantFindByIdHandler'],
+  ] as const;
+
+  it.each(HANDLERS)('accepts local variables in %s', async (file, name) => {
+    const code = `export class ${name} {
+  async execute(input: { a: string }): Promise<void> {
+    const text = 'a';
+    const member = input.a;
+    let count = 1;
+    const made = this.make();
+    const awaited = await this.run();
+    const { a } = input;
+    const [first] = input.a;
+    const converted = String(1);
+    const date = new Date(0);
+    const callback = () => 1;
+    const _unused = 1;
+    const MAX_ITEMS = 10;
+    const $ref2 = String(2);
+  }
+}
+`;
+    expect(await lint(file, code)).toEqual([]);
+  });
+
+  it.each(
+    HANDLERS.flatMap(([file, name]) =>
+      [
+        'export class Other {}',
+        'class Other {}',
+        "const LIMIT = 'x';",
+        "export const LIMIT = 'x';",
+        'const LIMIT = String(1);',
+        'export const LIMIT = String(1);',
+      ].map((extra) => [extra, file, name] as const),
+    ),
+  )('errors on `%s` at file level in %s', async (extra, file, name) => {
+    const messages = await lint(file, `${extra}\nexport class ${name} {\n  execute(): void {}\n}\n`);
+    expect(messages.length).toBeGreaterThan(0);
+  });
 });

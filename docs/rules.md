@@ -51,7 +51,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 
 | Decision | Rule | Tool |
 |---|---|---|
-| DDD-6, DDD-17 | `.command` / `.query`: one data-only class (properties and constructor); `.input` / `.result`: one interface; `.handler`: one class named after the file | ps/composition |
+| DDD-6, DDD-17 | `.command` / `.query`: one data-only class (properties and constructor); `.input` / `.result`: one interface; `.handler`: one class named after the file, local variables allowed in its methods | ps/composition |
 | DDD-17 | `.handler` has an `execute` method | not enforced by ps/composition (it cannot require a method name); covered indirectly by DDD-5 for queries and NEST-1 for NestJS command handlers |
 | DDD-15 | Exported literal constants only in `.constants.ts`, exactly one per file, named after the file; at most one exported type next to it | ps/composition (confirmed by spike) |
 | DDD-5 | Query handlers declare `execute` as returning `PaginatedResult<...>` or `Promise<PaginatedResult<...>>` (by type name); a missing annotation is reported, since no type information is used | custom: `jsisques/query-handler-returns-paginated-result` |
