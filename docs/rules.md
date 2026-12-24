@@ -77,7 +77,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 
 | Decision | Rule | Tool |
 |---|---|---|
-| NEST-1 | Command handlers: `@CommandHandler` + `ICommandHandler`; query handlers: `@QueryHandler` + `IQueryHandler<Q, PaginatedResult<...>>` | custom: `jsisques/cqrs-handler-wiring` |
+| NEST-1 | Command handlers: `@CommandHandler` + `ICommandHandler`; query handlers: `@QueryHandler` + `IQueryHandler<Q, PaginatedResult<...>>`, or `IQueryHandler<Q>` when it comes from ddd-kit | custom: `jsisques/cqrs-handler-wiring` |
 | NEST-2 | No `@nestjs/*` in `domain` | config: `no-restricted-imports` (files override) |
 | DDD-22 | Re-exports `ddd()` preconfigured with `drivingLayer: 'transport'` | factory |
 

@@ -6,10 +6,11 @@ The entry point is a factory: `nestjs({ severity: 'warn' })` downgrades this pac
 
 ## Decisions
 
-### NEST-1. CQRS handlers are wired with `@nestjs/cqrs`
+### NEST-1. CQRS handlers are wired with `@nestjs/cqrs` or `@jsisques/nestjs-kit/cqrs`
 
 - `{Name}Handler` in `commands/{name}/` is decorated with `@CommandHandler({Name}Command)` and implements `ICommandHandler<{Name}Command>`.
 - `{Name}Handler` in `queries/{name}/` is decorated with `@QueryHandler({Name}Query)` and implements `IQueryHandler<{Name}Query, PaginatedResult<{X}ViewModel>>`; the second type argument enforces DDD-5 at the type level.
+- With the `IQueryHandler` of `@jsisques/ddd-kit`, which takes the result from the query, the contract is `IQueryHandler<{Name}Query>`. DDD-5 still checks the return type of `execute`.
 - Decided 2026-11-28 (was proposal P1).
 
 ### NEST-2. No NestJS in `domain`

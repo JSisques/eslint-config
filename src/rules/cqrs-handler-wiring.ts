@@ -14,17 +14,27 @@ function identifierName(node: TSESTree.Node | undefined): string | undefined {
   return node?.type === AST_NODE_TYPES.Identifier ? node.name : undefined;
 }
 
+/** The `IQueryHandler` of ddd-kit takes the result from the query, so it has no second type argument. */
+function importsFromDddKit(program: TSESTree.Program, name: string): boolean {
+  return program.body.some(
+    (node) =>
+      node.type === AST_NODE_TYPES.ImportDeclaration &&
+      node.source.value.startsWith('@jsisques/ddd-kit/') &&
+      node.specifiers.some(({ local }) => local.name === name),
+  );
+}
+
 /**
- * NEST-1: handlers are wired with `@nestjs/cqrs`. `{Name}Handler` is decorated with
+ * NEST-1: handlers are wired with `@nestjs/cqrs` or `@jsisques/nestjs-kit/cqrs`. `{Name}Handler` is decorated with
  * `@CommandHandler({Name}Command)` / `@QueryHandler({Name}Query)` and implements
  * `ICommandHandler<{Name}Command>` / `IQueryHandler<{Name}Query, PaginatedResult<...>>`; the second
- * type argument enforces DDD-5 at the type level.
+ * type argument enforces DDD-5 at the type level. The contract of ddd-kit is `IQueryHandler<{Name}Query>`.
  */
 export const cqrsHandlerWiring = createRule<[{ kind: Kind }], 'decorator' | 'implements'>({
   name: 'cqrs-handler-wiring',
   meta: {
     type: 'problem',
-    docs: { description: 'CQRS handlers use the @nestjs/cqrs decorator and interface for their message (NEST-1).' },
+    docs: { description: 'CQRS handlers use the decorator and interface for their message (NEST-1).' },
     schema: [
       {
         type: 'object',
@@ -41,6 +51,7 @@ export const cqrsHandlerWiring = createRule<[{ kind: Kind }], 'decorator' | 'imp
   defaultOptions: [{ kind: 'command' }],
   create(context, [{ kind }]) {
     const wiring = WIRING[kind];
+    const oneArgument = kind === 'command' || importsFromDddKit(context.sourceCode.ast, wiring.contract);
     return {
       ClassDeclaration(node) {
         const className = node.id?.name;
@@ -55,13 +66,12 @@ export const cqrsHandlerWiring = createRule<[{ kind: Kind }], 'decorator' | 'imp
           context.report({ node: node.id ?? node, messageId: 'decorator', data: { decorator: wiring.decorator, message } });
         }
 
-        const contract =
-          kind === 'command' ? `ICommandHandler<${message}>` : `IQueryHandler<${message}, PaginatedResult<...>>`;
+        const contract = `${wiring.contract}<${message}${oneArgument ? '' : ', PaginatedResult<...>'}>`;
         const implemented = node.implements.some((clause) => {
           if (identifierName(clause.expression) !== wiring.contract) return false;
           const [first, second] = clause.typeArguments?.params ?? [];
           if (typeReferenceName(first) !== message) return false;
-          return kind === 'command' || typeReferenceName(second) === 'PaginatedResult';
+          return oneArgument || typeReferenceName(second) === 'PaginatedResult';
         });
         if (!implemented) context.report({ node: node.id ?? node, messageId: 'implements', data: { contract } });
       },
