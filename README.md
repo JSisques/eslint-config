@@ -142,6 +142,7 @@ The globs use the flat-config `ignores` syntax and are relative to the config ro
 
 - Add `projectStructure.cache.json` to `.gitignore`: eslint-plugin-project-structure writes it in the project root.
 - Context names are read from `src/contexts/` when the config is built. After adding a context, restart the editor's ESLint server; `eslint .` in CI always sees the current folders.
+- Declare a path alias for `src/` in `tsconfig.json`, such as `"paths": { "@/*": ["./src/*"] }`: inside `src/`, `../` is an error and only `./` is relative ([DDD-32](docs/ddd.md#ddd-32-modules-of-other-folders-are-imported-through-the-alias)). It does not apply to `layout: 'library'`.
 - Path aliases are read from `tsconfig.json` `paths` in the project root.
 - Run ESLint from the project root, or pass `ddd({ root })`.
 - In a monorepo, set `root` to the app folder (`import.meta.dirname` in its `eslint.config.js`): packages are looked up in the app's `node_modules` and in the workspace root's.
