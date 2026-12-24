@@ -90,6 +90,8 @@ describe('ddd custom rules wiring', () => {
   const VALUE_OBJECT = 'domain/value-objects/plant-id/plant-id.vo.ts';
   const STATIC_CREATE = 'export class Plant {\n  static create(): void {}\n}\n';
   const UNBRANDED = 'export class PlantId extends UuidValueObject {}\n';
+  const UNNAMED_LIMIT =
+    'export class PlantId extends StringValueObject {\n  declare protected readonly brand: typeof PlantId;\n  constructor(value: string) {\n    super(value, { maxLength: 120 });\n  }\n}\n';
   const CONSTRUCTION = "import { Plant } from '@/contexts/plants/domain/aggregates/plant/plant.aggregate';\nnew Plant({});\n";
 
   it.each([
@@ -125,6 +127,13 @@ describe('ddd custom rules wiring', () => {
     ).toEqual([['jsisques/value-object-brand', 2]]);
   });
 
+  it.each(['src/contexts/plants', 'src/shared'])('DDD-15 checks the limits of a value object in %s, not its spec', async (base) => {
+    expect(
+      (await customMessages(`${base}/${VALUE_OBJECT}`, UNNAMED_LIMIT)).map((message) => [message.ruleId, message.severity]),
+    ).toEqual([['jsisques/value-object-limits', 2]]);
+    expect(await customMessages(`${base}/${VALUE_OBJECT.replace('.ts', '.spec.ts')}`, UNNAMED_LIMIT)).toEqual([]);
+  });
+
   it('DDD-33 leaves static methods of value objects alone, and DDD-34 leaves specs alone', async () => {
     const branded =
       'export class PlantId extends UuidValueObject {\n  declare protected readonly brand: typeof PlantId;\n  static generate(): void {}\n}\n';
@@ -138,6 +147,7 @@ describe('ddd custom rules wiring', () => {
     ['src/application/plant-create.ts', "import { Plant } from '../domain/plant.aggregate.js';\nnew Plant({});\n", 'jsisques/aggregate-built-by-builder'],
     [`src/${AGGREGATE}`, STATIC_CREATE, 'jsisques/no-static-aggregate-methods'],
     [`src/${VALUE_OBJECT}`, UNBRANDED, 'jsisques/value-object-brand'],
+    [`src/${VALUE_OBJECT}`, UNNAMED_LIMIT, 'jsisques/value-object-limits'],
   ])('reports %s in a library, with the configured severity', async (file, code, rule) => {
     const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT, severity: 'warn' });
     const messages = (await lintText(library, code, file, ROOT)).filter((message) => message.ruleId?.startsWith('jsisques/'));
