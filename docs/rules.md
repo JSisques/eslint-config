@@ -57,7 +57,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-6, DDD-17 | `.command` / `.query`: one data-only class (properties and constructor); `.input` / `.result`: one interface; `.handler`: one class named after the file, local variables allowed in its methods | ps/composition |
 | DDD-17 | `.handler` has an `execute` method | not enforced by ps/composition (it cannot require a method name); covered indirectly by DDD-5 for queries and NEST-1 for NestJS command handlers |
 | DDD-15 | Exported literal constants only in `.constants.ts`, exactly one per file, named after the file; at most one exported type next to it | ps/composition (confirmed by spike) |
-| DDD-15 | In concrete classes of `domain/value-objects/**/*.vo.ts`, the limits in the options of `super(...)` are `static readonly` members of the same class; `0`, `1`, texts, booleans, regular expressions and the `values` of a closed set are not checked | custom: `jsisques/value-object-limits` |
+| DDD-15 | In concrete classes of `domain/value-objects/**/*.vo.ts`, the limits in the options of `super(...)` are `static readonly` members of the same class; `0`, `1`, texts, booleans, regular expressions, the `values` of a closed set and the `version` of a UUID are not checked | custom: `jsisques/value-object-limits` |
 | DDD-5 | Query handlers declare `execute` as returning `PaginatedResult<...>` or `Promise<PaginatedResult<...>>` (by type name); a missing annotation is reported, since no type information is used | custom: `jsisques/query-handler-returns-paginated-result` |
 | DDD-5 | No `services/read/assert-*` | ps/folder |
 | DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom: `jsisques/props-constructor` |

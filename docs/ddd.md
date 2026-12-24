@@ -386,7 +386,7 @@ Rows import from columns. Draft from the answer given 2026-11-28:
   ```
 
   - Errors: a number without a name, an imported constant, a constant of the same file, a member of another class, and a static member that is not `readonly`.
-  - `0` and `1` need no name. Regular expressions, texts and booleans are not limits, and neither is `values`, the list of a closed set, which can come from `domain/constants/`.
+  - `0` and `1` need no name. Regular expressions, texts and booleans are not limits, and neither is `values`, the list of a closed set, which can come from `domain/constants/`, nor `version`, the format of a UUID (`super(value, { version: 4 })`).
   - Not checked: options that are not an object literal, and the same number written in another file.
   - Rejected: `no-magic-numbers` of ESLint. It also reports the numbers of a validation, and accepts an imported constant.
   - Decided 2026-12-24 (issue #79).

@@ -23,6 +23,8 @@ ruleTester.run('value-object-limits (DDD-15)', valueObjectLimits, {
       'NOTE_STATUSES',
       'export class NoteStatus extends EnumValueObject { constructor(value: string) { super(value, { values: NOTE_STATUSES }); } }',
     ),
+    // The version of a UUID is a format, not a limit.
+    'export class NoteId extends UuidValueObject { constructor(value: string) { super(value, { version: 4 }); } }',
     // Several values: the props are data, not limits.
     'export class Size extends ValueObject { constructor(props: ISizeProps) { super(props); } }',
     'export class Size extends ValueObject { constructor(props: ISizeProps) { super(props.unit, { width: props.width }); } }',

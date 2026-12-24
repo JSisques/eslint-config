@@ -6,6 +6,12 @@ import { memberName } from './type-names.js';
 
 type ClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression;
 
+/**
+ * Options of the base classes that are not limits: the list of an `EnumValueObject`, which can be
+ * shared (issue #24), and the version of a `UuidValueObject`, which is a format.
+ */
+const NOT_LIMITS: readonly string[] = ['values', 'version'];
+
 function enclosingClass(node: TSESTree.Node): ClassNode | undefined {
   let current = node.parent;
   while (current) {
@@ -85,8 +91,7 @@ export const valueObjectLimits = createRule({
 
         for (const option of options.properties) {
           if (option.type !== AST_NODE_TYPES.Property) continue;
-          // The list of a closed set (`EnumValueObject`) is not a limit and can be shared (issue #24).
-          if (option.key.type === AST_NODE_TYPES.Identifier && option.key.name === 'values') continue;
+          if (option.key.type === AST_NODE_TYPES.Identifier && NOT_LIMITS.includes(option.key.name)) continue;
 
           const { value } = option;
           if (isUnnamedNumber(value)) {
