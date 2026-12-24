@@ -71,6 +71,25 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       rules: { 'jsisques/builder-builds-aggregate': options.severity },
     },
     {
+      name: '@jsisques/ddd/aggregate-construction',
+      files: ['src/**/*.{ts,tsx,mts,cts}'],
+      ignores: ['src/**/*.builder.{ts,mts,cts}'],
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/aggregate-built-by-builder': options.severity },
+    },
+    {
+      name: '@jsisques/ddd/aggregates',
+      files: bases.map((base) => `${base}/domain/aggregates/**/*.aggregate.ts`),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/no-static-aggregate-methods': options.severity },
+    },
+    {
+      name: '@jsisques/ddd/value-objects',
+      files: bases.map((base) => `${base}/domain/value-objects/**/*.vo.ts`),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/value-object-brand': options.severity },
+    },
+    {
       name: '@jsisques/ddd/query-handlers',
       files: inUseCases('queries', '*.handler.ts'),
       plugins: { jsisques: jsisquesPlugin },

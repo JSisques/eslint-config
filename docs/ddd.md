@@ -486,6 +486,14 @@ Decided (house-radar design):
 - Lint: `builders/` contains aggregate builders only; a builder whose `build()` returns a view model is an error.
 - Decided 2026-11-28.
 
+Only the builder constructs an aggregate (issue #66):
+
+- `new` on an aggregate is an error outside `*.builder.ts`: in handlers, services, mappers, repositories and the aggregate itself (`new this()` too). Specs follow the same rule.
+- A handler builds the aggregate with the builder and then calls its `create()`, an instance method that only records the creation event. A persistence mapper uses the same builder and does not call `create()`, so loading a stored aggregate records no event.
+- Event sourcing has no exception: the `create` callback of ddd-kit's `EventSourcedRepository` is a plain function from an id to an empty aggregate, so it can use the builder: `create: (id) => builders.create().withId(id).build()`. That builder lists only the id in `requiredFields()`; the events supply the rest.
+- The aggregate is recognised by its import (a module ending in `.aggregate`, with or without extension), not by its class name, which has no uniform suffix.
+- Not detected: an aggregate re-exported by a module that does not end in `.aggregate`, or used through a namespace import (`new notes.Note()`).
+
 ### DDD-27. Grouping folders in `presentation` come from a closed list
 
 Applies only when `drivingLayer` is `'presentation'` (DDD-22). Moved from REACT-1 on 2026-12-02 so that every frontend framework (`react`, `nextjs`, `astro`) shares it.
@@ -577,6 +585,30 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Not checked: the paths given to `require`, `vi.mock` or `jest.mock`.
 - Rejected: allowing one level (`../`), which keeps two ways to write the same import.
 - Decided 2026-12-24.
+
+### DDD-33. Aggregates have no static methods
+
+- An aggregate has no static methods, getters or setters, and no static property holding a function. A `static create()` would be a second way to build it, next to its builder (DDD-26).
+- Creation is an instance method, `create(): void`, that records the creation event.
+- Static properties that hold data are allowed (`static readonly MAX_TAGS = 10`).
+- It does not apply to value objects: `ListingId.generate()` stays valid.
+- Decided 2026-12-24 (issue #66).
+
+### DDD-34. Value objects declare a brand
+
+- Every concrete exported value object that extends another class declares its own type as brand; it has no runtime cost:
+
+  ```ts
+  export class NoteId extends UuidValueObject {
+    declare protected readonly brand: typeof NoteId;
+  }
+  ```
+
+- Rationale: TypeScript compares types by structure, so without a brand two value objects with the same members are the same type, and `new Note({ title: content, content: title })` compiles.
+- `protected` is required: a public `typeof` brand still compares by structure and separates nothing.
+- `typeof` the class instead of a string literal: a name that does not exist fails to compile, and the IDE renames it with the class.
+- Abstract classes are exempt: they are bases.
+- Decided 2026-12-24 (issue #66).
 
 ### DDD-12. Projections, event store and outbox (deferred)
 

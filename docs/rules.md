@@ -60,6 +60,9 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-11 | No `Date.now()` / argument-less `new Date()` in `domain` | config: `no-restricted-syntax` |
 | DDD-26 | No constructor parameter typed `*Builder` anywhere in `src/` | custom: `jsisques/no-injected-builder` |
 | DDD-26 | `builders/` only builds aggregates: no member of a `*.builder.ts` returns a `*ViewModel` (annotated members only) | custom: `jsisques/builder-builds-aggregate` |
+| DDD-26 | No `new` on an aggregate outside `*.builder.ts`, specs included; an aggregate is a binding imported from a `.aggregate` module, or the class of an aggregate file | custom: `jsisques/aggregate-built-by-builder` |
+| DDD-33 | No static methods, accessors or function properties in `domain/aggregates/**/*.aggregate.ts` | custom: `jsisques/no-static-aggregate-methods` |
+| DDD-34 | Concrete exported classes of `domain/value-objects/**/*.vo.ts` that extend another declare `declare protected readonly brand: typeof {Name}` | custom: `jsisques/value-object-brand` |
 | DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required | factory (config build time) |
 | DDD-22 | `persistence/{technology}` closed list selected by `drivingLayer` (`presentation`: `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
 | DDD-22 | Frontend only: `infrastructure/api/{protocol}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`), narrowed by the `api` option | ps/folder, list chosen by the factory |
