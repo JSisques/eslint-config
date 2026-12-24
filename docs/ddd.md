@@ -80,7 +80,7 @@ Outside contexts: `src/core/`, `src/shared/`, `src/support/`, `src/database/`.
 
 ### DDD-17. Shape of commands, queries and handlers
 
-- `{name}.command.ts` / `{name}.query.ts` export one class `{Name}Command` / `{Name}Query` holding data only: no methods besides the constructor.
+- `{name}.command.ts` / `{name}.query.ts` export one class `{Name}Command` / `{Name}Query` holding data only: no methods besides the constructor. The fields of a command are value objects (DDD-35).
 - `{name}.handler.ts` exports one class `{Name}Handler` with an `execute` method.
 - The methods of a handler may declare local variables, with any name. At file level there is only the class: no second class and no constant.
 - Required files: DDD-6 (commands) and DDD-6b (queries). Imports: DDD-14.
@@ -147,7 +147,7 @@ Outside contexts: `src/core/`, `src/shared/`, `src/support/`, `src/database/`.
 
 A missing file is an error. Tests are mandatory, not optional.
 
-- `{name}.command.ts`, `{name}.input.ts` and `{name}.result.ts` need no spec: they hold data only.
+- `{name}.command.ts`, `{name}.input.ts` and `{name}.result.ts` need no spec: they hold data only. The constructor of the command also converts the input to value objects (DDD-35), but it has no branches: the rules of each value object are tested in its own spec, and the conversion in the spec of the handler.
 - `{name}.input.ts` exports only one interface, `I{Name}Input` (for example `IPlantCreateInput`), the props of the command constructor (DDD-8). It has no `Command` suffix: the folder already says it is a command.
 - `{name}.command.ts` exports only one class; the input interface never lives inside it.
 - Decided 2026-11-28.
@@ -618,6 +618,33 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - `typeof` the class instead of a string literal: a name that does not exist fails to compile, and the IDE renames it with the class.
 - Abstract classes are exempt: they are bases.
 - Decided 2026-12-24 (issue #66).
+
+### DDD-35. The fields of a command are value objects
+
+- The input (`I{Name}Input`) has plain values: it is what a transport can build.
+- The constructor of the command converts them, so a command with invalid data cannot exist.
+- The handler receives value objects and converts nothing.
+
+  ```ts
+  export class CreateNoteCommand extends Command<ICreateNoteResult> {
+    readonly title: NoteTitle;
+    readonly pinned: NotePinned;
+
+    constructor(input: ICreateNoteInput) {
+      super();
+      this.title = new NoteTitle({ value: input.title });
+      this.pinned = new NotePinned({ value: input.pinned });
+    }
+  }
+  ```
+
+- No exception for simple values: booleans, dates and enums are value objects too (`BooleanValueObject`, `DateValueObject` and `EnumValueObject` of ddd-kit).
+- Arrays of value objects, optional fields and unions with `null` or `undefined` are allowed.
+- The rule reads the written type, so every field needs one. A value object is a type imported from a `.vo` module or from a package: a shared kernel can export value objects under any name, so types of packages are not checked further.
+- Fields inherited from `Command` are not checked. A parameter property of the constructor is a field like the others.
+- The input imports no value object. Otherwise each transport would repeat the conversion.
+- It does not apply to queries: many carry a `Criteria`, which is not a value object.
+- Decided 2026-12-24 (issue #70).
 
 ### DDD-12. Projections, event store and outbox (deferred)
 

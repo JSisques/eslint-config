@@ -97,6 +97,18 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       rules: { 'jsisques/value-object-brand': options.severity },
     },
     {
+      name: '@jsisques/ddd/commands',
+      files: inUseCases('commands', '*.command.ts'),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/command-value-objects': options.severity },
+    },
+    {
+      name: '@jsisques/ddd/command-inputs',
+      files: inUseCases('commands', '*.input.ts'),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/command-input-plain-values': options.severity },
+    },
+    {
       name: '@jsisques/ddd/query-handlers',
       files: inUseCases('queries', '*.handler.ts'),
       plugins: { jsisques: jsisquesPlugin },

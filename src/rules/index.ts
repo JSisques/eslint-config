@@ -2,6 +2,8 @@ import type { ESLint } from 'eslint';
 
 import { aggregateBuiltByBuilder } from './aggregate-built-by-builder.js';
 import { builderBuildsAggregate } from './builder-builds-aggregate.js';
+import { commandInputPlainValues } from './command-input-plain-values.js';
+import { commandValueObjects } from './command-value-objects.js';
 import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
@@ -18,6 +20,8 @@ export const jsisquesPlugin: ESLint.Plugin = {
   rules: {
     'aggregate-built-by-builder': aggregateBuiltByBuilder,
     'builder-builds-aggregate': builderBuildsAggregate,
+    'command-input-plain-values': commandInputPlainValues,
+    'command-value-objects': commandValueObjects,
     'cqrs-handler-wiring': cqrsHandlerWiring,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,
