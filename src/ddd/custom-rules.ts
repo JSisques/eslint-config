@@ -88,7 +88,20 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       name: '@jsisques/ddd/aggregates',
       files: bases.map((base) => `${base}/domain/aggregates/**/*.aggregate.ts`),
       plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/no-static-aggregate-methods': options.severity },
+      rules: {
+        'jsisques/no-static-aggregate-methods': options.severity,
+        'jsisques/aggregate-type-from-class': [options.severity, { from: 'class' }],
+      },
+    },
+    {
+      name: '@jsisques/ddd/events',
+      files: bases.map((base) => `${base}/domain/events/**/*.event.ts`),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: {
+        'jsisques/event-data': options.severity,
+        'jsisques/event-plain-data': options.severity,
+        'jsisques/aggregate-type-from-class': [options.severity, { from: 'props' }],
+      },
     },
     {
       name: '@jsisques/ddd/value-objects',

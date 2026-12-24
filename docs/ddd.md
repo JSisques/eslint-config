@@ -500,7 +500,7 @@ Only the builder constructs an aggregate (issue #66):
 - `new` on an aggregate is an error outside `*.builder.ts`: in handlers, services, mappers, repositories and the aggregate itself (`new this()` too). Specs follow the same rule.
 - A handler builds the aggregate with the builder and then calls its `create()`, an instance method that only records the creation event. A persistence mapper uses the same builder and does not call `create()`, so loading a stored aggregate records no event.
 - Event sourcing has no exception: the `create` callback of ddd-kit's `EventSourcedRepository` is a plain function from an id to an empty aggregate, so it can use the builder: `create: (id) => builders.create().withId(id).build()`. That builder lists only the id in `requiredFields()`; the events supply the rest.
-- The aggregate is recognised by its import (a module ending in `.aggregate`, with or without extension), not by its class name, which has no uniform suffix.
+- The aggregate is recognised by its import (a module ending in `.aggregate`, with or without extension), not by its class name, so the rule does not depend on DDD-37.
 - Not detected: an aggregate re-exported by a module that does not end in `.aggregate`, or used through a namespace import (`new notes.Note()`).
 
 ### DDD-27. Grouping folders in `presentation` come from a closed list
@@ -645,6 +645,62 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - The input imports no value object. Otherwise each transport would repeat the conversion.
 - It does not apply to queries: many carry a `Criteria`, which is not a value object.
 - Decided 2026-12-24 (issue #70).
+
+### DDD-36. Shape of domain events
+
+- The data of an event is in `data`, its only instance property: `readonly`, with a written type. A log, an audit or an event store can then read any event without knowing which one it is.
+- An event with no data of its own has no instance property: its metadata already says which aggregate it is about.
+- The data is plain: an event imports no value object. It is the opposite of a command (DDD-35): a command stays inside the context, and an event is stored and read later.
+- The event builds its own metadata, and the aggregate says who it is: it passes `{Class}.name` as `aggregateType`, and the event writes `props.aggregateType`.
+
+  ```ts
+  // domain/events/note-created/note-created.event.ts
+  export class NoteCreatedEvent extends DomainEvent {
+    static readonly EVENT_NAME = 'NOTE_CREATED';
+
+    readonly data: INotePrimitives;
+
+    constructor(props: INoteCreatedEventProps) {
+      super(
+        generateEventMetadata({
+          aggregateId: props.data.id,
+          aggregateType: props.aggregateType,
+          aggregateVersion: props.aggregateVersion,
+          occurredAt: props.occurredAt,
+        }),
+      );
+      this.data = props.data;
+    }
+  }
+
+  // domain/aggregates/note/note.aggregate.ts
+  create(): void {
+    this.record(
+      new NoteCreatedEvent({
+        aggregateType: NoteAggregate.name,
+        aggregateVersion: this.version + 1,
+        occurredAt: this.createdAt.value,
+        data: this.toPrimitives(),
+      }),
+    );
+  }
+  ```
+
+- `{Class}.name` is the only accepted form in an aggregate: a text, a constant, another class or `this.constructor.name` is an error.
+- `.name` is read at run time, with two consequences:
+  - Renaming the class changes the value of the new events, and the stored ones keep the old one. If something filters by `aggregateType`, the rename needs a migration.
+  - A bundler that minifies class names breaks it. A server compiled with `tsc` is not affected; one that is bundled must keep the names (`keepNames` in esbuild, `keep_classnames` in terser).
+- Specs are not checked: a test should write the expected text.
+- It does not apply to integration events, which have their own envelope in ddd-kit.
+- Rejected: importing the aggregate in the event to read its name (both files would import each other), and a fixed text in a constant (it repeats the name of the class and can be wrong).
+- Decided 2026-12-24 (issue #74).
+
+### DDD-37. The aggregate class is `{Name}Aggregate`
+
+- `note.aggregate.ts` exports `NoteAggregate`, and no other class.
+- Reason: events store the name of the class (DDD-36), so it cannot depend on the taste of each file.
+- Interfaces, types and any other declaration of the file stay allowed, except exported literal constants (DDD-15).
+- Decided 2026-12-24 (issue #74).
 
 ### DDD-12. Projections, event store and outbox (deferred)
 

@@ -162,6 +162,41 @@ describe('ddd custom rules wiring', () => {
     expect(await lint(`${query}.input.ts`, VALUE_OBJECT_INPUT)).toEqual([]);
   });
 
+  const BAD_EVENT = `import type { NoteTitle } from './note-title.vo';
+export class NoteCreatedEvent {
+  readonly note: NoteTitle;
+  metadata = () => ({ aggregateType: 'Note' });
+}
+`;
+  const TYPED_AGGREGATE = "export class NoteAggregate {\n  create(): object {\n    return { aggregateType: 'Note' };\n  }\n}\n";
+
+  it.each(['src/contexts/notes', 'src/shared', 'src'])('DDD-36 applies to events and aggregates in %s', async (base) => {
+    const config = ddd({ layout: base === 'src' ? 'library' : 'application', drivingLayer: 'transport', root: ROOT, severity: 'warn' });
+    const lint = async (file: string, code: string) =>
+      (await lintText(config, code, `${base}/${file}`, ROOT))
+        .filter((message) => message.ruleId?.startsWith('jsisques/'))
+        .map((message) => [message.ruleId, message.severity]);
+    for (const folder of ['note-created', 'field-changed/note-created']) {
+      const file = `domain/events/${folder}/note-created.event`;
+      expect(await lint(`${file}.ts`, BAD_EVENT)).toEqual([
+        ['jsisques/event-plain-data', 1],
+        ['jsisques/event-data', 1],
+        ['jsisques/event-data', 1],
+        ['jsisques/aggregate-type-from-class', 1],
+      ]);
+      expect(await lint(`${file}.spec.ts`, BAD_EVENT)).toEqual([]);
+    }
+    const aggregate = 'domain/aggregates/note/note.aggregate';
+    expect(await lint(`${aggregate}.ts`, TYPED_AGGREGATE)).toEqual([['jsisques/aggregate-type-from-class', 1]]);
+    for (const file of [
+      `${aggregate}.spec.ts`,
+      'infrastructure/persistence/typeorm/mappers/note-typeorm/note-typeorm.mapper.ts',
+      'transport/rest/controllers/note/note.controller.ts',
+    ]) {
+      expect(await lint(file, TYPED_AGGREGATE)).toEqual([]);
+    }
+  });
+
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);

@@ -1,10 +1,13 @@
 import type { ESLint } from 'eslint';
 
 import { aggregateBuiltByBuilder } from './aggregate-built-by-builder.js';
+import { aggregateTypeFromClass } from './aggregate-type-from-class.js';
 import { builderBuildsAggregate } from './builder-builds-aggregate.js';
 import { commandInputPlainValues } from './command-input-plain-values.js';
 import { commandValueObjects } from './command-value-objects.js';
 import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
+import { eventData } from './event-data.js';
+import { eventPlainData } from './event-plain-data.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
 import { noParentImports } from './no-parent-imports.js';
@@ -19,10 +22,13 @@ export const jsisquesPlugin: ESLint.Plugin = {
   meta: { name: '@jsisques/eslint-plugin' },
   rules: {
     'aggregate-built-by-builder': aggregateBuiltByBuilder,
+    'aggregate-type-from-class': aggregateTypeFromClass,
     'builder-builds-aggregate': builderBuildsAggregate,
     'command-input-plain-values': commandInputPlainValues,
     'command-value-objects': commandValueObjects,
     'cqrs-handler-wiring': cqrsHandlerWiring,
+    'event-data': eventData,
+    'event-plain-data': eventPlainData,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,
     'no-parent-imports': noParentImports,
