@@ -103,6 +103,38 @@ function integrationEventFile(options: IResolvedDddOptions): FileRules[] {
   ];
 }
 
+/** DTOs of every protocol, in every layer base (DDD-20). */
+const dtoFile = (bases: string[], suffix: string) => bases.map((base) => `${base}/transport/*/dtos/*/*.${suffix}.dto.ts`);
+
+/**
+ * One DTO named after the file and nothing else (DDD-20). What is inside the class or the schema is
+ * free. A request may be a schema instead of a class; it is made by a call, so a `variableExpression`.
+ */
+const dtoFiles = (bases: string[]): FileRules[] => [
+  {
+    filePattern: dtoFile(bases, 'response'),
+    allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: true, nestedSelectors: false },
+    rootSelectorsLimits: [{ selector: 'class', limit: 1 }],
+    rules: [
+      { selector: 'class', scope: 'fileExport', format: '{FileName}ResponseDto', filenamePartsToRemove: '.response.dto' },
+    ],
+  },
+  {
+    filePattern: dtoFile(bases, 'request'),
+    allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: true, nestedSelectors: false },
+    rootSelectorsLimits: [{ selector: ['class', 'variableExpression'], limit: 1 }],
+    rules: [
+      { selector: 'class', scope: 'fileExport', format: '{FileName}RequestDto', filenamePartsToRemove: '.request.dto' },
+      {
+        selector: 'variableExpression',
+        scope: 'fileExport',
+        format: '{fileName}RequestSchema',
+        filenamePartsToRemove: '.request.dto',
+      },
+    ],
+  },
+];
+
 /** One exported document `{NAME}_QUERY`, `{NAME}_MUTATION` or `{NAME}_FRAGMENT` and nothing else (DDD-22). */
 const documentFile = (bases: string[], folder: string, suffix: string, constant: string): FileRules => ({
   filePattern: bases.map((base) => `${base}/infrastructure/api/graphql/${folder}/*/*.${suffix}.ts`),
@@ -193,6 +225,7 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       aggregateFile(bases),
       constantsFile,
       ...integrationEventFile(options),
+      ...dtoFiles(bases),
       ...graphqlFiles(options, bases),
       // Last: the first matching file rule wins.
       noExportedConstants,

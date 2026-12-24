@@ -93,6 +93,19 @@ export class PlantFindByIdHandler implements IQueryHandler<PlantFindByIdQuery, P
     });
   });
 
+  describe('NEST-3: a route answers with a response DTO', () => {
+    const RULE = 'jsisques/transport-response-dto';
+    const code = "import { Get } from '@nestjs/common';\nexport class Note {\n  @Get()\n  find(): NoteViewModel {\n    return x;\n  }\n}\n";
+
+    it.each(['src/contexts/notes', 'src/shared'])('checks the REST controllers of %s', async (base) => {
+      const controller = `${base}/transport/rest/controllers/note/note.controller.ts`;
+      expect(await ids(controller, code, [RULE])).toEqual([[RULE, 2]]);
+      expect(await ids(controller, code, [RULE], { severity: 'warn' })).toEqual([[RULE, 1]]);
+      expect(await ids(controller.replace('.ts', '.spec.ts'), code, [RULE])).toEqual([]);
+      expect(await ids(`${base}/transport/graphql/resolvers/note/note.resolver.ts`, code, [RULE])).toEqual([]);
+    });
+  });
+
   describe('severity option', () => {
     it('downgrades our own rules to warnings with severity warn', async () => {
       const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';

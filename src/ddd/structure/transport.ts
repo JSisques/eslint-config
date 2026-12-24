@@ -3,6 +3,13 @@ import { artifactFolder, type FolderRule, type IArtifactKind, kindFolder } from 
 
 const MAPPERS: IArtifactKind = { folder: 'mappers', suffix: 'mapper', spec: true };
 
+function responseFolder(protocol: string): FolderRule {
+  return {
+    name: `{kebab-case}-${protocol}-response`,
+    children: [{ name: `{kebab-case}-${protocol}.response.dto.ts` }],
+  };
+}
+
 /**
  * DTO names carry the protocol and `.request` / `.response`, with no grouping folder under `dtos/`
  * (DDD-20). Requests are `{entity}-{action}` (DDD-19). The plugin cannot tie the file name to the
@@ -16,10 +23,7 @@ function dtosFolder(protocol: string): FolderRule {
         name: `{kebab-case}-{kebab-case}-${protocol}-request`,
         children: [{ name: `{kebab-case}-{kebab-case}-${protocol}.request.dto.ts` }],
       },
-      {
-        name: `{kebab-case}-${protocol}-response`,
-        children: [{ name: `{kebab-case}-${protocol}.response.dto.ts` }],
-      },
+      responseFolder(protocol),
     ],
   };
 }
@@ -42,6 +46,8 @@ function protocolFolders(): FolderRule[] {
     protocolFolder('mcp', [
       kindFolder({ folder: 'tools', suffix: 'tool', spec: true }),
       kindFolder({ folder: 'schemas', suffix: 'schema', spec: false }),
+      // Only responses: the requests of MCP are its schemas (DDD-20).
+      { name: 'dtos', children: [responseFolder('mcp')] },
     ]),
     protocolFolder('websocket', []),
     protocolFolder('sse', []),

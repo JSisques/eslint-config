@@ -197,6 +197,29 @@ export class NoteCreatedEvent {
     }
   });
 
+  const LEAKING_MAPPER = 'export class NoteMapper {\n  toResponse(note: Note): NoteResponseDto {\n    return note;\n  }\n}\n';
+
+  it.each(['src/contexts/notes', 'src/shared', 'src'])('DDD-20 applies to MCP tools and transport mappers in %s', async (base) => {
+    const config = ddd({ layout: base === 'src' ? 'library' : 'application', drivingLayer: 'transport', root: ROOT, severity: 'warn' });
+    const lint = async (file: string, code: string) =>
+      (await lintText(config, code, `${base}/${file}`, ROOT))
+        .filter((message) => message.ruleId?.startsWith('jsisques/'))
+        .map((message) => [message.ruleId, message.severity]);
+    const tool = 'transport/mcp/tools/note-find/note-find.tool';
+    expect(await lint(`${tool}.ts`, 'export class NoteFindTool {}\n')).toEqual([['jsisques/mcp-tool-serialize-result', 1]]);
+    expect(await lint(`${tool}.spec.ts`, 'export class NoteFindTool {}\n')).toEqual([]);
+    for (const protocol of ['rest', 'graphql', 'mcp']) {
+      const mapper = `transport/${protocol}/mappers/note-${protocol}/note-${protocol}.mapper.ts`;
+      expect(await lint(mapper, LEAKING_MAPPER)).toEqual([['jsisques/mapper-writes-each-field', 1]]);
+    }
+    for (const file of [
+      'transport/graphql/resolvers/note/note.resolver.ts',
+      'infrastructure/persistence/typeorm/mappers/note-typeorm/note-typeorm.mapper.ts',
+    ]) {
+      expect(await lint(file, LEAKING_MAPPER)).toEqual([]);
+    }
+  });
+
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);
