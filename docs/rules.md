@@ -43,7 +43,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 |---|---|---|
 | DDD-14 | Layer matrix (onion; outer layers never import each other) | ps/modules |
 | DDD-18 | Read side never imports `-write.repository`; write side never imports `-read.repository` or `queries/` | ps/modules |
-| DDD-18 | Write side never imports the query bus | `nestjs`: config `no-restricted-imports` (`QueryBus` from `@nestjs/cqrs`); ps/modules cannot see named imports from a package |
+| DDD-18 | Write side never imports the query bus | `nestjs`: config `no-restricted-imports` (`QueryBus` from `@nestjs/cqrs`, `QUERY_BUS` from `@jsisques/nestjs-kit/cqrs`); ps/modules cannot see named imports from a package |
 | DDD-24 | `core` and `shared` never import contexts; `domain` never imports `core`; composition roots exempt | ps/modules |
 | DDD-25 | Only `infrastructure/contexts/{target}/` imports another context, limited files, view models type-only | ps/modules + `@typescript-eslint/no-restricted-imports` (`allowTypeImports`, generated per pair; confirmed with relative paths and aliases, 2026-12-02) |
 

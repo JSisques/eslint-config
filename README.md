@@ -29,7 +29,7 @@ Each framework entry point includes the base config and re-exports `ddd()` alrea
 |---|---|---|
 | `@jsisques/eslint-config` | typescript-eslint `recommended`, interfaces prefixed with `I`, no object-shaped `type` aliases | none |
 | `@jsisques/eslint-config/ddd` | DDD folder structure, imports, file contents and custom rules | none |
-| `@jsisques/eslint-config/nestjs` | base, `@nestjs/cqrs` or `@jsisques/nestjs-kit/cqrs` handler wiring, no `@nestjs/*` in domain, no `QueryBus` on the write side | none |
+| `@jsisques/eslint-config/nestjs` | base, `@nestjs/cqrs` or `@jsisques/nestjs-kit/cqrs` handler wiring, no `@nestjs/*` in domain, no `QueryBus` or `QUERY_BUS` on the write side | none |
 | `@jsisques/eslint-config/react` | base, `eslint-plugin-react` (`recommended`, `jsx-runtime`), `rules-of-hooks`, `exhaustive-deps`, `jsx-a11y` | `eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y` |
 | `@jsisques/eslint-config/nextjs` | `react` plus `@next/eslint-plugin-next` (`recommended`, `core-web-vitals`) | the `react` ones plus `@next/eslint-plugin-next` |
 | `@jsisques/eslint-config/astro` | base, `eslint-plugin-astro` (`recommended`, `jsx-a11y-recommended`) | `eslint-plugin-astro eslint-plugin-jsx-a11y` |
