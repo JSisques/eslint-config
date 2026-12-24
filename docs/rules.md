@@ -72,6 +72,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-30 | Import direction between presentation kinds; nothing in `presentation` imports `screens` | ps/independent-modules |
 | DDD-31 | `ddd({ layout: 'library' })`: layers directly in `src/`, no `contexts`, `shared` or `core`; same layer trees, import onion and content rules | factory (config build time), ps/folder, ps/independent-modules |
 | DDD-31 | `drivingLayer` accepts several driving layers: one tree each, they never import each other, persistence lists merged | factory (config build time), ps/folder, ps/independent-modules |
+| DDD-32 | No `../` in imports and exports inside `src/`, specs included; not with layout `library` | custom: `jsisques/no-parent-imports` |
 
 ## nestjs (`@jsisques/eslint-config/nestjs`)
 

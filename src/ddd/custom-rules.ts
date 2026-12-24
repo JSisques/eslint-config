@@ -26,6 +26,19 @@ function inlineGraphql(options: IResolvedDddOptions, bases: string[]): Linter.Co
   ];
 }
 
+/** A library keeps its relative imports: consumers cannot resolve an alias in what it publishes (DDD-32). */
+function parentImports(options: IResolvedDddOptions): Linter.Config[] {
+  if (options.layout === 'library') return [];
+  return [
+    {
+      name: '@jsisques/ddd/parent-imports',
+      files: ['src/**/*.{ts,tsx,mts,cts,astro}'],
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/no-parent-imports': options.severity },
+    },
+  ];
+}
+
 /** Rules written in this package for decisions no existing rule covers (rules.md, `custom`). */
 export function customRules(options: IResolvedDddOptions): Linter.Config[] {
   const bases = layerBases(options);
@@ -64,5 +77,6 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       rules: { 'jsisques/query-handler-returns-paginated-result': options.severity },
     },
     ...inlineGraphql(options, bases),
+    ...parentImports(options),
   ];
 }

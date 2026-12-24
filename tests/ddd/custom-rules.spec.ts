@@ -57,6 +57,21 @@ describe('ddd custom rules wiring', () => {
     ]);
   });
 
+  it.each([COMMAND_HANDLER, COMMAND_HANDLER.replace('.ts', '.spec.ts'), 'src/core/buses/buses.module.ts', 'src/main.ts'])(
+    'DDD-32 errors on a parent import in %s',
+    async (file) => {
+      const messages = await customMessages(file, "import '../plant';\n");
+      expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([['jsisques/no-parent-imports', 2]]);
+    },
+  );
+
+  it('DDD-32 leaves files outside src and libraries alone', async () => {
+    expect(await customMessages('test/app.e2e-spec.ts', "import '../src/app.module';\n")).toEqual([]);
+    const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT });
+    const messages = await lintText(library, "import '../plant';\n", 'src/domain/plant/plant.ts', ROOT);
+    expect(messages.map((message) => message.ruleId)).not.toContain('jsisques/no-parent-imports');
+  });
+
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);

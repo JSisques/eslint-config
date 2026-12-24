@@ -567,6 +567,16 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - The `nestjs` entry point's own rules (NEST-1, NEST-2) still target `src/contexts/` and `src/shared/`; a library does not use it.
 - Decided 2026-12-09 (issue #20); redefined 2026-12-21 (issue #30): the clause "Inside each layer, the folder structure is the same as in a context" was superseded by the free-interior rule above, so framework-free kit libraries pass `project-structure/folder-structure` with their own kind folders.
 
+### DDD-32. Modules of other folders are imported through the alias
+
+- Inside `src/`, only `./` is relative: `./plant.aggregate`, `./nested/file`. Anything that needs `../` uses the path alias of `src/`, such as `@/contexts/plants/domain/...`. Specs follow the same rule.
+- The alias comes from the `paths` of `tsconfig.json` (`"@/*": ["./src/*"]`), so the import limits of DDD-14 to DDD-30 apply to it as to a relative path. TypeScript does not rewrite it: without a bundler, resolve it after compiling, for example with `tsc-alias`.
+- Files outside `src/`, such as `test/`, have no limit.
+- Not with layout `library`: consumers cannot resolve an alias in what it publishes.
+- Not checked: the paths given to `require`, `vi.mock` or `jest.mock`.
+- Rejected: allowing one level (`../`), which keeps two ways to write the same import.
+- Decided 2026-12-24.
+
 ### DDD-12. Projections, event store and outbox (deferred)
 
 - Their design belongs to the kits, not to this package: see `../kits/README.md` (outside this repo).
