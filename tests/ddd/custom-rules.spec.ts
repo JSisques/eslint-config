@@ -197,6 +197,22 @@ export class NoteCreatedEvent {
     }
   });
 
+  const TOOL = 'transport/mcp/tools/note-create/note-create.tool.ts';
+  const INPUT = 'transport/graphql/dtos/note-create-graphql-request/note-create-graphql.request.dto.ts';
+
+  it.each([
+    [TOOL, 'export class NoteCreateTool {\n  readonly name = "create-note";\n}\n', 'jsisques/mcp-tool-name'],
+    [INPUT, '@InputType()\nexport class NoteCreateGraphqlRequestDto {}\n', 'jsisques/graphql-input-name'],
+  ])('DDD-19 checks the published name in %s, but not in a library', async (file, code, rule) => {
+    for (const base of ['src/contexts/notes', 'src/shared']) {
+      const messages = await customMessages(`${base}/${file}`, code, 'warn');
+      expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([[rule, 1]]);
+    }
+    const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT });
+    const messages = await lintText(library, code, `src/${file}`, ROOT);
+    expect(messages.map((message) => message.ruleId)).not.toContain(rule);
+  });
+
   it('DDD-5 ignores command handlers', async () => {
     const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
     expect(await customMessages(COMMAND_HANDLER, code)).toEqual([]);

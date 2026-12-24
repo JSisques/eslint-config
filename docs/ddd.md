@@ -355,10 +355,15 @@ Rows import from columns. Draft from the answer given 2026-11-28:
 ### DDD-19. Names are `{entity}-{action}` everywhere
 
 - Every use-case-related name puts the entity first: commands (`plant-create`, `PlantCreateCommand`), queries (`plant-find-by-id`), inputs (`IPlantCreateInput`), results (`IPlantCreateResult`), DTOs, schemas and tools.
+- The entity is not a guess, because the context declares it: it is a folder of its `domain/aggregates/` or of its `domain/view-models/` (a context can be read-only and have no aggregate). With `domain/aggregates/note/`, `note-create` is valid, and `create-note`, `notes-find` and `note` are errors. `src/shared/` reads its own.
+- A context with no aggregate and no view model yet accepts any entity, so it can start by its commands.
+- It applies to the folders of commands, queries, request DTOs, MCP tools and MCP schemas. Services do not change (`assert-note-exists`, DDD-3 and DDD-5), and neither do consumers, jobs and CLI commands, which often start from something external.
+- The names that clients see follow it too, as literal texts: the `name` of an MCP tool is the one of its folder (`note-create`), and `@InputType` receives `{Entity}{Action}Input` (`NoteCreateInput`). Without an argument, GraphQL would publish the name of the class, `NoteCreateGraphqlRequestDto`. The names of queries and mutations (`createNote`) are not checked: they are the verbs of the API.
+- Rejected: a list of verbs forbidden at the start (never complete, and `order` or `record` are also entities), and the name of the context (`notes` is not `note`, and a context can have several aggregates).
 - Reason: everything about one entity sorts together in the file explorer and autocomplete, and searching `plant-create` finds the whole path from DTO to handler.
 - Accepted cost: class names read less naturally in English (`PlantCreateCommand` instead of `CreatePlantCommand`).
 - Replaces gardenia-api's mix (`commands/create-plant/` vs `queries/plant-find-by-id/`, REST `create-plant.dto.ts`).
-- Decided 2026-11-28.
+- Decided 2026-11-28; the entity is checked since 2026-12-24 (issue #76).
 
 ### DDD-20. DTO names include the protocol
 

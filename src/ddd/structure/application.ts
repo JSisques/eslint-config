@@ -1,28 +1,25 @@
-import { artifactFolder, type FolderRule, kindFolder } from './artifact.js';
-
-/** Use-case names are `{entity}-{action}` (DDD-19): at least two kebab-case segments. */
-const USE_CASE_NAME = '{kebab-case}-{kebab-case}';
+import { artifactFolder, type FolderRule, kindFolder, useCaseName } from './artifact.js';
 
 /** A use-case folder holds exactly these files, all required (DDD-6, DDD-6b). */
-function useCaseFolder(suffixes: string[]): FolderRule {
+function useCaseFolder(name: string, suffixes: string[]): FolderRule {
   return {
-    name: USE_CASE_NAME,
+    name,
     enforceExistence: suffixes.map((suffix) => `{node-name}.${suffix}.ts`),
     children: suffixes.map((suffix) => ({ name: `{folder-name}.${suffix}.ts` })),
   };
 }
 
 /** Commands return a minimal `.result.ts` (DDD-4, DDD-6). */
-const commandsFolder: FolderRule = {
+const commandsFolder = (name: string): FolderRule => ({
   name: 'commands',
-  children: [useCaseFolder(['command', 'input', 'handler', 'result', 'handler.spec'])],
-};
+  children: [useCaseFolder(name, ['command', 'input', 'handler', 'result', 'handler.spec'])],
+});
 
 /** Queries have no `.result.ts`: they return `PaginatedResult` (DDD-5, DDD-6b). */
-const queriesFolder: FolderRule = {
+const queriesFolder = (name: string): FolderRule => ({
   name: 'queries',
-  children: [useCaseFolder(['query', 'input', 'handler', 'handler.spec'])],
-};
+  children: [useCaseFolder(name, ['query', 'input', 'handler', 'handler.spec'])],
+});
 
 const SERVICE = { suffix: 'service', spec: true };
 
@@ -52,14 +49,14 @@ const integrationEventsFolder: FolderRule = {
   ],
 };
 
-export const applicationLayer: FolderRule = {
+export const applicationLayer = (entities: string[]): FolderRule => ({
   name: 'application',
   children: [
-    commandsFolder,
-    queriesFolder,
+    commandsFolder(useCaseName(entities)),
+    queriesFolder(useCaseName(entities)),
     servicesFolder,
     kindFolder({ folder: 'ports', suffix: 'port', spec: false }),
     kindFolder({ folder: 'constants', suffix: 'constants', spec: false }),
     integrationEventsFolder,
   ],
-};
+});

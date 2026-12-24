@@ -3,18 +3,12 @@ import { basename, dirname } from 'node:path';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 
 import { createRule } from './create-rule.js';
+import { literalValue, unwrap } from './literals.js';
 
 /** The fields of `IEventContract` in ddd-kit. */
 const FIELDS = ['name', 'version', 'payload'];
 
 const VERSION_SUFFIX = /-v(\d+)$/;
-
-/** The value itself, without `as` or `satisfies`. */
-function unwrap(node: TSESTree.Node | null | undefined): TSESTree.Node | null | undefined {
-  return node?.type === AST_NODE_TYPES.TSAsExpression || node?.type === AST_NODE_TYPES.TSSatisfiesExpression
-    ? unwrap(node.expression)
-    : node;
-}
 
 /** The object of the contract, written directly or as the first argument of a call. */
 function contractObject(init: TSESTree.Expression | null): TSESTree.ObjectExpression | undefined {
@@ -27,11 +21,6 @@ function contractObject(init: TSESTree.Expression | null): TSESTree.ObjectExpres
 function fieldName(member: TSESTree.ObjectLiteralElement): string | undefined {
   if (member.type !== AST_NODE_TYPES.Property || member.computed) return undefined;
   return member.key.type === AST_NODE_TYPES.Identifier ? member.key.name : String(member.key.value);
-}
-
-function literalValue(node: TSESTree.Node): unknown {
-  const value = unwrap(node);
-  return value?.type === AST_NODE_TYPES.Literal ? value.value : undefined;
 }
 
 /**

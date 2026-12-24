@@ -8,7 +8,9 @@ import { commandValueObjects } from './command-value-objects.js';
 import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
 import { eventData } from './event-data.js';
 import { eventPlainData } from './event-plain-data.js';
+import { graphqlInputName } from './graphql-input-name.js';
 import { integrationEventContract } from './integration-event-contract.js';
+import { mcpToolName } from './mcp-tool-name.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
 import { noParentImports } from './no-parent-imports.js';
@@ -30,7 +32,9 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'cqrs-handler-wiring': cqrsHandlerWiring,
     'event-data': eventData,
     'event-plain-data': eventPlainData,
+    'graphql-input-name': graphqlInputName,
     'integration-event-contract': integrationEventContract,
+    'mcp-tool-name': mcpToolName,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,
     'no-parent-imports': noParentImports,

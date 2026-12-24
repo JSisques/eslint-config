@@ -1,5 +1,5 @@
 import { MESSAGING } from '../lists.js';
-import { artifactFolder, type FolderRule, type IArtifactKind, kindFolder } from './artifact.js';
+import { artifactFolder, type FolderRule, type IArtifactKind, kindFolder, useCaseName } from './artifact.js';
 
 const MAPPERS: IArtifactKind = { folder: 'mappers', suffix: 'mapper', spec: true };
 
@@ -8,13 +8,14 @@ const MAPPERS: IArtifactKind = { folder: 'mappers', suffix: 'mapper', spec: true
  * (DDD-20). Requests are `{entity}-{action}` (DDD-19). The plugin cannot tie the file name to the
  * folder name minus `-request`, so both are checked against the same pattern instead.
  */
-function dtosFolder(protocol: string): FolderRule {
+function dtosFolder(protocol: string, entities: string[]): FolderRule {
+  const request = `${useCaseName(entities)}-${protocol}`;
   return {
     name: 'dtos',
     children: [
       {
-        name: `{kebab-case}-{kebab-case}-${protocol}-request`,
-        children: [{ name: `{kebab-case}-{kebab-case}-${protocol}.request.dto.ts` }],
+        name: `${request}-request`,
+        children: [{ name: `${request}.request.dto.ts` }],
       },
       {
         name: `{kebab-case}-${protocol}-response`,
@@ -29,19 +30,21 @@ function protocolFolder(protocol: string, children: FolderRule[]): FolderRule {
 }
 
 /** Kinds per protocol, from the driving table of DDD-9. */
-function protocolFolders(): FolderRule[] {
+function protocolFolders(entities: string[]): FolderRule[] {
+  // Without entities, tools and schemas keep any kebab-case name.
+  const mcpName = entities.length > 0 ? useCaseName(entities) : undefined;
   return [
-    protocolFolder('rest', [kindFolder({ folder: 'controllers', suffix: 'controller', spec: true }), dtosFolder('rest')]),
+    protocolFolder('rest', [kindFolder({ folder: 'controllers', suffix: 'controller', spec: true }), dtosFolder('rest', entities)]),
     protocolFolder('graphql', [
       kindFolder({ folder: 'resolvers', suffix: 'resolver', spec: true }),
       kindFolder({ folder: 'enums', suffix: 'graphql-enum', spec: false }),
       kindFolder({ folder: 'registries', suffix: 'registry', spec: true }),
-      dtosFolder('graphql'),
+      dtosFolder('graphql', entities),
     ]),
-    protocolFolder('grpc', [dtosFolder('grpc')]),
+    protocolFolder('grpc', [dtosFolder('grpc', entities)]),
     protocolFolder('mcp', [
-      kindFolder({ folder: 'tools', suffix: 'tool', spec: true }),
-      kindFolder({ folder: 'schemas', suffix: 'schema', spec: false }),
+      kindFolder({ folder: 'tools', suffix: 'tool', spec: true }, mcpName),
+      kindFolder({ folder: 'schemas', suffix: 'schema', spec: false }, mcpName),
     ]),
     protocolFolder('websocket', []),
     protocolFolder('sse', []),
@@ -66,7 +69,7 @@ const sharedFolder: FolderRule = {
   ],
 };
 
-export const transportLayer: FolderRule = {
+export const transportLayer = (entities: string[]): FolderRule => ({
   name: 'transport',
-  children: [...protocolFolders(), sharedFolder],
-};
+  children: [...protocolFolders(entities), sharedFolder],
+});
