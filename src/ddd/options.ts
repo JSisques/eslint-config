@@ -31,9 +31,10 @@ export type IDddOptions = {
   /** Project root that contains `src/`. Defaults to `process.cwd()`. */
   root?: string;
   /**
-   * Flat-config globs (relative to `root`) exempt from DDD-8 `props-constructor`, for deliberate
-   * non-props constructors in base-class kits (issue #31). Merged into the `ignores` of the
-   * `@jsisques/ddd/props-constructors` entry only; no other rule entry is affected. Defaults to
+   * Flat-config globs (relative to `root`) exempt from DDD-8 (`props-constructor` and
+   * `value-object-constructor`), for deliberate exceptions in base-class kits (issue #31). Merged
+   * into the `ignores` of the `@jsisques/ddd/props-constructors` and
+   * `@jsisques/ddd/value-object-constructors` entries only; no other rule entry is affected. Defaults to
    * `[]`. A single string or a non-empty array of non-empty strings.
    */
   propsRuleIgnores?: string | readonly string[];

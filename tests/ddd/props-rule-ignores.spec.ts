@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { ddd } from '../../src/ddd.js';
 import { resolveOptions } from '../../src/ddd/options.js';
 
-const PROPS_ENTRY = '@jsisques/ddd/props-constructors';
+const ENTRIES = ['@jsisques/ddd/props-constructors', '@jsisques/ddd/value-object-constructors'];
 const GLOB = 'src/domain/**/base/**';
 
-const propsEntry = (config: ReturnType<typeof ddd>) => {
-  const entry = config.find((item) => item.name === PROPS_ENTRY);
-  if (!entry) throw new Error(`missing config entry ${PROPS_ENTRY}`);
-  return entry;
+const ignoresOf = (config: ReturnType<typeof ddd>, name: string) => {
+  const entry = config.find((item) => item.name === name);
+  if (!entry) throw new Error(`missing config entry ${name}`);
+  return entry.ignores;
 };
 
 describe('propsRuleIgnores resolution (issue #31)', () => {
@@ -39,19 +39,19 @@ describe('propsRuleIgnores resolution (issue #31)', () => {
   });
 });
 
-describe('propsRuleIgnores config composition (issue #31)', () => {
-  it('merges the globs into the props-constructors ignores only', () => {
+describe.each(ENTRIES)('propsRuleIgnores config composition in %s (issue #31)', (name) => {
+  it('merges the globs into the ignores of the DDD-8 entries only', () => {
     const config = ddd({ drivingLayer: 'transport', propsRuleIgnores: [GLOB] });
-    expect(propsEntry(config).ignores).toEqual(['**/*.spec.ts', GLOB]);
-    expect(config.filter((entry) => entry.name !== PROPS_ENTRY && entry.ignores?.includes(GLOB))).toEqual([]);
+    expect(ignoresOf(config, name)).toEqual(['**/*.spec.ts', GLOB]);
+    expect(config.filter((entry) => !ENTRIES.includes(entry.name ?? '') && entry.ignores?.includes(GLOB))).toEqual([]);
   });
 
   it('accepts a single string like an array', () => {
     const config = ddd({ drivingLayer: 'transport', propsRuleIgnores: GLOB });
-    expect(propsEntry(config).ignores).toEqual(['**/*.spec.ts', GLOB]);
+    expect(ignoresOf(config, name)).toEqual(['**/*.spec.ts', GLOB]);
   });
 
   it('keeps the default ignores when the option is absent', () => {
-    expect(propsEntry(ddd({ drivingLayer: 'transport' })).ignores).toEqual(['**/*.spec.ts']);
+    expect(ignoresOf(ddd({ drivingLayer: 'transport' }), name)).toEqual(['**/*.spec.ts']);
   });
 });

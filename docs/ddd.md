@@ -174,11 +174,20 @@ A missing file is an error. Tests are mandatory, not optional.
 
 - Every constructor takes exactly one parameter: an object typed by an interface (`props.id`, `props.name`), never positional parameters.
 - Rationale: named access is more readable and order-independent.
+- Exception: a value object that holds a single value takes it directly, without a props interface. With one value there is no order, and the class name already says what the value is.
+
+  | Values | Constructor | Example |
+  |---|---|---|
+  | One | the value | `new NoteTitle('Hello')` |
+  | Several | a props interface | `new Dimensions({ width: 1, height: 2, depth: 3 })` |
+
+- A props interface with exactly one member is an error in a value object, so both forms never live together. An imported interface, or one that extends another, cannot be counted by reading the file and is not reported.
+- The exception is only for value objects. Aggregates, events, exceptions, view models, commands and queries keep the props object even with a single property: they gain properties over time, and a positional parameter would break every caller.
 - Every command has an input interface for its constructor props. The `I` prefix applies (from the initial summary: input interfaces are prefixed with `I`).
 - Dependency-injection constructors are exempt: classes whose constructor receives collaborators (handlers, services, adapters, ...) keep one parameter per dependency.
 - Which kinds use props and which use injection is fixed per kind in DDD-9, so the rule never guesses.
 - Command input interface: `commands/{name}/{name}.input.ts`, see DDD-6.
-- Decided 2026-11-28.
+- Decided 2026-11-28; revised for issue #69 (value objects of a single value).
 
 ### DDD-9. Per-kind table
 
@@ -195,7 +204,7 @@ Spec requirement (DDD-7) and constructor style (DDD-8) are fixed per kind folder
 | domain | interface | No | — |
 | domain | primitives | No | — |
 | domain | repository (interface) | No | — |
-| domain | vo | Yes | props |
+| domain | vo | Yes | the value, or props when it holds several (DDD-8) |
 | domain | view-model | Yes | props |
 | application | command | No | props |
 | application | command handler | Yes | injection |

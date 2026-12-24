@@ -26,15 +26,29 @@ describe('ddd custom rules wiring', () => {
   });
 
   it.each([
-    'src/contexts/plants/domain/value-objects/plant-name/plant-name.vo.ts',
     'src/contexts/plants/domain/aggregates/plant/plant.aggregate.ts',
     'src/shared/domain/events/tenant-created/tenant-created.event.ts',
+    'src/contexts/plants/domain/exceptions/plant-not-found/plant-not-found.exception.ts',
+    'src/contexts/plants/domain/view-models/plant/plant.view-model.ts',
     'src/contexts/plants/application/commands/plant-create/plant-create.command.ts',
-  ])('DDD-8 errors on positional constructor parameters in %s', async (file) => {
-    const messages = await customMessages(file, 'export class Thing {\n  constructor(a: string, b: string) {}\n}\n');
-    expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
-      ['jsisques/props-constructor', 2],
-    ]);
+    'src/contexts/plants/application/queries/plant-find-by-id/plant-find-by-id.query.ts',
+  ])('DDD-8 errors on constructors without a props object in %s', async (file) => {
+    for (const params of ['a: string, b: string', 'value: string']) {
+      const messages = await customMessages(file, `export class Thing {\n  constructor(${params}) {}\n}\n`);
+      expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
+        ['jsisques/props-constructor', 2],
+      ]);
+    }
+  });
+
+  it.each(['src/contexts/plants', 'src/shared'])('DDD-8 lets value objects take a single value in %s', async (base) => {
+    const file = `${base}/domain/value-objects/plant-name/plant-name.vo.ts`;
+    const code = (params: string) => `export class PlantName {\n  constructor(${params}) {}\n}\n`;
+    expect(await customMessages(file, code('value: string'))).toEqual([]);
+    expect(
+      (await customMessages(file, code('a: string, b: string'), 'warn')).map((message) => [message.ruleId, message.severity]),
+    ).toEqual([['jsisques/value-object-constructor', 1]]);
+    expect(await customMessages(file.replace('.ts', '.spec.ts'), code('a: string, b: string'))).toEqual([]);
   });
 
   it('DDD-8 leaves injection kinds alone', async () => {

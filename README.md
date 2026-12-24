@@ -130,13 +130,13 @@ export default [...base(), ...ddd({ layout: 'library', drivingLayer: ['transport
 
 `layout: 'library'` enforces only the layer skeleton: `src/{domain,application,infrastructure}/` plus the configured driving layers, and rejects `src/contexts/`, `src/shared/` and `src/core/`. Inside each layer the interior is free — any sub-folder and any file name — so a kit library can declare its own kind folders (`aggregate-root/`, `querying/`, `value-objects/`, `persistence/`, `messaging/`, …); the artifact conventions apply to applications, not to libraries. `drivingLayer` accepts one value or an array, in any layout; driving layers never import each other. See [DDD-31](docs/ddd.md#ddd-31-libraries-keep-their-layers-directly-in-src).
 
-Deliberate non-props constructors — for example base-class constructors in a kit, like `constructor(value: string, options?: …)` — can be exempted from DDD-8 `props-constructor` with `propsRuleIgnores?: string | readonly string[]`, default `[]` (issue #31):
+Deliberate exceptions to the DDD-8 constructors — for example base-class constructors in a kit, like `constructor(value: string, options?: …)` — can be exempted from `props-constructor` and `value-object-constructor` with `propsRuleIgnores?: string | readonly string[]`, default `[]` (issue #31):
 
 ```js
 export default [...base(), ...ddd({ layout: 'library', drivingLayer: 'transport', propsRuleIgnores: ['src/domain/**/base/**'] })];
 ```
 
-The globs use the flat-config `ignores` syntax and are relative to the config root. They are merged into the `ignores` of the `@jsisques/ddd/props-constructors` entry only, so no other rule is affected.
+The globs use the flat-config `ignores` syntax and are relative to the config root. They are merged into the `ignores` of the `@jsisques/ddd/props-constructors` and `@jsisques/ddd/value-object-constructors` entries only, so no other rule is affected.
 
 ## Using `ddd()`
 

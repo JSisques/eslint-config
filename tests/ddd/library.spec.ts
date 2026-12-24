@@ -143,13 +143,16 @@ describe('library layout imports (DDD-14)', () => {
 });
 
 describe('library layout content rules', () => {
-  it('DDD-8 checks props constructors in src/domain', async () => {
+  it.each([
+    ['src/domain/events/locale-changed/locale-changed.event.ts', 'jsisques/props-constructor'],
+    ['src/domain/value-objects/locale/locale.vo.ts', 'jsisques/value-object-constructor'],
+  ])('DDD-8 checks constructors in %s', async (file, rule) => {
     const messages = await lint(
       BOTH,
-      'src/domain/value-objects/locale/locale.vo.ts',
+      file,
       'export class Thing {\n  constructor(a: string, b: string) {}\n}\n',
     );
-    expect(messages.map((message) => message.ruleId)).toContain('jsisques/props-constructor');
+    expect(messages.map((message) => message.ruleId)).toContain(rule);
   });
 
   it('DDD-11 keeps the clock out of src/domain', async () => {
