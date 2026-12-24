@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.0](https://github.com/JSisques/eslint-config/compare/v1.1.0...v2.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ddd:** require the path alias instead of parent imports ([#63](https://github.com/JSisques/eslint-config/issues/63))
+
+### Features
+
+* **ddd:** require the path alias instead of parent imports ([#63](https://github.com/JSisques/eslint-config/issues/63)) ([d70944d](https://github.com/JSisques/eslint-config/commit/d70944dce6654ff240ec5d423bd04f0b26321f18))
+* **nestjs:** detect the query bus of nestjs-kit on the write side ([#64](https://github.com/JSisques/eslint-config/issues/64)) ([be4efae](https://github.com/JSisques/eslint-config/commit/be4efae9ea62daf43e2ca1ba9e5173ef29377637))
+
 ## [1.1.0](https://github.com/JSisques/eslint-config/compare/v1.0.0...v1.1.0) (2026-12-24)
 
 
