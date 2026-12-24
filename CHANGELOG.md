@@ -1,5 +1,28 @@
 # Changelog
 
+## [3.0.0](https://github.com/JSisques/eslint-config/compare/v2.0.0...v3.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ddd:** existing value objects with unnamed or external limits get new lint errors. Move each limit to `static readonly` in its class. `severity: 'warn'` downgrades the rules while migrating.
+
+### Features
+
+* **ddd:** check that the limits of a value object live in it ([#82](https://github.com/JSisques/eslint-config/issues/82)) ([536607e](https://github.com/JSisques/eslint-config/commit/536607ec5bcb9792e514f60a7e563a4fc8fa7408))
+* **ddd:** check that use case names start with an entity of the context ([#83](https://github.com/JSisques/eslint-config/issues/83)) ([77475bf](https://github.com/JSisques/eslint-config/commit/77475bfb5cd3191329cddd6e7063a325c523cefb))
+* **ddd:** check what a DTO holds and require response DTOs in REST and MCP ([#84](https://github.com/JSisques/eslint-config/issues/84)) ([7a80938](https://github.com/JSisques/eslint-config/commit/7a80938b369199cf30b21c1c5114dd73317c4cc3))
+* **ddd:** enforce aggregate builders and value object brands ([#68](https://github.com/JSisques/eslint-config/issues/68)) ([5618c80](https://github.com/JSisques/eslint-config/commit/5618c80f4de66eeb0dd4c239bae990bd087cfcd1))
+* **ddd:** enforce the shape of events and the name of the aggregate class ([#78](https://github.com/JSisques/eslint-config/issues/78)) ([6796cde](https://github.com/JSisques/eslint-config/commit/6796cde07824663945682a49eaf5b01e7f3d4b5b))
+* **ddd:** give integration event contracts a folder and check them ([#81](https://github.com/JSisques/eslint-config/issues/81)) ([23db22d](https://github.com/JSisques/eslint-config/commit/23db22d03be2cc4e6a68657c8dd628573a38a158))
+* **ddd:** let value objects of a single value take it directly ([#72](https://github.com/JSisques/eslint-config/issues/72)) ([efa38c8](https://github.com/JSisques/eslint-config/commit/efa38c894a9e5f1a2fed7ba580fe5326347b4bb1))
+* **ddd:** require value objects in the fields of a command ([#73](https://github.com/JSisques/eslint-config/issues/73)) ([5d08399](https://github.com/JSisques/eslint-config/commit/5d08399b7700c04f5a527986eaf22fcfb9fb9bc5))
+
+
+### Bug Fixes
+
+* **ddd:** allow local variables in handlers ([#67](https://github.com/JSisques/eslint-config/issues/67)) ([90de8d2](https://github.com/JSisques/eslint-config/commit/90de8d225aea34dada728d018e025c01c08b2708))
+
 ## [2.0.0](https://github.com/JSisques/eslint-config/compare/v1.1.0...v2.0.0) (2026-12-24)
 
 
