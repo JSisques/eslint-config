@@ -82,6 +82,7 @@ Outside contexts: `src/core/`, `src/shared/`, `src/support/`, `src/database/`.
 
 - `{name}.command.ts` / `{name}.query.ts` export one class `{Name}Command` / `{Name}Query` holding data only: no methods besides the constructor.
 - `{name}.handler.ts` exports one class `{Name}Handler` with an `execute` method.
+- The methods of a handler may declare local variables, with any name. At file level there is only the class: no second class and no constant.
 - Required files: DDD-6 (commands) and DDD-6b (queries). Imports: DDD-14.
 - Decided 2026-11-28 (was proposal P1).
 

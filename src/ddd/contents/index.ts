@@ -40,7 +40,10 @@ function singleInterface(
   };
 }
 
-/** One class `{Name}Handler` (DDD-17). Its `execute` contract is checked by NEST-1 and DDD-5. */
+/**
+ * One class `{Name}Handler` (DDD-17), whose methods may hold local variables with any name. Its
+ * `execute` contract is checked by NEST-1 and DDD-5.
+ */
 const handlerFile = (bases: string[]): FileRules => ({
   filePattern: useCaseFile(bases, '{commands,queries}', 'handler'),
   allowOnlySpecifiedSelectors: true,
@@ -48,6 +51,7 @@ const handlerFile = (bases: string[]): FileRules => ({
   rules: [
     { selector: 'class', scope: 'fileExport', format: '{FileName}Handler', filenamePartsToRemove: '.handler' },
     { selector: ['propertyDefinition', 'function', 'arrowFunction'], scope: 'nestedSelectors' },
+    { selector: ['variable', 'variableExpression'], scope: 'nestedSelectors', format: '.+' },
   ],
 });
 
