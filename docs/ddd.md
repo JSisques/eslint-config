@@ -214,6 +214,7 @@ Spec requirement (DDD-7) and constructor style (DDD-8) are fixed per kind folder
 | application | port | No | — |
 | application | service | Yes | injection |
 | application | constants | No | — |
+| application | integration event (DDD-38) | No | — |
 
 Infrastructure and transport kinds (revised 2026-11-28 against DDD-16, DDD-20, DDD-21; reviewed and decided the same day):
 
@@ -461,6 +462,7 @@ Baseline observed in `sisques-labs/gardenia-web` (reviewed 2026-11-28):
 ### DDD-25. Imports between contexts
 
 - Only files under `infrastructure/contexts/{target}/` may import from another context, and only from `{target}`.
+- One exception (DDD-38): `transport/{messaging technology}/consumers/**` of a context may import `application/integration-events/**` of any context, and nothing else of it.
 - Allowed from the target context:
   - command and query classes, inputs and results: `application/commands/**` and `application/queries/**` (`.command.ts`, `.query.ts`, `.input.ts`, `.result.ts`), to dispatch through the bus;
   - its view models (`domain/view-models/**`) as type-only imports (`import type`), to read query results.
@@ -691,7 +693,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
   - Renaming the class changes the value of the new events, and the stored ones keep the old one. If something filters by `aggregateType`, the rename needs a migration.
   - A bundler that minifies class names breaks it. A server compiled with `tsc` is not affected; one that is bundled must keep the names (`keepNames` in esbuild, `keep_classnames` in terser).
 - Specs are not checked: a test should write the expected text.
-- It does not apply to integration events, which have their own envelope in ddd-kit.
+- It does not apply to integration events, which have their own envelope in ddd-kit and their own contract (DDD-38).
 - Rejected: importing the aggregate in the event to read its name (both files would import each other), and a fixed text in a constant (it repeats the name of the class and can be wrong).
 - Decided 2026-12-24 (issue #74).
 
@@ -702,7 +704,37 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Interfaces, types and any other declaration of the file stay allowed, except exported literal constants (DDD-15).
 - Decided 2026-12-24 (issue #74).
 
-### DDD-12. Projections, event store and outbox (deferred)
+### DDD-38. Integration event contracts
+
+- A domain event is read by its own context and changes with the model. An integration event is read by other contexts and applications: it is a public promise, and it only changes with a new version. They live apart, so renaming a field of the aggregate never breaks a consumer.
+- The contract lives in `application/integration-events/{name}/{name}.integration-event.ts` of the context that publishes it, or of `src/shared/`. `{name}` is `{name}-{past-verb}`, like a domain event. It is in `application` because publishing is something the application does; the model does not know who listens.
+- It has no spec: it is a definition (DDD-7).
+- The file exports one constant, `{name}Contract`, one type, `{Name}Payload`, and nothing else. The constant is an object, or a call that receives the object first. As in DDD-15, the type has a maximum and not a minimum: a missing type is not reported.
+
+  ```ts
+  // application/integration-events/note-created/note-created.integration-event.ts
+  import { z } from 'zod';
+
+  export const noteCreatedContract = {
+    name: 'note.created',
+    version: 1,
+    payload: z.object({ noteId: z.uuid(), title: z.string(), createdAt: z.iso.datetime() }),
+  };
+
+  export type NoteCreatedPayload = z.infer<typeof noteCreatedContract.payload>;
+  ```
+
+- The contract has exactly `name`, `version` and `payload`, the fields of `IEventContract` in ddd-kit. `version` is a literal integer, 1 or more. `name` is a literal text: with its dots replaced by hyphens, it is the name of the folder (`order-line.added` in `order-line-added/`).
+- A later version lives next to the first one, in a folder that ends in `-v{n}`, because both are published while the consumers move: `note-created-v2/` has the name `note.created` and `version: 2`, and exports `noteCreatedV2Contract` and `NoteCreatedV2Payload`. Without the suffix, the version is 1.
+- The contract only imports packages: nothing from `domain`, from its own context, from another one, from `src/shared/` or from `src/core/`. If the schema used a constant or an interface of the model, a change in the model would silently change what the consumers receive.
+- The consumers of a context import the contracts of the others (exception of DDD-25) and turn them into a command of their own context, so the rest never sees the contract. The consumers of `src/shared/` cannot, because the shared kernel never imports a context (DDD-24). A consumer in another application writes its own copy.
+- `layout: 'library'` is not affected: the interior of its layers is free (DDD-31).
+- Rejected: `domain/integration-events/` (the domain would know the public contract and need a schema library), `infrastructure/messaging/{technology}/` (the contract does not depend on the broker, and `application` cannot import `infrastructure`), a package with all the contracts (too much for contexts of one application; still possible), and a copy per consumer inside one application (the compiler can check both sides).
+- Not checked: that a published contract does not change. It needs the previous version of the file, so it belongs to CI.
+- Decided 2026-12-24 (issue #75).
+
+### DDD-12. Projections and event store (deferred)
 
 - Their design belongs to the kits, not to this package: see `../kits/README.md` (outside this repo).
 - Lint rules for them (folders, naming, imports) are defined once the kit design exists.
+- The outbox and the inbox are no longer pending: the kits have them, and the contracts they carry follow DDD-38.

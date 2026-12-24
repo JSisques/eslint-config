@@ -374,6 +374,30 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "name": "integration-events",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-v\\d+",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-v\\d+.integration-event.ts"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.integration-event.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.integration-event.ts"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -2681,6 +2705,30 @@
                   "children": [
                     {
                       "name": "{folder-name}.constants.ts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "integration-events",
+              "children": [
+                {
+                  "name": "{kebab-case}-v\\d+",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-v\\d+.integration-event.ts"
+                    }
+                  ]
+                },
+                {
+                  "name": "{kebab-case}",
+                  "enforceExistence": [
+                    "{node-name}.integration-event.ts"
+                  ],
+                  "children": [
+                    {
+                      "name": "{folder-name}.integration-event.ts"
                     }
                   ]
                 }

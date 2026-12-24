@@ -29,6 +29,8 @@ describe('application kinds (DDD-3, DDD-4, DDD-5, DDD-6, DDD-6b, DDD-9, DDD-19)'
     'queries/plant-find-by-id/plant-find-by-id.handler.spec.ts',
     'ports/plant-notifier/plant-notifier.port.ts',
     'constants/max-name-length/max-name-length.constants.ts',
+    'integration-events/note-created/note-created.integration-event.ts',
+    'integration-events/note-created-v2/note-created-v2.integration-event.ts',
     'services/write/assert-plant-exists/assert-plant-exists.service.ts',
     'services/write/assert-plant-exists/assert-plant-exists.service.spec.ts',
     'services/read/enrich-plant/enrich-plant.service.ts',
@@ -37,7 +39,17 @@ describe('application kinds (DDD-3, DDD-4, DDD-5, DDD-6, DDD-6b, DDD-9, DDD-19)'
     expect(await lintIn(VALID, file)).toEqual([]);
   });
 
+  it('accepts an integration event in src/shared (DDD-38)', async () => {
+    const file = 'src/shared/application/integration-events/note-created/note-created.integration-event.ts';
+    const messages = await lintText(ddd({ drivingLayer: 'transport', root: VALID }), 'export {};\n', file, VALID);
+    expect(messages.filter((message) => message.ruleId === RULE)).toEqual([]);
+  });
+
   it.each([
+    ['DDD-38: another file next to an integration event', 'integration-events/plant-created/plant-created.integration-event.spec.ts'],
+    ['DDD-38: another file next to a later version', 'integration-events/plant-created-v2/plant-created-v2.integration-event.spec.ts'],
+    ['DDD-38: integration event without its folder', 'integration-events/plant-moved.integration-event.ts'],
+    ['DDD-38: integration event not named after its folder', 'integration-events/plant-updated/plant-removed.integration-event.ts'],
     ['DDD-6: command folder without .handler.spec.ts', 'commands/plant-update/plant-update.command.ts'],
     ['DDD-5/DDD-6b: .result.ts in a query folder', 'queries/plant-find-all/plant-find-all.result.ts'],
     ['DDD-19: command name without {entity}-{action}', 'commands/create/create.command.ts'],

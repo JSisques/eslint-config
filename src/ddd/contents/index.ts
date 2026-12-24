@@ -1,6 +1,6 @@
 import { createFileComposition, type FileCompositionConfig } from 'eslint-plugin-project-structure';
 
-import { type IResolvedDddOptions, layerBases } from '../options.js';
+import { type IResolvedDddOptions, integrationEventFiles, layerBases } from '../options.js';
 
 type FileRules = FileCompositionConfig['filesRules'][number];
 
@@ -73,6 +73,35 @@ const constantsFile: FileRules = {
     { selector: 'type', scope: 'fileExport', format: '{PascalCase}' },
   ],
 };
+
+/**
+ * One contract `{name}Contract`, one type `{Name}Payload` and nothing else (DDD-38). The plugin sees
+ * an object as `variable` and the result of a call as `variableExpression`; both are a contract.
+ */
+function integrationEventFile(options: IResolvedDddOptions): FileRules[] {
+  const filePattern = integrationEventFiles(options);
+  if (filePattern.length === 0) return [];
+  const filenamePartsToRemove = '.integration-event';
+  return [
+    {
+      filePattern,
+      allowOnlySpecifiedSelectors: true,
+      rootSelectorsLimits: [
+        { selector: ['variable', 'variableExpression'], limit: 1 },
+        { selector: 'type', limit: 1 },
+      ],
+      rules: [
+        {
+          selector: ['variable', 'variableExpression'],
+          scope: 'fileExport',
+          format: '{fileName}Contract',
+          filenamePartsToRemove,
+        },
+        { selector: 'type', scope: 'fileExport', format: '{FileName}Payload', filenamePartsToRemove },
+      ],
+    },
+  ];
+}
 
 /** One exported document `{NAME}_QUERY`, `{NAME}_MUTATION` or `{NAME}_FRAGMENT` and nothing else (DDD-22). */
 const documentFile = (bases: string[], folder: string, suffix: string, constant: string): FileRules => ({
@@ -163,6 +192,7 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       handlerFile(bases),
       aggregateFile(bases),
       constantsFile,
+      ...integrationEventFile(options),
       ...graphqlFiles(options, bases),
       // Last: the first matching file rule wins.
       noExportedConstants,

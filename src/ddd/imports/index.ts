@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { createIndependentModules, type IndependentModulesConfig } from 'eslint-plugin-project-structure';
 
 import { readContexts } from '../contexts.js';
+import { MESSAGING } from '../lists.js';
 import { type DrivingLayer, type IResolvedDddOptions, layerBases } from '../options.js';
 import { readPathAliases } from './aliases.js';
 import { baseUrlFor } from './plugin-root.js';
@@ -135,6 +136,36 @@ function adapterModules(context: string, targets: string[]): Module[] {
   }));
 }
 
+/** A contract imports nothing of the application, so a change in the model never changes it (DDD-38). */
+const contractModule = (base: string, label: string): Module => ({
+  name: `${label} integration events`,
+  pattern: `${base}/application/integration-events/**`,
+  errorMessage: 'DDD-38: an integration event contract only imports packages, never the application it belongs to.',
+  allowImportsFrom: [],
+});
+
+/**
+ * The consumers of a context also import the contracts of the others, their public part (DDD-25,
+ * DDD-38). Not those of `src/shared/`, which never imports a context (DDD-24).
+ */
+function consumerModules(context: string, options: IResolvedDddOptions): Module[] {
+  if (!options.drivingLayers.includes('transport')) return [];
+  const base = `src/contexts/${context}`;
+  return [
+    {
+      name: `Context ${context} consumers`,
+      pattern: MESSAGING.map((technology) => `${base}/transport/${technology}/consumers/**`),
+      errorMessage:
+        'DDD-14/DDD-25: a consumer may only import domain, application, transport (own context or src/shared), src/core and the integration events of other contexts.',
+      allowImportsFrom: [
+        ...['domain', 'application', 'transport'].flatMap((layer) => [`${base}/${layer}/**`, `src/shared/${layer}/**`]),
+        CORE,
+        'src/contexts/*/application/integration-events/**',
+      ],
+    },
+  ];
+}
+
 /** Import direction between presentation kinds (DDD-30). Nothing imports `screens`. */
 const PRESENTATION_IMPORTS: Record<string, string[]> = {
   screens: ['layouts', 'components', 'hooks', 'stores', 'providers'],
@@ -200,8 +231,11 @@ function applicationModules(options: IResolvedDddOptions): Module[] {
         context,
         contexts.filter((other) => other !== context),
       ),
+      contractModule(`src/contexts/${context}`, `Context ${context}`),
+      ...consumerModules(context, options),
       ...contextModules(`src/contexts/${context}`, `Context ${context}`, options),
     ]),
+    contractModule('src/shared', 'Shared kernel'),
     ...contextModules('src/shared', 'Shared kernel', options),
     coreModule,
   ];

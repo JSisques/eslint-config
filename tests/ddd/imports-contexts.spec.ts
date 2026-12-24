@@ -47,6 +47,69 @@ describe('imports between contexts (DDD-25)', () => {
     expect((await lint(HANDLER, code)).map((message) => message.ruleId)).toEqual([MODULES]);
   });
 
+  const CONTRACT = '@/contexts/qr/application/integration-events/qr-created/qr-created.integration-event';
+  const consumer = (technology: string) =>
+    `src/contexts/plants/transport/${technology}/consumers/qr-created/qr-created.consumer.ts`;
+  const importing = (specifier: string) => `import { Value } from '${specifier}';\nexport type Copy = Value;\n`;
+  const ruleIds = async (file: string, specifier: string) =>
+    (await lint(file, importing(specifier))).map((message) => message.ruleId);
+
+  it.each([
+    ['bullmq', CONTRACT],
+    ['kafka', CONTRACT],
+    ['bullmq', '../../../../../qr/application/integration-events/qr-created/qr-created.integration-event'],
+    ['bullmq', '@/contexts/plants/application/commands/plant-create/plant-create.handler'],
+    ['bullmq', '@/contexts/plants/domain/aggregates/plant/plant.aggregate'],
+    ['bullmq', '@/shared/application/integration-events/tenant-created/tenant-created.integration-event'],
+    ['bullmq', '@/core/config/config'],
+  ])('lets a %s consumer import %s (DDD-38)', async (technology, specifier) => {
+    expect(await ruleIds(consumer(technology), specifier)).toEqual([]);
+  });
+
+  it.each([
+    '@/contexts/qr/application/commands/qr-create/qr-create.command',
+    '@/contexts/qr/domain/aggregates/qr/qr.aggregate',
+    '@/contexts/qr/infrastructure/persistence/typeorm/entities/qr/qr.entity',
+    '@/contexts/plants/infrastructure/contexts/qr/plant-qr/plant-qr.adapter',
+  ])('errors when a consumer imports %s', async (specifier) => {
+    expect(await ruleIds(consumer('bullmq'), specifier)).toEqual([MODULES]);
+  });
+
+  it.each([
+    HANDLER,
+    ADAPTER,
+    'src/contexts/plants/infrastructure/persistence/typeorm/repositories/plant-write-typeorm/plant-write-typeorm.repository.ts',
+    'src/contexts/plants/transport/rest/controllers/plant/plant.controller.ts',
+    'src/contexts/plants/transport/bullmq/mappers/plant/plant.mapper.ts',
+    'src/shared/transport/bullmq/consumers/qr-created/qr-created.consumer.ts',
+  ])('errors when %s imports the contract of a context it does not belong to', async (file) => {
+    expect(await ruleIds(file, CONTRACT)).toEqual([MODULES]);
+  });
+
+  it('lets a command handler import the contract of its own context', async () => {
+    const own = '@/contexts/plants/application/integration-events/plant-created/plant-created.integration-event';
+    expect(await ruleIds(HANDLER, own)).toEqual([]);
+  });
+
+  const OWN_CONTRACT = 'src/contexts/plants/application/integration-events/plant-created/plant-created.integration-event.ts';
+  const SHARED_CONTRACT = 'src/shared/application/integration-events/tenant-created/tenant-created.integration-event.ts';
+
+  it.each([
+    [OWN_CONTRACT, '@/contexts/plants/domain/aggregates/plant/plant.aggregate'],
+    [OWN_CONTRACT, '../../../domain/aggregates/plant/plant.aggregate'],
+    [OWN_CONTRACT, '@/contexts/plants/application/integration-events/plant-moved/plant-moved.integration-event'],
+    [OWN_CONTRACT, CONTRACT],
+    [OWN_CONTRACT, '@/shared/domain/interfaces/base/base.interface'],
+    [OWN_CONTRACT, '@/core/config/config'],
+    [SHARED_CONTRACT, '@/shared/domain/interfaces/base/base.interface'],
+  ])('errors when the contract %s imports %s (DDD-38)', async (file, specifier) => {
+    expect(await ruleIds(file, specifier)).toEqual([MODULES]);
+  });
+
+  it.each([OWN_CONTRACT, SHARED_CONTRACT])('lets the contract %s import a package', async (file) => {
+    expect(await ruleIds(file, 'eslint')).toEqual([]);
+  });
+
   it('downgrades type-only and module rules to warn with severity warn', async () => {
     const statement = `import { Value } from '${fromAdapter('qr/domain/view-models/qr/qr.view-model')}';`;
     const messages = await lint(ADAPTER, `${statement}\nexport type Copy = Value;\n`, 'warn');
