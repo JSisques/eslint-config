@@ -73,18 +73,22 @@ export class PlantFindByIdHandler implements IQueryHandler<PlantFindByIdQuery, P
   });
 
   describe('DDD-18: the write side never depends on the query bus', () => {
-    const code = "import { QueryBus } from '@nestjs/cqrs';\nexport const bus = QueryBus;\n";
+    describe.each([
+      ['QueryBus', "import { QueryBus } from '@nestjs/cqrs';\nexport const bus = QueryBus;\n"],
+      ['QUERY_BUS', "import { QUERY_BUS } from '@jsisques/nestjs-kit/cqrs';\nexport const bus = QUERY_BUS;\n"],
+    ])('%s', (_name, code) => {
+      it.each([COMMAND_HANDLER, WRITE_SERVICE])('is an error in %s', async (file) => {
+        expect(await ids(file, code, ['no-restricted-imports'])).toEqual([['no-restricted-imports', 2]]);
+      });
 
-    it.each([COMMAND_HANDLER, WRITE_SERVICE])('errors on QueryBus in %s', async (file) => {
-      expect(await ids(file, code, ['no-restricted-imports'])).toEqual([['no-restricted-imports', 2]]);
-    });
-
-    it('allows QueryBus on the read side', async () => {
-      expect(await ids(QUERY_HANDLER, code, ['no-restricted-imports'])).toEqual([]);
+      it('is allowed on the read side', async () => {
+        expect(await ids(QUERY_HANDLER, code, ['no-restricted-imports'])).toEqual([]);
+      });
     });
 
     it('allows CommandBus on the write side', async () => {
-      const commandBus = "import { CommandBus } from '@nestjs/cqrs';\nexport const bus = CommandBus;\n";
+      const commandBus =
+        "import { CommandBus } from '@nestjs/cqrs';\nimport { COMMAND_BUS } from '@jsisques/nestjs-kit/cqrs';\nexport const buses = [CommandBus, COMMAND_BUS];\n";
       expect(await ids(COMMAND_HANDLER, commandBus, ['no-restricted-imports'])).toEqual([]);
     });
   });

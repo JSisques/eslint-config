@@ -20,6 +20,9 @@ const WRITE_SIDE_FILES = [
   'src/shared/application/services/write/**/*.{ts,mts,cts}',
 ];
 
+/** What a handler injects to dispatch queries, by package. */
+const QUERY_BUSES = { '@nestjs/cqrs': 'QueryBus', '@jsisques/nestjs-kit/cqrs': 'QUERY_BUS' };
+
 /**
  * NestJS entry point (D3): base plus the rules that only exist because of NestJS (DDD-0). It does
  * not include `ddd`; compose it with the preconfigured `ddd()` export. Our own rules ship with the
@@ -59,13 +62,11 @@ export const nestjs = (options: ISeverityOptions = {}): Linter.Config[] => {
         'no-restricted-imports': [
           severity,
           {
-            paths: [
-              {
-                name: '@nestjs/cqrs',
-                importNames: ['QueryBus'],
-                message: 'DDD-18: the write side never dispatches queries; check data through services/write/assert-*.',
-              },
-            ],
+            paths: Object.entries(QUERY_BUSES).map(([name, bus]) => ({
+              name,
+              importNames: [bus],
+              message: 'DDD-18: the write side never dispatches queries; check data through services/write/assert-*.',
+            })),
           },
         ],
       },
