@@ -632,8 +632,8 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 
     constructor(input: ICreateNoteInput) {
       super();
-      this.title = new NoteTitle({ value: input.title });
-      this.pinned = new NotePinned({ value: input.pinned });
+      this.title = new NoteTitle(input.title);
+      this.pinned = new NotePinned(input.pinned);
     }
   }
   ```
