@@ -38,6 +38,20 @@ const servicesFolder: FolderRule = {
   ],
 };
 
+/**
+ * The public contracts of the events other contexts read: definitions, without a spec (DDD-38). The
+ * plugin reads `{folder-name}` of `note-created-v2` as `note-created-v-2`, so it cannot tie the file
+ * to the folder of a later version: `jsisques/integration-event-contract` does it.
+ */
+const integrationEventsFolder: FolderRule = {
+  name: 'integration-events',
+  children: [
+    // First: the first matching name wins, and `{kebab-case}` also matches a version.
+    { name: '{kebab-case}-v\\d+', children: [{ name: '{kebab-case}-v\\d+.integration-event.ts' }] },
+    artifactFolder({ suffix: 'integration-event', spec: false }),
+  ],
+};
+
 export const applicationLayer: FolderRule = {
   name: 'application',
   children: [
@@ -46,5 +60,6 @@ export const applicationLayer: FolderRule = {
     servicesFolder,
     kindFolder({ folder: 'ports', suffix: 'port', spec: false }),
     kindFolder({ folder: 'constants', suffix: 'constants', spec: false }),
+    integrationEventsFolder,
   ],
 };

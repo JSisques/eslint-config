@@ -1,7 +1,7 @@
 import type { Linter } from 'eslint';
 
 import { jsisquesPlugin } from '../rules/index.js';
-import { type IResolvedDddOptions, layerBases } from './options.js';
+import { type IResolvedDddOptions, integrationEventFiles, layerBases } from './options.js';
 
 /** Kinds whose constructor always takes a props object, from the DDD-9 table. */
 const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'view-models'];
@@ -35,6 +35,20 @@ function parentImports(options: IResolvedDddOptions): Linter.Config[] {
       files: ['src/**/*.{ts,tsx,mts,cts,astro}'],
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/no-parent-imports': options.severity },
+    },
+  ];
+}
+
+/** The contract other contexts and applications rely on (DDD-38). */
+function integrationEvents(options: IResolvedDddOptions): Linter.Config[] {
+  const files = integrationEventFiles(options);
+  if (files.length === 0) return [];
+  return [
+    {
+      name: '@jsisques/ddd/integration-events',
+      files,
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/integration-event-contract': options.severity },
     },
   ];
 }
@@ -127,6 +141,7 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/query-handler-returns-paginated-result': options.severity },
     },
+    ...integrationEvents(options),
     ...inlineGraphql(options, bases),
     ...parentImports(options),
   ];

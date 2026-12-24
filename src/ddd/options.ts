@@ -138,3 +138,12 @@ export function resolveOptions(options: IInternalDddOptions | undefined): IResol
 export function layerBases(options: Pick<IResolvedDddOptions, 'layout'>): string[] {
   return options.layout === 'library' ? ['src'] : ['src/contexts/*', 'src/shared'];
 }
+
+/**
+ * Integration event contracts (DDD-38), in contexts and in the shared kernel. None in a library: the
+ * interior of its layers is free (DDD-31).
+ */
+export function integrationEventFiles(options: Pick<IResolvedDddOptions, 'layout'>): string[] {
+  if (options.layout === 'library') return [];
+  return layerBases(options).map((base) => `${base}/application/integration-events/*/*.integration-event.ts`);
+}

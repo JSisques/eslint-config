@@ -35,6 +35,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-21 | `infrastructure/contexts/{target}/`: target exists and is not the own context | ps/folder, tree generated per context (confirmed by spike) |
 | DDD-23 | Contexts in `src/contexts/` | ps/folder |
 | DDD-24 | Outside contexts only `src/shared/` and `src/core/` | ps/folder |
+| DDD-38 | `application/integration-events/{name}/{name}.integration-event.ts`, no spec; a later version in `{name}-v{n}/` | ps/folder |
 | DDD-26 | Builder folder has `.builder`, `-builder.factory`, `.builder.spec` | ps/folder |
 
 ### Imports
@@ -46,6 +47,8 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-18 | Write side never imports the query bus | `nestjs`: config `no-restricted-imports` (`QueryBus` from `@nestjs/cqrs`, `QUERY_BUS` from `@jsisques/nestjs-kit/cqrs`); ps/modules cannot see named imports from a package |
 | DDD-24 | `core` and `shared` never import contexts; `domain` never imports `core`; composition roots exempt | ps/modules |
 | DDD-25 | Only `infrastructure/contexts/{target}/` imports another context, limited files, view models type-only | ps/modules + `@typescript-eslint/no-restricted-imports` (`allowTypeImports`, generated per pair; confirmed with relative paths and aliases, 2026-12-02) |
+| DDD-38 | An integration event contract imports nothing of the application, only packages | ps/modules |
+| DDD-25, DDD-38 | `transport/{messaging technology}/consumers/` of a context also imports `application/integration-events/` of any context | ps/modules |
 
 ### File contents
 
@@ -70,6 +73,8 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-36 | A `*.event.ts` imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/event-plain-data` |
 | DDD-36 | The value of an `aggregateType` property is `{Class}.name` in a `*.aggregate.ts`, with a class of that file, and `props.aggregateType` in a `*.event.ts` | custom: `jsisques/aggregate-type-from-class` |
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |
+| DDD-38 | A `*.integration-event.ts` exports at most one constant `{name}Contract` and one type `{Name}Payload`, and nothing else | ps/composition |
+| DDD-38 | The contract has exactly `name`, `version` and `payload`; `version` is a literal integer that matches the `-v{n}` of the folder (1 without it), and `name` a literal text that matches the rest; the file is named after its folder, which ps/folder cannot check with a version | custom: `jsisques/integration-event-contract` |
 | DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required | factory (config build time) |
 | DDD-22 | `persistence/{technology}` closed list selected by `drivingLayer` (`presentation`: `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
 | DDD-22 | Frontend only: `infrastructure/api/{protocol}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`), narrowed by the `api` option | ps/folder, list chosen by the factory |
