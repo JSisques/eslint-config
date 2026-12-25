@@ -58,6 +58,8 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-17 | `.handler` has an `execute` method | not enforced by ps/composition (it cannot require a method name); covered indirectly by DDD-5 for queries and NEST-1 for NestJS command handlers |
 | DDD-15 | Exported literal constants only in `.constants.ts`, exactly one per file, named after the file; at most one exported type next to it | ps/composition (confirmed by spike) |
 | DDD-15 | In concrete classes of `domain/value-objects/**/*.vo.ts`, the limits in the options of `super(...)` are `static readonly` members of the same class; `0`, `1`, texts, booleans, regular expressions, the `values` of a closed set and the `version` of a UUID are not checked | custom: `jsisques/value-object-limits` |
+| DDD-4 | The interface of the `*.result.ts` of a command has a member `id` or `ids`; not checked when it extends another interface | custom: `jsisques/command-result-minimal` |
+| DDD-4 | The `*.result.ts` of a command imports nothing from an `.aggregate`, `.view-model` or `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/command-result-minimal` |
 | DDD-5 | Query handlers declare `execute` as returning `PaginatedResult<...>` or `Promise<PaginatedResult<...>>` (by type name); a missing annotation is reported, since no type information is used | custom: `jsisques/query-handler-returns-paginated-result` |
 | DDD-5 | No `services/read/assert-*` | ps/folder |
 | DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom: `jsisques/props-constructor` |
@@ -71,6 +73,8 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-35 | Each field of a `*.command.ts` has a written type made of value objects: types imported from a `.vo` module or from a package, alone, in arrays or in unions with `null` or `undefined` | custom: `jsisques/command-value-objects` |
 | DDD-35 | The `*.input.ts` of a command imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/command-input-plain-values` |
 | DDD-36 | The only instance property of a `domain/events/**/*.event.ts` is `data`, `readonly` and with a written type; no parameter properties | custom: `jsisques/event-data` |
+| DDD-36 | The exported class of `domain/events/**/*.event.ts` is `{Name}Event`, named after the file | ps/composition |
+| DDD-36 | The exported class of a `*.event.ts`, unless it is abstract, declares `static readonly EVENT_NAME` with a literal text in `UPPER_SNAKE_CASE` | custom: `jsisques/event-name` |
 | DDD-36 | A `*.event.ts` imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/event-plain-data` |
 | DDD-36 | The value of an `aggregateType` property is `{Class}.name` in a `*.aggregate.ts`, with a class of that file, and `props.aggregateType` in a `*.event.ts` | custom: `jsisques/aggregate-type-from-class` |
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |

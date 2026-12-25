@@ -4,9 +4,11 @@ import { aggregateBuiltByBuilder } from './aggregate-built-by-builder.js';
 import { aggregateTypeFromClass } from './aggregate-type-from-class.js';
 import { builderBuildsAggregate } from './builder-builds-aggregate.js';
 import { commandInputPlainValues } from './command-input-plain-values.js';
+import { commandResultMinimal } from './command-result-minimal.js';
 import { commandValueObjects } from './command-value-objects.js';
 import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
 import { eventData } from './event-data.js';
+import { eventName } from './event-name.js';
 import { eventPlainData } from './event-plain-data.js';
 import { graphqlInputName } from './graphql-input-name.js';
 import { injectionToken } from './injection-token.js';
@@ -34,9 +36,11 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'aggregate-type-from-class': aggregateTypeFromClass,
     'builder-builds-aggregate': builderBuildsAggregate,
     'command-input-plain-values': commandInputPlainValues,
+    'command-result-minimal': commandResultMinimal,
     'command-value-objects': commandValueObjects,
     'cqrs-handler-wiring': cqrsHandlerWiring,
     'event-data': eventData,
+    'event-name': eventName,
     'event-plain-data': eventPlainData,
     'graphql-input-name': graphqlInputName,
     'injection-token': injectionToken,

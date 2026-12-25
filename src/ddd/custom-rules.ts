@@ -151,6 +151,7 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       plugins: { jsisques: jsisquesPlugin },
       rules: {
         'jsisques/event-data': options.severity,
+        'jsisques/event-name': options.severity,
         'jsisques/event-plain-data': options.severity,
         'jsisques/aggregate-type-from-class': [options.severity, { from: 'props' }],
       },
@@ -175,6 +176,12 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       files: inUseCases('commands', '*.input.ts'),
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/command-input-plain-values': options.severity },
+    },
+    {
+      name: '@jsisques/ddd/command-results',
+      files: inUseCases('commands', '*.result.ts'),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/command-result-minimal': options.severity },
     },
     {
       name: '@jsisques/ddd/query-handlers',
