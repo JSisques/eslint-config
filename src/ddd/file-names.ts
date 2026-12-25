@@ -1,8 +1,9 @@
-import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, relative, resolve, sep } from 'node:path';
 
 import type { Rule } from 'eslint';
-import { type FolderStructureConfig, projectStructurePlugin } from 'eslint-plugin-project-structure';
+import { type FileCompositionConfig, type FolderStructureConfig, projectStructurePlugin } from 'eslint-plugin-project-structure';
 
+import { pascalCase } from '../rules/file-name.js';
 import { pluginProjectRoot } from './imports/plugin-root.js';
 import type { FolderRule } from './structure/artifact.js';
 
@@ -20,16 +21,8 @@ function patchContext(name: string, overrides: (context: Rule.RuleContext) => Pr
   rule[PATCHED] = true;
 }
 
-/**
- * `plan-3d.builder.ts` → `plan_3d.builder.ts`. file-composition only drops a hyphen that precedes a
- * letter, so `{FileName}` was `Plan-3d`, but it drops every underscore. `{FILE_NAME}` is the same for both.
- */
-function withReadableDigits(filename: string): string {
-  return join(dirname(filename), basename(filename).replace(/-(?=\d)/g, '_'));
-}
-
 /** Kebab-case with a digit: the only names that the plugin changes when it converts them to kebab-case. */
-const FOLDER_WITH_DIGIT = /^(?=.*\d)[a-z\d]+(-[a-z\d]+)*$/;
+const KEBAB_WITH_DIGIT = /^(?=.*\d)[a-z\d]+(-[a-z\d]+)*$/;
 const FILE_WITH_DIGIT = /^(?=.*\d)[a-z\d]+([-.][a-z\d]+)*$/;
 
 /** Writes a name with digits in place of its reference; any other name is left to the plugin. */
@@ -45,11 +38,11 @@ function withLiteralNames(rule: FolderRule, path: string[], depth: number): Fold
   if (depth >= path.length) return rule;
   const existence = rule.enforceExistence;
   const [node, withDigit] = rule.children
-    ? [path[depth], FOLDER_WITH_DIGIT]
+    ? [path[depth], KEBAB_WITH_DIGIT]
     : [path[depth]?.replace(/\.[^.]*$/, ''), FILE_WITH_DIGIT];
   return {
     ...rule,
-    ...(rule.name ? { name: writeName(rule.name, '{folder-name}', path[depth - 1], FOLDER_WITH_DIGIT) } : {}),
+    ...(rule.name ? { name: writeName(rule.name, '{folder-name}', path[depth - 1], KEBAB_WITH_DIGIT) } : {}),
     ...(existence
       ? { enforceExistence: [existence].flat().map((name) => writeName(name, '{node-name}', node, withDigit)) }
       : {}),
@@ -63,9 +56,38 @@ function literalNames(context: Rule.RuleContext): PropertyDescriptorMap {
   if (!Array.isArray(config?.structure)) return {};
   const root = resolve(pluginProjectRoot(), config.projectRoot ?? '.', config.structureRoot ?? '.');
   const path = relative(root, context.filename).split(sep);
-  if (!path.slice(0, -1).some((folder) => FOLDER_WITH_DIGIT.test(folder))) return {};
+  if (!path.slice(0, -1).some((folder) => KEBAB_WITH_DIGIT.test(folder))) return {};
   const structure = config.structure.map((rule) => withLiteralNames(rule, path, 0));
   return { options: { value: [{ ...config, structure }] } };
+}
+
+type NameRule = NonNullable<FileCompositionConfig['filesRules'][number]['rules']>[number];
+
+/** The rule with the name of the file written in its formats: `{FileName}Builder` → `Plan3dBuilder`. */
+function withFileName(rule: NameRule, file: string): NameRule {
+  const name = [rule.filenamePartsToRemove ?? []].flat().reduce((rest, part) => rest.replaceAll(part, ''), file);
+  if (!rule.format || !KEBAB_WITH_DIGIT.test(name)) return rule;
+  const words = name.split('-');
+  const pascal = pascalCase(words);
+  const format = [rule.format].flat().map((text) =>
+    text
+      .replaceAll('{FileName}', pascal)
+      .replaceAll('{fileName}', pascal.charAt(0).toLowerCase() + pascal.slice(1))
+      .replaceAll('{FILE_NAME}', words.join('_').toUpperCase()),
+  );
+  return { ...rule, format };
+}
+
+/** file-composition reads `plan-3d` as `Plan-3d` in PascalCase and as `PLAN_3_D` in SNAKE_CASE. */
+function literalFormats(context: Rule.RuleContext): PropertyDescriptorMap {
+  const config = context.options[0] as FileCompositionConfig | undefined;
+  const file = basename(context.filename).replace(/\.[^.]*$/, '');
+  if (!/\d/.test(file) || !config?.filesRules) return {};
+  const filesRules = config.filesRules.map((files) => ({
+    ...files,
+    ...(files.rules ? { rules: files.rules.map((rule) => withFileName(rule, file)) } : {}),
+  }));
+  return { options: { value: [{ ...config, filesRules }] } };
 }
 
 /**
@@ -73,6 +95,6 @@ function literalNames(context: Rule.RuleContext): PropertyDescriptorMap {
  * `plan-3-d.builder.ts` and to export `Plan-3dBuilder`, which no class can be called.
  */
 export function patchFileNames(): void {
-  patchContext('file-composition', ({ filename }) => ({ filename: { value: withReadableDigits(filename) } }));
+  patchContext('file-composition', literalFormats);
   patchContext('folder-structure', literalNames);
 }
