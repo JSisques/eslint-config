@@ -37,8 +37,7 @@ const servicesFolder: FolderRule = {
 
 /**
  * The public contracts of the events other contexts read: definitions, without a spec (DDD-38). The
- * plugin reads `{folder-name}` of `note-created-v2` as `note-created-v-2`, so it cannot tie the file
- * to the folder of a later version: `jsisques/integration-event-contract` does it.
+ * file of a later version is tied to its folder by `jsisques/integration-event-contract`.
  */
 const integrationEventsFolder: FolderRule = {
   name: 'integration-events',

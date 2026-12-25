@@ -34,6 +34,17 @@ export function literalValue(node: TSESTree.Node | null | undefined): unknown {
   return value?.type === AST_NODE_TYPES.Literal ? value.value : undefined;
 }
 
+/** `Symbol('{text}')`, with the text written as a literal. */
+export function isSymbolOf(node: TSESTree.Node | null | undefined, text: string): boolean {
+  const value = unwrap(node);
+  return (
+    value?.type === AST_NODE_TYPES.CallExpression &&
+    value.callee.type === AST_NODE_TYPES.Identifier &&
+    value.callee.name === 'Symbol' &&
+    literalValue(value.arguments[0]) === text
+  );
+}
+
 interface IExportedDeclaration {
   /** The name other modules import. */
   name: string;

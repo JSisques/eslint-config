@@ -136,7 +136,16 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       name: '@jsisques/ddd/builders',
       files: ['src/**/domain/builders/**/*.builder.ts'],
       plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/builder-builds-aggregate': options.severity },
+      rules: {
+        'jsisques/builder-builds-aggregate': options.severity,
+        'jsisques/builder-constructor': options.severity,
+      },
+    },
+    {
+      name: '@jsisques/ddd/builder-factories',
+      files: bases.map((base) => `${base}/domain/builders/**/*-builder.factory.ts`),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/builder-factory': options.severity },
     },
     {
       name: '@jsisques/ddd/aggregate-construction',

@@ -3,6 +3,8 @@ import type { ESLint } from 'eslint';
 import { aggregateBuiltByBuilder } from './aggregate-built-by-builder.js';
 import { aggregateTypeFromClass } from './aggregate-type-from-class.js';
 import { builderBuildsAggregate } from './builder-builds-aggregate.js';
+import { builderConstructor } from './builder-constructor.js';
+import { builderFactory } from './builder-factory.js';
 import { commandInputPlainValues } from './command-input-plain-values.js';
 import { commandResultMinimal } from './command-result-minimal.js';
 import { commandValueObjects } from './command-value-objects.js';
@@ -36,6 +38,8 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'aggregate-built-by-builder': aggregateBuiltByBuilder,
     'aggregate-type-from-class': aggregateTypeFromClass,
     'builder-builds-aggregate': builderBuildsAggregate,
+    'builder-constructor': builderConstructor,
+    'builder-factory': builderFactory,
     'command-input-plain-values': commandInputPlainValues,
     'command-result-minimal': commandResultMinimal,
     'command-value-objects': commandValueObjects,

@@ -231,7 +231,8 @@ const otherExports: FileRules['rules'] = [
 /**
  * The exported class is `{Name}` plus the word of its kind, and there is no other: `{Name}Aggregate`,
  * whose name events store as `aggregateType` (DDD-37), `{Name}ValueObject` (DDD-39), `{Name}Event`
- * (DDD-36) and the kinds of DDD-40. Any other declaration stays allowed, except an exported literal constant (DDD-15).
+ * (DDD-36), `{Name}Builder` (DDD-26) and the kinds of DDD-40. Any other declaration stays allowed,
+ * except an exported literal constant (DDD-15).
  */
 const namedClassFile = (filePattern: string[], suffix: string, className: string): FileRules => ({
   filePattern,
@@ -271,6 +272,7 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       namedClassFile(domainFile(bases, 'aggregates', 'aggregate'), 'aggregate', 'Aggregate'),
       namedClassFile(domainFile(bases, 'value-objects', 'vo'), 'vo', 'ValueObject'),
       namedClassFile(domainFile(bases, 'events', 'event'), 'event', 'Event'),
+      namedClassFile(domainFile(bases, 'builders', 'builder'), 'builder', 'Builder'),
       ...namedClassFiles(bases).map(({ filePattern, suffix, className }) =>
         namedClassFile(filePattern, suffix, className),
       ),

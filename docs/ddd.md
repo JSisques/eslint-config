@@ -318,7 +318,7 @@ Notes:
   - `type PlantEvent = IPlantCreated | IPlantDeleted;`
   - `type Status = 'active' | 'archived';`
   - `type ReadonlyPlant = Readonly<IPlant>;`
-- Exception: a repository or a port is a contract that is injected, so it keeps the `I` also when it is written as an alias: `type IPlantReadRepository = IReadRepository<...>` (DDD-40).
+- Exception: a repository, a port or a builder factory is a contract that is injected, so it keeps the `I` also when it is written as an alias: `type IPlantReadRepository = IReadRepository<...>` (DDD-40), `type INoteBuilderFactory = IBuilderFactory<NoteBuilder>` (DDD-26).
 - Decided 2026-11-28.
 
 ### DDD-14. Layer import matrix
@@ -452,7 +452,7 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
 - Array and object literals made only of literals count as constants (`export const PLANT_STATUSES = ['active', 'archived'] as const`).
 - Anything initialised by a call is not a constant (`export const createPlantSchema = z.object(...)`): it follows the rules of its own kind (for example `transport/mcp/schemas/`).
 - Location: the constants file lives in the layer that owns the concept, under `{layer}/.../constants/{name}/{name}.constants.ts` (DDD-2).
-- Exactly one exported constant per file, named after the file. Example: `transport/shared/constants/refresh-token-cookie/refresh-token-cookie.constants.ts` exports only `REFRESH_TOKEN_COOKIE`.
+- Exactly one exported constant per file, named after the file (`plan-3d.constants.ts` exports `PLAN_3D`). Example: `transport/shared/constants/refresh-token-cookie/refresh-token-cookie.constants.ts` exports only `REFRESH_TOKEN_COOKIE`.
 - Rejected: several related constants per file. "Related" cannot be checked by a rule; one per file is fully deterministic. Accepted cost: one folder and one file per constant.
 - Decided 2026-11-28.
 - A closed value set keeps its derived type in the same file: a `.constants.ts` may also export at most one type, with any PascalCase name (singular/plural cannot be derived from the file name). Example: `domain/.../constants/sort-directions/sort-directions.constants.ts` exports `SORT_DIRECTIONS = ['asc', 'desc'] as const` and `type SortDirection = (typeof SORT_DIRECTIONS)[number]`. The runtime list lets the driving layer validate input without repeating the values; a TypeScript `enum` is not an alternative (not erasable syntax, and it emits a runtime object anyway).
@@ -565,13 +565,40 @@ Decided (house-radar design):
 
 - A builder is a plain stateful class with no constructor parameters. A fresh instance is used per build.
 - A builder is never injected. Inject its factory instead: `{name}-builder.factory.ts` exports `{Name}BuilderFactory` with `create(): {Name}Builder` returning `new {Name}Builder()`. The factory holds no state.
-- Lint (`ddd`): a constructor parameter whose type name ends in `Builder` is an error; it must be the factory interface (`I{Name}BuilderFactory`).
+- Lint (`ddd`): a constructor parameter, or a property with `@Inject()`, whose type name ends in `Builder` is an error; it must be the factory interface (`I{Name}BuilderFactory`).
 - `@Injectable()` on a builder is already impossible: builders live in `domain`, where NEST-2 forbids `@nestjs/*`.
 - `builders/{name}/` must contain `{name}.builder.ts`, `{name}-builder.factory.ts` and `{name}.builder.spec.ts`.
 - A builder builds one thing only. gardenia-api's `PlantBuilder` mixes both sides: `_species` and `_qr` are used only by `buildViewModel()`, never by `build()`. Aggregate builders build aggregates (house-radar design).
 - View models have no builder: they are built with `new {Name}ViewModel(props)` (DDD-8). An aggregate builder earns its place by generating ids and applying defaults for new aggregates (`ListingIdValueObject.generate()`, `ListingStatusValueObject.active()`); a view model is built from data that already exists, so there is nothing to generate or default, and a builder would only add a class, a factory, a token and a spec.
 - Lint: `builders/` contains aggregate builders only; a builder whose `build()` returns a view model is an error.
 - Decided 2026-11-28.
+
+Names and state (issue #88):
+
+| File | Exports |
+|---|---|
+| `note.builder.ts` | class `NoteBuilder` |
+| `note-builder.factory.ts` | class `NoteBuilderFactory`, type or interface `INoteBuilderFactory`, constant `NOTE_BUILDER_FACTORY_TOKEN` |
+
+```ts
+export const NOTE_BUILDER_FACTORY_TOKEN = Symbol('NOTE_BUILDER_FACTORY_TOKEN');
+
+export type INoteBuilderFactory = IBuilderFactory<NoteBuilder>;
+
+export class NoteBuilderFactory implements INoteBuilderFactory {
+  create(): NoteBuilder {
+    return new NoteBuilder();
+  }
+}
+```
+
+- The three exports of the factory are required, and there are no others. A builder file exports no other class; its other declarations are free, except exported literal constants (DDD-15).
+- The names are fixed because `no-injected-builder` recognises a builder by its name: one called `NoteMaker` could be injected.
+- The token follows DDD-40: it ends in `_TOKEN` and is a `Symbol` with its own name as a literal text. It is also required with layout `library`.
+- The factory has no instance properties and no constructor parameters, and `create()` only returns `new {Name}Builder()`. A factory that keeps a builder (`this.last ??= new NoteBuilder()`) is again one builder shared by every request.
+- Not detected: state that the factory inherits from a base class.
+- Rejected: tokens without a suffix, like the ones of the kits. They are shorter, but `NOTE_BUILDER_FACTORY` can be read as the factory itself.
+- Decided 2026-12-25 (issue #88).
 
 Only the builder constructs an aggregate (issue #66):
 

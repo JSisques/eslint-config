@@ -1,18 +1,8 @@
-import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
-import { exportedDeclarations, literalValue, unwrap } from './ast.js';
+import { exportedDeclarations, isSymbolOf } from './ast.js';
 import { createRule } from './create-rule.js';
 import { fileWords } from './file-name.js';
-
-function isSymbolOf(node: TSESTree.Node | null | undefined, text: string): boolean {
-  const value = unwrap(node);
-  return (
-    value?.type === AST_NODE_TYPES.CallExpression &&
-    value.callee.type === AST_NODE_TYPES.Identifier &&
-    value.callee.name === 'Symbol' &&
-    literalValue(value.arguments[0]) === text
-  );
-}
 
 /**
  * DDD-40: a contract is injected by its token, exported next to it. The token carries its own name, so
