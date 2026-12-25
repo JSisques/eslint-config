@@ -857,7 +857,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 
 - With `layout: 'library'` a missing token is not an error: `IReadRepository` of ddd-kit is a base type that nobody injects. A token with the expected name still has to be a `Symbol` with that text.
 - In a frontend, repositories and mappers of `infrastructure/api/{protocol}/` follow the table. Entities do not, in `api/` (DDD-22) or in `local-storage` and `indexed-db`: there is no ORM, and they describe the shape of a message or of a stored record.
-- Not decided: `.enum.ts`, `.graphql-enum.ts`, `.decorator.ts`, `.interface.ts`, the names inside a decorator and the kinds of `presentation/`.
+- Not decided: `.enum.ts`, `.graphql-enum.ts`, `.decorator.ts`, `.interface.ts` and the names inside a decorator. The kinds of `presentation/` are in DDD-28.
 - Rejected: one decision for each kind (every one would be a release that makes the projects rename again).
 - Decided 2026-12-25 (issue #89).
 
