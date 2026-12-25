@@ -476,7 +476,7 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
 | `graphql` | `mutations/{entity}-{action}/` | `plant-create.graphql-mutation.ts` | `PLANT_CREATE_MUTATION` |
 | `graphql` | `fragments/{name}/` | `plant-fields.graphql-fragment.ts` | `PLANT_FIELDS_FRAGMENT` |
 | `graphql` | `responses/{name}/` | `plant.graphql-response.ts` | `IPlantGraphqlResponse` |
-| `rest` | `responses/{name}/` | `plant.rest-response.ts` | not checked |
+| `rest` | `responses/{name}/` | `plant.rest-response.ts` | `IPlantRestResponse` |
 | `grpc-web`, `websocket` | `entities/{name}/` | `plant.entity.ts` | not checked |
 
 - The suffixes name the protocol because `.query.ts` belongs to application queries: one suffix means one kind (DDD-9).
@@ -485,6 +485,7 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
 - `ddd({ api: ['graphql', 'rest'] })` declares the protocols a project uses, several at once:
   - only the declared protocols are allowed under `infrastructure/api/`; `persistence/` is not affected;
   - with `graphql`, the "only export" column above is checked, and `gql` (tagged template or call) is an error outside `queries/`, `mutations/` and `fragments/`. `transport/` is exempt, for projects that configure both driving layers;
+  - with `rest`, the "only export" column of `responses/` is checked too (issue #93);
   - when omitted, the four protocols are accepted and the content rules stay off;
   - it throws without the `presentation` driving layer, and the `nestjs` entry point does not take it.
 - Migration: move `infrastructure/persistence/{graphql,rest,grpc-web,websocket}/` to `infrastructure/api/`. In `graphql` and `rest`, `entities/` becomes `responses/`.
@@ -599,20 +600,27 @@ Applies only when `drivingLayer` is `'presentation'` (DDD-22). Moved from REACT-
 
 Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-3 on 2026-12-02.
 
-| Kind | Folder | Main file |
-|---|---|---|
-| `components` | `components/{name}/` | `{name}.component.{tsx,astro}` |
-| `screens` | `screens/{name}/` | `{name}.screen.{tsx,astro}` |
-| `layouts` | `layouts/{name}/` | `{name}.layout.{tsx,astro}` |
-| `providers` | `providers/{name}/` | `{name}.provider.tsx` |
-| `hooks` | `hooks/use-{name}/` | `use-{name}.hook.ts` |
-| `stores` | `stores/{name}/` | `{name}.store.ts` |
+| Kind | Folder | Main file | Export for `note` |
+|---|---|---|---|
+| `components` | `components/{name}/` | `{name}.component.{tsx,astro}` | `Note` |
+| `screens` | `screens/{name}/` | `{name}.screen.{tsx,astro}` | `NoteScreen` |
+| `layouts` | `layouts/{name}/` | `{name}.layout.{tsx,astro}` | `NoteLayout` |
+| `providers` | `providers/{name}/` | `{name}.provider.tsx` | `NoteProvider` |
+| `hooks` | `hooks/use-{name}/` | `use-{name}.hook.ts` | `useNote` |
+| `stores` | `stores/{name}/` | `{name}.store.ts` | `useNoteStore`, or `$note` if it is not a hook |
 
 - The allowed extension is the framework's component format; the factory accepts both, since an Astro project with React islands has both.
 - Spec and story files share the main file's base name (`{name}.component.spec.tsx`, `{name}.component.stories.tsx`). Which ones are required is framework-specific (REACT-2, ASTRO-4).
 - Same convention as the backend suffixes (`.vo.ts`, `.handler.ts`); keeps the existing `use-{name}.hook.ts` from gardenia-web.
 - Rejected: no suffix (`{name}.tsx`), with the kind given only by the folder.
 - Decided 2026-12-02.
+- The export takes its name from the file, also as a default export (issue #93):
+  - A component has no suffix because it is used in JSX all the time. The other kinds say what they are.
+  - `react-hooks` recognizes a hook by its `use` prefix, so its rules do not apply to a hook with another name.
+  - `$note` is the convention of nanostores. Rejected: `noteStore`, which would also accept a hook without its `use` prefix.
+  - It is a function, an arrow function, a class or the result of a call, such as `memo(...)`, `forwardRef(...)` or `create(...)`. Types and interfaces can be exported next to it; anything else, such as a second component or a context, cannot. What is not exported is free.
+  - Specs and stories are not checked, and neither is DDD-15 in them: a story exports many constants.
+  - Not checked: `.astro` files, which export no name, and a default export without a name (`export default () => ...`, `export default memo(Note)`).
 
 ### DDD-29. Only hooks and stores import `application`
 
