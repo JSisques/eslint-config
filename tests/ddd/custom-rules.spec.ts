@@ -34,7 +34,9 @@ describe('ddd custom rules wiring', () => {
     'src/contexts/plants/application/queries/plant-find-by-id/plant-find-by-id.query.ts',
   ])('DDD-8 errors on constructors without a props object in %s', async (file) => {
     for (const params of ['a: string, b: string', 'value: string']) {
-      const messages = await customMessages(file, `export class Thing {\n  constructor(${params}) {}\n}\n`);
+      const eventName = file.endsWith('.event.ts') ? "  static readonly EVENT_NAME = 'THING';\n" : '';
+      const code = `export class Thing {\n${eventName}  constructor(${params}) {}\n}\n`;
+      const messages = await customMessages(file, code);
       expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
         ['jsisques/props-constructor', 2],
       ]);
@@ -172,6 +174,21 @@ describe('ddd custom rules wiring', () => {
     expect(await lint(`${query}.input.ts`, VALUE_OBJECT_INPUT)).toEqual([]);
   });
 
+  const BAD_RESULT =
+    "import type { PlantViewModel } from './plant.view-model';\nexport interface IPlantCreateResult {\n  plant: PlantViewModel;\n}\n";
+
+  it.each(['src/contexts/plants', 'src/shared', 'src'])('DDD-4 applies to the result of a command in %s', async (base) => {
+    for (const [severity, level] of [['error', 2], ['warn', 1]] as const) {
+      const config = ddd({ layout: base === 'src' ? 'library' : 'application', drivingLayer: 'transport', root: ROOT, severity });
+      const file = `${base}/application/commands/plant-create/plant-create.result.ts`;
+      const messages = (await lintText(config, BAD_RESULT, file, ROOT)).filter((message) => message.ruleId?.startsWith('jsisques/'));
+      expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
+        ['jsisques/command-result-minimal', level],
+        ['jsisques/command-result-minimal', level],
+      ]);
+    }
+  });
+
   const BAD_EVENT = `import type { NoteTitleValueObject } from './note-title.vo';
 export class NoteCreatedEvent {
   readonly note: NoteTitleValueObject;
@@ -190,6 +207,7 @@ export class NoteCreatedEvent {
       const file = `domain/events/${folder}/note-created.event`;
       expect(await lint(`${file}.ts`, BAD_EVENT)).toEqual([
         ['jsisques/event-plain-data', 1],
+        ['jsisques/event-name', 1],
         ['jsisques/event-data', 1],
         ['jsisques/event-data', 1],
         ['jsisques/aggregate-type-from-class', 1],
@@ -221,6 +239,27 @@ export class NoteCreatedEvent {
     const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT });
     const messages = await lintText(library, code, `src/${file}`, ROOT);
     expect(messages.map((message) => message.ruleId)).not.toContain(rule);
+  });
+
+  it('DDD-41 checks the entities of MikroORM in contexts and in shared, not the ones of other technologies or a library', async () => {
+    const entity = (table: string) =>
+      `import { defineEntity } from '@mikro-orm/core';\nexport const NoteEntity = defineEntity({\n  name: 'Noet',\n${table}  tableName: 'notes',\n});\n`;
+    const file = 'infrastructure/persistence/mikro-orm/entities/note/note.entity.ts';
+    for (const base of ['src/contexts/notes', 'src/shared']) {
+      for (const [severity, level] of [['error', 2], ['warn', 1]] as const) {
+        const messages = await customMessages(`${base}/${file}`, entity(''), severity);
+        expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
+          ['jsisques/entity-names', level],
+          ['jsisques/entity-names', level],
+        ]);
+      }
+      expect(await customMessages(`${base}/${file.replace('mikro-orm', 'typeorm')}`, entity(''))).toEqual([]);
+    }
+    const inherited = entity('  // eslint-disable-next-line jsisques/entity-names -- inherited table\n');
+    expect(await customMessages(`src/contexts/notes/${file}`, inherited)).toHaveLength(1);
+    const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT });
+    const messages = await lintText(library, entity(''), `src/${file}`, ROOT);
+    expect(messages.map((message) => message.ruleId)).not.toContain('jsisques/entity-names');
   });
 
   const LEAKING_MAPPER = 'export class NoteMapper {\n  toResponse(note: Note): NoteResponseDto {\n    return note;\n  }\n}\n';

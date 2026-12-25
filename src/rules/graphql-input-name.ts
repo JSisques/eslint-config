@@ -4,7 +4,7 @@ import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
 import { literalValue } from './ast.js';
 import { createRule } from './create-rule.js';
-import { pascalCase } from './file-names.js';
+import { pascalCase } from './file-name.js';
 
 /** DDD-19: without a name of its own, GraphQL publishes the one of the class, `NoteCreateGraphqlRequestDto`. */
 export const graphqlInputName = createRule({
@@ -19,7 +19,8 @@ export const graphqlInputName = createRule({
   },
   defaultOptions: [],
   create(context) {
-    const expected = `${pascalCase(basename(context.filename).replace(/-graphql\.request\.dto\.ts$/, ''))}Input`;
+    const useCase = basename(context.filename).replace(/-graphql\.request\.dto\.ts$/, '');
+    const expected = `${pascalCase(useCase.split('-'))}Input`;
     return {
       Decorator({ expression }) {
         if (

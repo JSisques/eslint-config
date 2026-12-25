@@ -58,6 +58,8 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-17 | `.handler` has an `execute` method | not enforced by ps/composition (it cannot require a method name); covered indirectly by DDD-5 for queries and NEST-1 for NestJS command handlers |
 | DDD-15 | Exported literal constants only in `.constants.ts`, exactly one per file, named after the file; at most one exported type next to it | ps/composition (confirmed by spike) |
 | DDD-15 | In concrete classes of `domain/value-objects/**/*.vo.ts`, the limits in the options of `super(...)` are `static readonly` members of the same class; `0`, `1`, texts, booleans, regular expressions, the `values` of a closed set and the `version` of a UUID are not checked | custom: `jsisques/value-object-limits` |
+| DDD-4 | The interface of the `*.result.ts` of a command has a member `id` or `ids`; not checked when it extends another interface | custom: `jsisques/command-result-minimal` |
+| DDD-4 | The `*.result.ts` of a command imports nothing from an `.aggregate`, `.view-model` or `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/command-result-minimal` |
 | DDD-5 | Query handlers declare `execute` as returning `PaginatedResult<...>` or `Promise<PaginatedResult<...>>` (by type name); a missing annotation is reported, since no type information is used | custom: `jsisques/query-handler-returns-paginated-result` |
 | DDD-5 | No `services/read/assert-*` | ps/folder |
 | DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom: `jsisques/props-constructor` |
@@ -74,14 +76,20 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-35 | Each field of a `*.command.ts` has a written type made of value objects: types imported from a `.vo` module or from a package, alone, in arrays or in unions with `null` or `undefined` | custom: `jsisques/command-value-objects` |
 | DDD-35 | The `*.input.ts` of a command imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/command-input-plain-values` |
 | DDD-36 | The only instance property of a `domain/events/**/*.event.ts` is `data`, `readonly` and with a written type; no parameter properties | custom: `jsisques/event-data` |
+| DDD-36 | The exported class of `domain/events/**/*.event.ts` is `{Name}Event`, named after the file | ps/composition |
+| DDD-36 | The exported class of a `*.event.ts`, unless it is abstract, declares `static readonly EVENT_NAME` with a literal text in `UPPER_SNAKE_CASE` | custom: `jsisques/event-name` |
 | DDD-36 | A `*.event.ts` imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/event-plain-data` |
 | DDD-36 | The value of an `aggregateType` property is `{Class}.name` in a `*.aggregate.ts`, with a class of that file, and `props.aggregateType` in a `*.event.ts` | custom: `jsisques/aggregate-type-from-class` |
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |
 | DDD-39 | The exported class of `domain/value-objects/**/*.vo.ts` is `{Name}ValueObject`, named after the file | ps/composition |
+| DDD-40 | The exported class of the other kinds is `{Name}` plus its suffix, named after the file (table in DDD-40) | ps/composition |
+| DDD-40 | Primitives, repository and port contracts, persistence entities and MCP schemas export the declaration named after the file | custom: `jsisques/named-export` (ps/composition cannot require an export) |
+| DDD-40 | `domain/repositories/**/*.repository.ts` and `application/ports/**/*.port.ts` export `{NAME}_TOKEN`, a `Symbol` with its own name as text; with layout `library` it may be missing | custom: `jsisques/injection-token` |
 | DDD-38 | A `*.integration-event.ts` exports at most one constant `{name}Contract` and one type `{Name}Payload`, and nothing else | ps/composition |
 | DDD-38 | The contract has exactly `name`, `version` and `payload`; `version` is a literal integer that matches the `-v{n}` of the folder (1 without it), and `name` a literal text that matches the rest; the file is named after its folder, which ps/folder cannot check with a version | custom: `jsisques/integration-event-contract` |
 | DDD-19 | The `name` property of a `transport/mcp/tools/*/*.tool.ts` is a literal text, the same as its folder | custom: `jsisques/mcp-tool-name` |
 | DDD-19 | The first argument of `@InputType` in a `transport/graphql/dtos/*-request/*.request.dto.ts` is the literal text `{Entity}{Action}Input`, taken from the file | custom: `jsisques/graphql-input-name` |
+| DDD-41 | In `infrastructure/persistence/mikro-orm/entities/**/*.entity.ts`, the `name` given to `defineEntity` of `@mikro-orm/*` is a literal text equal to the exported constant (fixable), and `tableName` is not written. It needs a naming strategy in the application, which is not checked | custom: `jsisques/entity-names` |
 | DDD-20 | A `*.response.dto.ts` exports one class `{Name}ResponseDto`; a `*.request.dto.ts`, one class `{Name}RequestDto` or one schema `{name}RequestSchema`; nothing else in the file | ps/composition |
 | DDD-20 | The exported class of `transport/mcp/tools/**/*.tool.ts` declares `serializeResult` | custom: `jsisques/mcp-tool-serialize-result` |
 | DDD-20 | In `transport/*/mappers/**/*.mapper.ts`, a method whose return type ends in `ResponseDto` returns an object literal, without a spread | custom: `jsisques/mapper-writes-each-field` |
@@ -89,9 +97,11 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-22 | `persistence/{technology}` closed list selected by `drivingLayer` (`presentation`: `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
 | DDD-22 | Frontend only: `infrastructure/api/{protocol}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`), narrowed by the `api` option | ps/folder, list chosen by the factory |
 | DDD-22 | With `api` including `graphql`: one export per `.graphql-query`, `.graphql-mutation`, `.graphql-fragment` and `.graphql-response` file, named after the file | ps/composition |
+| DDD-22 | With `api` including `rest`: a `.rest-response` file exports one interface `I{Name}RestResponse` | ps/composition |
 | DDD-22 | With `api` including `graphql`: no `gql` outside `api/graphql/{queries,mutations,fragments}/` (`transport/` exempt); matches the name `gql` only, not aliases or other tags | custom: `jsisques/no-inline-graphql` |
 | DDD-27 | `presentation/` grouping folders: `components`, `hooks`, `screens`, `layouts`, `providers`, `stores` (only with `drivingLayer: 'presentation'`) | ps/folder |
 | DDD-28 | Presentation main file suffix per kind (`.component.{tsx,astro}`, `.screen.{tsx,astro}`, `.layout.{tsx,astro}`, `.provider.tsx`, `use-*.hook.ts`, `.store.ts`) | ps/folder |
+| DDD-28 | A `.tsx` or `.ts` presentation main file exports one component, screen, layout, provider, hook or store named after the file, besides types and interfaces; specs and stories are not checked | ps/composition |
 | REACT-2, ASTRO-4 | Files required next to each presentation main file, chosen by its extension (`.tsx`: spec and story or spec only per REACT-2; `.astro`: `.spec.ts`) | ps/folder (required siblings) in the `ddd` presentation tree: it is one folder-structure config, so the framework entry points cannot add siblings to it |
 | DDD-29 | Only `presentation/hooks` and `presentation/stores` import `application` | ps/independent-modules |
 | DDD-30 | Import direction between presentation kinds; nothing in `presentation` imports `screens` | ps/independent-modules |

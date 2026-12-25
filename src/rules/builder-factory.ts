@@ -1,10 +1,8 @@
-import { basename } from 'node:path';
-
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 
-import { literalValue, unwrap } from './ast.js';
+import { isSymbolOf } from './ast.js';
 import { createRule } from './create-rule.js';
-import { pascalCase } from './file-names.js';
+import { fileWords, pascalCase } from './file-name.js';
 import { memberName } from './type-names.js';
 
 type Kind = 'class' | 'type' | 'token';
@@ -61,17 +59,6 @@ function exportsOf(program: TSESTree.Program): IExport[] {
   });
 }
 
-/** `Symbol('{name}')`, with its own name as a literal text. */
-function isToken(declaration: TSESTree.Node | undefined, name: string): boolean {
-  const init = declaration?.type === AST_NODE_TYPES.VariableDeclarator ? unwrap(declaration.init) : undefined;
-  return (
-    init?.type === AST_NODE_TYPES.CallExpression &&
-    init.callee.type === AST_NODE_TYPES.Identifier &&
-    init.callee.name === 'Symbol' &&
-    literalValue(init.arguments[0]) === name
-  );
-}
-
 /** The body is `return new {builder}();` and nothing else. */
 function onlyReturnsNew(method: TSESTree.MethodDefinition, builder: string): boolean {
   const statements = method.value.body?.body ?? [];
@@ -106,12 +93,13 @@ export const builderFactory = createRule({
   },
   defaultOptions: [],
   create(context) {
-    const file = basename(context.filename).replace(/-builder\.factory\.ts$/, '');
-    const builder = `${pascalCase(file)}Builder`;
+    // `note-builder.factory.ts` → `note`, `builder`, `factory`.
+    const words = fileWords(context.filename);
+    const builder = pascalCase(words.slice(0, -1));
     const names: Record<Kind, string> = {
       class: `${builder}Factory`,
       type: `I${builder}Factory`,
-      token: `${file.replaceAll('-', '_').toUpperCase()}_BUILDER_FACTORY_TOKEN`,
+      token: `${words.join('_').toUpperCase()}_TOKEN`,
     };
     const labels: Record<Kind, string> = { class: 'class', type: 'type or interface', token: 'constant' };
 
@@ -152,7 +140,7 @@ export const builderFactory = createRule({
           if (match?.name !== names[kind]) {
             context.report({ node: match?.node ?? program, messageId: 'missing', data: { what: labels[kind], name: names[kind] } });
           }
-          if (kind === 'token' && match && !isToken(match.declaration, names.token)) {
+          if (kind === 'token' && match && !(match.declaration?.type === AST_NODE_TYPES.VariableDeclarator && isSymbolOf(match.declaration.init, names.token))) {
             context.report({ node: match.node, messageId: 'token', data: { name: names.token } });
           }
           if (kind === 'class') checkClass(match?.declaration);

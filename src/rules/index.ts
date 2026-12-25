@@ -6,15 +6,20 @@ import { builderBuildsAggregate } from './builder-builds-aggregate.js';
 import { builderConstructor } from './builder-constructor.js';
 import { builderFactory } from './builder-factory.js';
 import { commandInputPlainValues } from './command-input-plain-values.js';
+import { commandResultMinimal } from './command-result-minimal.js';
 import { commandValueObjects } from './command-value-objects.js';
 import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
+import { entityNames } from './entity-names.js';
 import { eventData } from './event-data.js';
+import { eventName } from './event-name.js';
 import { eventPlainData } from './event-plain-data.js';
 import { graphqlInputName } from './graphql-input-name.js';
+import { injectionToken } from './injection-token.js';
 import { integrationEventContract } from './integration-event-contract.js';
 import { mapperWritesEachField } from './mapper-writes-each-field.js';
 import { mcpToolName } from './mcp-tool-name.js';
 import { mcpToolSerializeResult } from './mcp-tool-serialize-result.js';
+import { namedExport } from './named-export.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
 import { noParentImports } from './no-parent-imports.js';
@@ -36,15 +41,20 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'builder-constructor': builderConstructor,
     'builder-factory': builderFactory,
     'command-input-plain-values': commandInputPlainValues,
+    'command-result-minimal': commandResultMinimal,
     'command-value-objects': commandValueObjects,
     'cqrs-handler-wiring': cqrsHandlerWiring,
+    'entity-names': entityNames,
     'event-data': eventData,
+    'event-name': eventName,
     'event-plain-data': eventPlainData,
     'graphql-input-name': graphqlInputName,
+    'injection-token': injectionToken,
     'integration-event-contract': integrationEventContract,
     'mapper-writes-each-field': mapperWritesEachField,
     'mcp-tool-name': mcpToolName,
     'mcp-tool-serialize-result': mcpToolSerializeResult,
+    'named-export': namedExport,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,
     'no-parent-imports': noParentImports,

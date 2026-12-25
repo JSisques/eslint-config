@@ -33,3 +33,39 @@ export function literalValue(node: TSESTree.Node | null | undefined): unknown {
   const value = unwrap(node);
   return value?.type === AST_NODE_TYPES.Literal ? value.value : undefined;
 }
+
+/** `Symbol('{text}')`, with the text written as a literal. */
+export function isSymbolOf(node: TSESTree.Node | null | undefined, text: string): boolean {
+  const value = unwrap(node);
+  return (
+    value?.type === AST_NODE_TYPES.CallExpression &&
+    value.callee.type === AST_NODE_TYPES.Identifier &&
+    value.callee.name === 'Symbol' &&
+    literalValue(value.arguments[0]) === text
+  );
+}
+
+interface IExportedDeclaration {
+  /** The name other modules import. */
+  name: string;
+  node: TSESTree.Node;
+}
+
+/** The declarations of a statement, one for each variable of a `const a = 1, b = 2`. */
+function declarationsOf(node: TSESTree.Node): IExportedDeclaration[] {
+  if (node.type === AST_NODE_TYPES.VariableDeclaration) return node.declarations.flatMap(declarationsOf);
+  return 'id' in node && node.id?.type === AST_NODE_TYPES.Identifier ? [{ name: node.id.name, node }] : [];
+}
+
+/** Named exports declared in the file, in their declaration or by a separate `export { X }`. */
+export function exportedDeclarations(program: TSESTree.Program): IExportedDeclaration[] {
+  const local = program.body.flatMap(declarationsOf);
+  return program.body.flatMap((statement) => {
+    if (statement.type !== AST_NODE_TYPES.ExportNamedDeclaration || statement.source) return [];
+    if (statement.declaration) return declarationsOf(statement.declaration);
+    return statement.specifiers.flatMap(({ local: { name: localName }, exported }) => {
+      const name = exported.type === AST_NODE_TYPES.Identifier ? exported.name : exported.value;
+      return local.filter((declaration) => declaration.name === localName).map(({ node }) => ({ name, node }));
+    });
+  });
+}
