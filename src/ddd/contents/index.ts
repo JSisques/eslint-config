@@ -1,5 +1,6 @@
 import { createFileComposition, type FileCompositionConfig } from 'eslint-plugin-project-structure';
 
+import { namedClassFiles } from '../names.js';
 import { type IResolvedDddOptions, integrationEventFiles, layerBases } from '../options.js';
 
 type FileRules = FileCompositionConfig['filesRules'][number];
@@ -228,37 +229,21 @@ const otherExports: FileRules['rules'] = [
 ];
 
 /**
- * The exported class is `{Name}Aggregate`: events store its name as `aggregateType` (DDD-37). Any other
- * declaration stays allowed, except an exported literal constant (DDD-15).
+ * The exported class is `{Name}` plus the word of its kind, and there is no other: `{Name}Aggregate`,
+ * whose name events store as `aggregateType` (DDD-37), `{Name}ValueObject` (DDD-39), `{Name}Event`
+ * (DDD-36) and the kinds of DDD-40. Any other declaration stays allowed, except an exported literal constant (DDD-15).
  */
-const aggregateFile = (bases: string[]): FileRules => ({
-  filePattern: bases.map((base) => `${base}/domain/aggregates/**/*.aggregate.ts`),
+const namedClassFile = (filePattern: string[], suffix: string, className: string): FileRules => ({
+  filePattern,
   allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
   rules: [
-    { selector: 'class', scope: 'fileExport', format: '{FileName}Aggregate', filenamePartsToRemove: '.aggregate' },
+    { selector: 'class', scope: 'fileExport', format: `{FileName}${className}`, filenamePartsToRemove: `.${suffix}` },
     ...otherExports,
   ],
 });
 
-/** The exported class is `{Name}ValueObject` (DDD-39). The other declarations are as in an aggregate file. */
-const valueObjectFile = (bases: string[]): FileRules => ({
-  filePattern: bases.map((base) => `${base}/domain/value-objects/**/*.vo.ts`),
-  allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
-  rules: [
-    { selector: 'class', scope: 'fileExport', format: '{FileName}ValueObject', filenamePartsToRemove: '.vo' },
-    ...otherExports,
-  ],
-});
-
-/** The exported class is `{Name}Event` (DDD-36). The other declarations are as in an aggregate file. */
-const eventFile = (bases: string[]): FileRules => ({
-  filePattern: bases.map((base) => `${base}/domain/events/**/*.event.ts`),
-  allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
-  rules: [
-    { selector: 'class', scope: 'fileExport', format: '{FileName}Event', filenamePartsToRemove: '.event' },
-    ...otherExports,
-  ],
-});
+const domainFile = (bases: string[], folder: string, suffix: string) =>
+  bases.map((base) => `${base}/domain/${folder}/**/*.${suffix}.ts`);
 
 /**
  * Anywhere else an exported literal constant is an error: shared constants need their own file
@@ -283,9 +268,12 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       singleInterface(bases, '{commands,queries}', 'input', 'Input'),
       singleInterface(bases, 'commands', 'result', 'Result'),
       handlerFile(bases),
-      aggregateFile(bases),
-      valueObjectFile(bases),
-      eventFile(bases),
+      namedClassFile(domainFile(bases, 'aggregates', 'aggregate'), 'aggregate', 'Aggregate'),
+      namedClassFile(domainFile(bases, 'value-objects', 'vo'), 'vo', 'ValueObject'),
+      namedClassFile(domainFile(bases, 'events', 'event'), 'event', 'Event'),
+      ...namedClassFiles(bases).map(({ filePattern, suffix, className }) =>
+        namedClassFile(filePattern, suffix, className),
+      ),
       constantsFile,
       ...integrationEventFile(options),
       ...dtoFiles(bases),
