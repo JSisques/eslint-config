@@ -10,8 +10,13 @@ export function isExported(node: ClassNode, program: TSESTree.Program): boolean 
   ) {
     return true;
   }
+  return !!node.id && isNameExported(node.id.name, program);
+}
+
+/** Exported by a separate `export { X }` / `export default X`. */
+export function isNameExported(exported: string, program: TSESTree.Program): boolean {
   const isOwnName = (name: TSESTree.Node): boolean =>
-    name.type === AST_NODE_TYPES.Identifier && name.name === node.id?.name;
+    name.type === AST_NODE_TYPES.Identifier && name.name === exported;
   return program.body.some(
     (statement) =>
       (statement.type === AST_NODE_TYPES.ExportNamedDeclaration &&

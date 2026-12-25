@@ -53,7 +53,10 @@ function integrationEvents(options: IResolvedDddOptions): Linter.Config[] {
   ];
 }
 
-/** Names that clients see (DDD-19). None in a library: the interior of its layers is free (DDD-31). */
+/**
+ * Names that clients (DDD-19) or the database (DDD-41) see. None in a library: the interior of its
+ * layers is free (DDD-31).
+ */
 function publishedNames(options: IResolvedDddOptions, bases: string[]): Linter.Config[] {
   if (options.layout === 'library') return [];
   return [
@@ -68,6 +71,12 @@ function publishedNames(options: IResolvedDddOptions, bases: string[]): Linter.C
       files: bases.map((base) => `${base}/transport/graphql/dtos/*-request/*.request.dto.ts`),
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/graphql-input-name': options.severity },
+    },
+    {
+      name: '@jsisques/ddd/mikro-orm-entities',
+      files: bases.map((base) => `${base}/infrastructure/persistence/mikro-orm/entities/**/*.entity.ts`),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/entity-names': options.severity },
     },
   ];
 }
