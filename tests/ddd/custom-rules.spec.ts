@@ -34,7 +34,9 @@ describe('ddd custom rules wiring', () => {
     'src/contexts/plants/application/queries/plant-find-by-id/plant-find-by-id.query.ts',
   ])('DDD-8 errors on constructors without a props object in %s', async (file) => {
     for (const params of ['a: string, b: string', 'value: string']) {
-      const messages = await customMessages(file, `export class Thing {\n  constructor(${params}) {}\n}\n`);
+      const eventName = file.endsWith('.event.ts') ? "  static readonly EVENT_NAME = 'THING';\n" : '';
+      const code = `export class Thing {\n${eventName}  constructor(${params}) {}\n}\n`;
+      const messages = await customMessages(file, code);
       expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
         ['jsisques/props-constructor', 2],
       ]);
@@ -205,6 +207,7 @@ export class NoteCreatedEvent {
       const file = `domain/events/${folder}/note-created.event`;
       expect(await lint(`${file}.ts`, BAD_EVENT)).toEqual([
         ['jsisques/event-plain-data', 1],
+        ['jsisques/event-name', 1],
         ['jsisques/event-data', 1],
         ['jsisques/event-data', 1],
         ['jsisques/aggregate-type-from-class', 1],

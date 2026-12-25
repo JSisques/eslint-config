@@ -730,6 +730,9 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 
 ### DDD-36. Shape of domain events
 
+- `note-created.event.ts` exports `NoteCreatedEvent`, and no other class. An abstract event follows the same rule. Interfaces, types and any other declaration of the file stay allowed, except exported literal constants (DDD-15).
+- The class declares `static readonly EVENT_NAME` with a literal text in `UPPER_SNAKE_CASE`: the stable name used to store and route the event. TypeScript cannot require a static member in a subclass, so a forgotten one is not found when compiling. An abstract event does not need it.
+- `EVENT_NAME` does not have to match the name of the class. It is stored with the events, so a class that is renamed keeps the old value.
 - The data of an event is in `data`, its only instance property: `readonly`, with a written type. A log, an audit or an event store can then read any event without knowing which one it is.
 - An event with no data of its own has no instance property: its metadata already says which aggregate it is about.
 - The data is plain: an event imports no value object. It is the opposite of a command (DDD-35): a command stays inside the context, and an event is stored and read later.
@@ -775,7 +778,8 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Specs are not checked: a test should write the expected text.
 - It does not apply to integration events, which have their own envelope in ddd-kit and their own contract (DDD-38).
 - Rejected: importing the aggregate in the event to read its name (both files would import each other), and a fixed text in a constant (it repeats the name of the class and can be wrong).
-- Decided 2026-12-24 (issue #74).
+- Not checked: two events with the same `EVENT_NAME`. It needs to read several files, and a rule of ESLint reads one.
+- Decided 2026-12-24 (issue #74). The name of the class and `EVENT_NAME` were added in issue #90.
 
 ### DDD-37. The aggregate class is `{Name}Aggregate`
 
