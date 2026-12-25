@@ -63,7 +63,10 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-8, DDD-9 | Props constructor (single interface-typed object) for props kinds | custom: `jsisques/props-constructor` |
 | DDD-8, DDD-9 | Value object constructor: one typed parameter, the value itself or an interface-typed object of several values; a props interface of one member declared in the same file is reported (an imported or extending one cannot be counted) | custom: `jsisques/value-object-constructor` |
 | DDD-11 | No `Date.now()` / argument-less `new Date()` in `domain` | config: `no-restricted-syntax` |
-| DDD-26 | No constructor parameter typed `*Builder` anywhere in `src/` | custom: `jsisques/no-injected-builder` |
+| DDD-26 | The exported class of `domain/builders/**/*.builder.ts` is `{Name}Builder`, named after the file | ps/composition |
+| DDD-26 | No class of a `domain/builders/**/*.builder.ts` has constructor parameters | custom: `jsisques/builder-constructor` |
+| DDD-26 | A `domain/builders/**/*-builder.factory.ts` exports the class `{Name}BuilderFactory`, the type or interface `I{Name}BuilderFactory` and the constant `{NAME}_BUILDER_FACTORY_TOKEN`, a `Symbol` with its own name as a literal text, and nothing else; the class has no instance properties and no constructor parameters, and `create()` only returns `new {Name}Builder()` | custom: `jsisques/builder-factory` |
+| DDD-26 | No constructor parameter and no `@Inject()` property typed `*Builder` anywhere in `src/` | custom: `jsisques/no-injected-builder` |
 | DDD-26 | `builders/` only builds aggregates: no member of a `*.builder.ts` returns a `*ViewModel` (annotated members only) | custom: `jsisques/builder-builds-aggregate` |
 | DDD-26 | No `new` on an aggregate outside `*.builder.ts`, specs included; an aggregate is a binding imported from a `.aggregate` module, or the class of an aggregate file | custom: `jsisques/aggregate-built-by-builder` |
 | DDD-33 | No static methods, accessors or function properties in `domain/aggregates/**/*.aggregate.ts` | custom: `jsisques/no-static-aggregate-methods` |

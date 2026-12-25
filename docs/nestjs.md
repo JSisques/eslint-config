@@ -16,7 +16,7 @@ The entry point is a factory: `nestjs({ severity: 'warn' })` downgrades this pac
 ### NEST-2. No NestJS in `domain`
 
 - `@nestjs/*` imports are forbidden in `domain`.
-- This also keeps `@Injectable()` off builders and builder factories (both live in `domain`); the factory is registered in the context module with `{ provide: TOKEN, useClass: Factory }` (DDD-26).
+- This also keeps `@Injectable()` off builders and builder factories (both live in `domain`); the factory is registered in the context module with `{ provide: NOTE_BUILDER_FACTORY_TOKEN, useClass: NoteBuilderFactory }` (DDD-26).
 - Consequence: aggregates stop extending `AggregateRoot` from `@nestjs/cqrs`; a framework-free base aggregate comes from a kit (see `../kits/README.md`).
 - Decided 2026-11-28 (was proposal P1).
 

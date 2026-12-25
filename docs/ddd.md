@@ -316,6 +316,7 @@ Notes:
   - `type PlantEvent = IPlantCreated | IPlantDeleted;`
   - `type Status = 'active' | 'archived';`
   - `type ReadonlyPlant = Readonly<IPlant>;`
+- Exception: `I{Name}BuilderFactory` (DDD-26) keeps the `I` when it is written as an alias (`type INoteBuilderFactory = IBuilderFactory<NoteBuilder>`). It is a port that is injected, so its name does not depend on how it is declared.
 - Decided 2026-11-28.
 
 ### DDD-14. Layer import matrix
@@ -559,13 +560,41 @@ Decided (house-radar design):
 
 - A builder is a plain stateful class with no constructor parameters. A fresh instance is used per build.
 - A builder is never injected. Inject its factory instead: `{name}-builder.factory.ts` exports `{Name}BuilderFactory` with `create(): {Name}Builder` returning `new {Name}Builder()`. The factory holds no state.
-- Lint (`ddd`): a constructor parameter whose type name ends in `Builder` is an error; it must be the factory interface (`I{Name}BuilderFactory`).
+- Lint (`ddd`): a constructor parameter, or a property with `@Inject()`, whose type name ends in `Builder` is an error; it must be the factory interface (`I{Name}BuilderFactory`).
 - `@Injectable()` on a builder is already impossible: builders live in `domain`, where NEST-2 forbids `@nestjs/*`.
 - `builders/{name}/` must contain `{name}.builder.ts`, `{name}-builder.factory.ts` and `{name}.builder.spec.ts`.
 - A builder builds one thing only. gardenia-api's `PlantBuilder` mixes both sides: `_species` and `_qr` are used only by `buildViewModel()`, never by `build()`. Aggregate builders build aggregates (house-radar design).
 - View models have no builder: they are built with `new {Name}ViewModel(props)` (DDD-8). An aggregate builder earns its place by generating ids and applying defaults for new aggregates (`ListingIdValueObject.generate()`, `ListingStatusValueObject.active()`); a view model is built from data that already exists, so there is nothing to generate or default, and a builder would only add a class, a factory, a token and a spec.
 - Lint: `builders/` contains aggregate builders only; a builder whose `build()` returns a view model is an error.
 - Decided 2026-11-28.
+
+Names and state (issue #88):
+
+| File | Exports |
+|---|---|
+| `note.builder.ts` | class `NoteBuilder` |
+| `note-builder.factory.ts` | class `NoteBuilderFactory`, type or interface `INoteBuilderFactory`, constant `NOTE_BUILDER_FACTORY_TOKEN` |
+
+```ts
+export const NOTE_BUILDER_FACTORY_TOKEN = Symbol('NOTE_BUILDER_FACTORY_TOKEN');
+
+export type INoteBuilderFactory = IBuilderFactory<NoteBuilder>;
+
+export class NoteBuilderFactory implements INoteBuilderFactory {
+  create(): NoteBuilder {
+    return new NoteBuilder();
+  }
+}
+```
+
+- The three exports of the factory are required, and there are no others. A builder file exports no other class; its other declarations are free, except exported literal constants (DDD-15).
+- The names are fixed because `no-injected-builder` recognises a builder by its name: one called `NoteMaker` could be injected.
+- The token is `Symbol(...)` with its own name as a literal text, so an error of the container says which provider is missing.
+- The factory has no instance properties and no constructor parameters, and `create()` only returns `new {Name}Builder()`. A factory that keeps a builder (`this.last ??= new NoteBuilder()`) is again one builder shared by every request.
+- Not detected: state that the factory inherits from a base class.
+- Tokens of an application end in `_TOKEN`, so where they are used they are not confused with the class or the type. The tokens that the kits export (`COMMAND_BUS`, `LOGGER`) keep their names. Lint checks this only in builder factories.
+- Rejected: tokens without a suffix, like the ones of the kits. They are shorter, but `NOTE_BUILDER_FACTORY` can be read as the factory itself.
+- Decided 2026-12-25 (issue #88).
 
 Only the builder constructs an aggregate (issue #66):
 
