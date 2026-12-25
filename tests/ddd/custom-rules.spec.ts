@@ -172,6 +172,21 @@ describe('ddd custom rules wiring', () => {
     expect(await lint(`${query}.input.ts`, VALUE_OBJECT_INPUT)).toEqual([]);
   });
 
+  const BAD_RESULT =
+    "import type { PlantViewModel } from './plant.view-model';\nexport interface IPlantCreateResult {\n  plant: PlantViewModel;\n}\n";
+
+  it.each(['src/contexts/plants', 'src/shared', 'src'])('DDD-4 applies to the result of a command in %s', async (base) => {
+    for (const [severity, level] of [['error', 2], ['warn', 1]] as const) {
+      const config = ddd({ layout: base === 'src' ? 'library' : 'application', drivingLayer: 'transport', root: ROOT, severity });
+      const file = `${base}/application/commands/plant-create/plant-create.result.ts`;
+      const messages = (await lintText(config, BAD_RESULT, file, ROOT)).filter((message) => message.ruleId?.startsWith('jsisques/'));
+      expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
+        ['jsisques/command-result-minimal', level],
+        ['jsisques/command-result-minimal', level],
+      ]);
+    }
+  });
+
   const BAD_EVENT = `import type { NoteTitleValueObject } from './note-title.vo';
 export class NoteCreatedEvent {
   readonly note: NoteTitleValueObject;
