@@ -90,6 +90,7 @@ Outside contexts: `src/core/`, `src/shared/`, `src/support/`, `src/database/`.
 
 - Pattern: `{name}.vo.ts` (for example `plant-name.vo.ts`).
 - `.value-object.ts` is not allowed.
+- The class of the file is `{Name}ValueObject` (DDD-39).
 - Decided 2026-11-28. Resolves the value object inconsistency above.
 
 ### DDD-2. One folder per artifact, everywhere
@@ -178,8 +179,8 @@ A missing file is an error. Tests are mandatory, not optional.
 
   | Values | Constructor | Example |
   |---|---|---|
-  | One | the value | `new NoteTitle('Hello')` |
-  | Several | a props interface | `new Dimensions({ width: 1, height: 2, depth: 3 })` |
+  | One | the value | `new NoteTitleValueObject('Hello')` |
+  | Several | a props interface | `new DimensionsValueObject({ width: 1, height: 2, depth: 3 })` |
 
 - A props interface with exactly one member is an error in a value object, so both forms never live together. An imported interface, or one that extends another, cannot be counted by reading the file and is not reported.
 - The exception is only for value objects. Aggregates, events, exceptions, view models, commands and queries keep the props object even with a single property: they gain properties over time, and a positional parameter would break every caller.
@@ -421,16 +422,16 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
 ### DDD-15. Shared constants live in their own file
 
 - DDD itself says nothing about constants files; it says a value object protects its own invariants, so a limit such as a name's max length stays with the value object (for example `static readonly MAX_LENGTH = 100`).
-- The lint checks it in the options a value object gives to `super(...)`: a limit is a `static readonly` member of the same class. Whoever needs it reads it from there (`title: p.string().length(NoteTitle.MAX_LENGTH)` in the ORM entity), so the column and the domain cannot disagree.
+- The lint checks it in the options a value object gives to `super(...)`: a limit is a `static readonly` member of the same class. Whoever needs it reads it from there (`title: p.string().length(NoteTitleValueObject.MAX_LENGTH)` in the ORM entity), so the column and the domain cannot disagree.
 
   ```ts
-  export class NoteTitle extends StringValueObject {
+  export class NoteTitleValueObject extends StringValueObject {
     static readonly MAX_LENGTH = 120;
 
-    declare protected readonly brand: typeof NoteTitle;
+    declare protected readonly brand: typeof NoteTitleValueObject;
 
     constructor(value: string) {
-      super(value, { minLength: 1, maxLength: NoteTitle.MAX_LENGTH });
+      super(value, { minLength: 1, maxLength: NoteTitleValueObject.MAX_LENGTH });
     }
   }
   ```
@@ -562,7 +563,7 @@ Decided (house-radar design):
 - `@Injectable()` on a builder is already impossible: builders live in `domain`, where NEST-2 forbids `@nestjs/*`.
 - `builders/{name}/` must contain `{name}.builder.ts`, `{name}-builder.factory.ts` and `{name}.builder.spec.ts`.
 - A builder builds one thing only. gardenia-api's `PlantBuilder` mixes both sides: `_species` and `_qr` are used only by `buildViewModel()`, never by `build()`. Aggregate builders build aggregates (house-radar design).
-- View models have no builder: they are built with `new {Name}ViewModel(props)` (DDD-8). An aggregate builder earns its place by generating ids and applying defaults for new aggregates (`ListingId.generate()`, `ListingStatus.active()`); a view model is built from data that already exists, so there is nothing to generate or default, and a builder would only add a class, a factory, a token and a spec.
+- View models have no builder: they are built with `new {Name}ViewModel(props)` (DDD-8). An aggregate builder earns its place by generating ids and applying defaults for new aggregates (`ListingIdValueObject.generate()`, `ListingStatusValueObject.active()`); a view model is built from data that already exists, so there is nothing to generate or default, and a builder would only add a class, a factory, a token and a spec.
 - Lint: `builders/` contains aggregate builders only; a builder whose `build()` returns a view model is an error.
 - Decided 2026-11-28.
 
@@ -671,7 +672,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - An aggregate has no static methods, getters or setters, and no static property holding a function. A `static create()` would be a second way to build it, next to its builder (DDD-26).
 - Creation is an instance method, `create(): void`, that records the creation event.
 - Static properties that hold data are allowed (`static readonly MAX_TAGS = 10`).
-- It does not apply to value objects: `ListingId.generate()` stays valid.
+- It does not apply to value objects: `ListingIdValueObject.generate()` stays valid.
 - Decided 2026-12-24 (issue #66).
 
 ### DDD-34. Value objects declare a brand
@@ -679,8 +680,8 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Every concrete exported value object that extends another class declares its own type as brand; it has no runtime cost:
 
   ```ts
-  export class NoteId extends UuidValueObject {
-    declare protected readonly brand: typeof NoteId;
+  export class NoteIdValueObject extends UuidValueObject {
+    declare protected readonly brand: typeof NoteIdValueObject;
   }
   ```
 
@@ -698,13 +699,13 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 
   ```ts
   export class CreateNoteCommand extends Command<ICreateNoteResult> {
-    readonly title: NoteTitle;
-    readonly pinned: NotePinned;
+    readonly title: NoteTitleValueObject;
+    readonly pinned: NotePinnedValueObject;
 
     constructor(input: ICreateNoteInput) {
       super();
-      this.title = new NoteTitle(input.title);
-      this.pinned = new NotePinned(input.pinned);
+      this.title = new NoteTitleValueObject(input.title);
+      this.pinned = new NotePinnedValueObject(input.pinned);
     }
   }
   ```
@@ -801,6 +802,14 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Rejected: `domain/integration-events/` (the domain would know the public contract and need a schema library), `infrastructure/messaging/{technology}/` (the contract does not depend on the broker, and `application` cannot import `infrastructure`), a package with all the contracts (too much for contexts of one application; still possible), and a copy per consumer inside one application (the compiler can check both sides).
 - Not checked: that a published contract does not change. It needs the previous version of the file, so it belongs to CI.
 - Decided 2026-12-24 (issue #75).
+
+### DDD-39. The value object class is `{Name}ValueObject`
+
+- `note-title.vo.ts` exports `NoteTitleValueObject`, and no other class. An abstract value object follows the same rule. The file keeps its `.vo.ts` suffix (DDD-1).
+- Reason: the other classes with a fixed name carry their kind (`NoteAggregate`, `NoteCreateCommand`), and ddd-kit already writes `StringValueObject` or `DateValueObject`. Away from its import, `NoteContent` could be a DTO, a view model or a type.
+- Interfaces, such as the props of a value object with several values, types and any other declaration of the file stay allowed, except exported literal constants (DDD-15).
+- Rejected: a free name (it is shorter, but it was the only class of the domain with a fixed base in the kit and no fixed name), and the suffix `Vo` (ddd-kit writes `ValueObject`).
+- Decided 2026-12-25 (issue #85).
 
 ### DDD-12. Projections and event store (deferred)
 

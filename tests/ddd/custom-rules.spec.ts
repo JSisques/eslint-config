@@ -43,7 +43,7 @@ describe('ddd custom rules wiring', () => {
 
   it.each(['src/contexts/plants', 'src/shared'])('DDD-8 lets value objects take a single value in %s', async (base) => {
     const file = `${base}/domain/value-objects/plant-name/plant-name.vo.ts`;
-    const code = (params: string) => `export class PlantName {\n  constructor(${params}) {}\n}\n`;
+    const code = (params: string) => `export class PlantNameValueObject {\n  constructor(${params}) {}\n}\n`;
     expect(await customMessages(file, code('value: string'))).toEqual([]);
     expect(
       (await customMessages(file, code('a: string, b: string'), 'warn')).map((message) => [message.ruleId, message.severity]),
@@ -89,9 +89,9 @@ describe('ddd custom rules wiring', () => {
   const AGGREGATE = 'domain/aggregates/plant/plant.aggregate.ts';
   const VALUE_OBJECT = 'domain/value-objects/plant-id/plant-id.vo.ts';
   const STATIC_CREATE = 'export class Plant {\n  static create(): void {}\n}\n';
-  const UNBRANDED = 'export class PlantId extends UuidValueObject {}\n';
+  const UNBRANDED = 'export class PlantIdValueObject extends UuidValueObject {}\n';
   const UNNAMED_LIMIT =
-    'export class PlantId extends StringValueObject {\n  declare protected readonly brand: typeof PlantId;\n  constructor(value: string) {\n    super(value, { maxLength: 120 });\n  }\n}\n';
+    'export class PlantIdValueObject extends StringValueObject {\n  declare protected readonly brand: typeof PlantIdValueObject;\n  constructor(value: string) {\n    super(value, { maxLength: 120 });\n  }\n}\n';
   const CONSTRUCTION = "import { Plant } from '@/contexts/plants/domain/aggregates/plant/plant.aggregate';\nnew Plant({});\n";
 
   it.each([
@@ -136,7 +136,7 @@ describe('ddd custom rules wiring', () => {
 
   it('DDD-33 leaves static methods of value objects alone, and DDD-34 leaves specs alone', async () => {
     const branded =
-      'export class PlantId extends UuidValueObject {\n  declare protected readonly brand: typeof PlantId;\n  static generate(): void {}\n}\n';
+      'export class PlantIdValueObject extends UuidValueObject {\n  declare protected readonly brand: typeof PlantIdValueObject;\n  static generate(): void {}\n}\n';
     expect(await customMessages(`src/contexts/plants/${VALUE_OBJECT}`, branded)).toEqual([]);
     expect(
       await customMessages(`src/contexts/plants/${VALUE_OBJECT.replace('.ts', '.spec.ts')}`, UNBRANDED),
@@ -156,7 +156,7 @@ describe('ddd custom rules wiring', () => {
 
   const PLAIN_COMMAND = 'export class PlantCreateCommand {\n  readonly name: string;\n}\n';
   const VALUE_OBJECT_INPUT =
-    "import type { PlantName } from './plant-name.vo';\nexport interface IPlantCreateInput {\n  name: PlantName;\n}\n";
+    "import type { PlantNameValueObject } from './plant-name.vo';\nexport interface IPlantCreateInput {\n  name: PlantNameValueObject;\n}\n";
 
   it.each(['src/contexts/plants', 'src/shared', 'src'])('DDD-35 applies to commands and their inputs in %s', async (base) => {
     const config = ddd({ layout: base === 'src' ? 'library' : 'application', drivingLayer: 'transport', root: ROOT, severity: 'warn' });
@@ -172,9 +172,9 @@ describe('ddd custom rules wiring', () => {
     expect(await lint(`${query}.input.ts`, VALUE_OBJECT_INPUT)).toEqual([]);
   });
 
-  const BAD_EVENT = `import type { NoteTitle } from './note-title.vo';
+  const BAD_EVENT = `import type { NoteTitleValueObject } from './note-title.vo';
 export class NoteCreatedEvent {
-  readonly note: NoteTitle;
+  readonly note: NoteTitleValueObject;
   metadata = () => ({ aggregateType: 'Note' });
 }
 `;

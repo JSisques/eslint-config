@@ -2,7 +2,7 @@ import { commandValueObjects } from '../../src/rules/command-value-objects.js';
 import { ruleTester } from './setup.js';
 
 const IMPORTS = `import type { ICreateNoteInput } from './create-note.input';
-import { NoteTitle } from '@/contexts/notes/domain/value-objects/note-title/note-title.vo';
+import { NoteTitleValueObject } from '@/contexts/notes/domain/value-objects/note-title/note-title.vo';
 import { NoteStatusEnum } from '@/contexts/notes/domain/enums/note-status/note-status.enum';
 import type { IAuthor } from '@contexts/notes/domain/interfaces/author/author.interface';
 import { DateValueObject } from '@jsisques/ddd-kit/domain';
@@ -17,24 +17,24 @@ ruleTester.run('command-value-objects (DDD-35)', commandValueObjects, {
   valid: [
     command(''),
     command('constructor(input: ICreateNoteInput) { super(); }'),
-    command('readonly title?: NoteTitle;'),
+    command('readonly title?: NoteTitleValueObject;'),
     ...[
-      'NoteTitle',
+      'NoteTitleValueObject',
       'DateValueObject',
-      'NoteTitle | null',
-      'NoteTitle | undefined',
-      'NoteTitle | DateValueObject',
-      'NoteTitle[]',
-      'readonly NoteTitle[]',
-      'Array<NoteTitle>',
-      'ReadonlyArray<NoteTitle>',
-      'readonly (NoteTitle | null)[] | undefined',
+      'NoteTitleValueObject | null',
+      'NoteTitleValueObject | undefined',
+      'NoteTitleValueObject | DateValueObject',
+      'NoteTitleValueObject[]',
+      'readonly NoteTitleValueObject[]',
+      'Array<NoteTitleValueObject>',
+      'ReadonlyArray<NoteTitleValueObject>',
+      'readonly (NoteTitleValueObject | null)[] | undefined',
     ].map(field),
-    imported("import type { NoteTitle } from '@/domain/value-objects/note-title/note-title.vo';", 'NoteTitle'),
-    imported("import { type NoteTitle } from '../note-title/note-title.vo';", 'NoteTitle'),
-    imported("import { NoteTitle } from '../note-title/note-title.vo.js';", 'NoteTitle'),
-    imported("import { NoteTitle } from '../note-title/note-title.vo.ts';", 'NoteTitle'),
-    imported("import { NoteTitle as Title } from '@/note-title/note-title.vo';", 'Title'),
+    imported("import type { NoteTitleValueObject } from '@/domain/value-objects/note-title/note-title.vo';", 'NoteTitleValueObject'),
+    imported("import { type NoteTitleValueObject } from '../note-title/note-title.vo';", 'NoteTitleValueObject'),
+    imported("import { NoteTitleValueObject } from '../note-title/note-title.vo.js';", 'NoteTitleValueObject'),
+    imported("import { NoteTitleValueObject } from '../note-title/note-title.vo.ts';", 'NoteTitleValueObject'),
+    imported("import { NoteTitleValueObject as Title } from '@/note-title/note-title.vo';", 'Title'),
     imported("import * as kit from '@jsisques/ddd-kit/domain';", 'kit.DateValueObject'),
     imported("import { ListingId } from 'shared-kernel';", 'ListingId'),
     imported("import { ListingId } from '@acme/shared.kernel/dist/index.js';", 'ListingId'),
@@ -50,19 +50,19 @@ ruleTester.run('command-value-objects (DDD-35)', commandValueObjects, {
       'unknown',
       'object',
       'null',
-      'Record<string, NoteTitle>',
+      'Record<string, NoteTitleValueObject>',
       "'draft' | 'published'",
       '{ width: number }',
       'NoteStatusEnum',
       'IAuthor',
-      'NoteTitle | string',
-      'NoteTitle | string | null',
-      'keyof NoteTitle',
+      'NoteTitleValueObject | string',
+      'NoteTitleValueObject | string | null',
+      'keyof NoteTitleValueObject',
       'string[]',
       'readonly string[]',
       'Array<string>',
       'ReadonlyArray<string>',
-      '(NoteTitle | string)[]',
+      '(NoteTitleValueObject | string)[]',
       'NoteStatusEnum[]',
     ].map((type) => ({ code: field(type), errors: plain })),
     { code: command('readonly title?: string;'), errors: plain },
@@ -74,7 +74,7 @@ ruleTester.run('command-value-objects (DDD-35)', commandValueObjects, {
     {
       code: `${IMPORTS}export class CreateNoteCommand {
   readonly title: string;
-  readonly author: NoteTitle;
+  readonly author: NoteTitleValueObject;
   readonly pinned: boolean;
 }`,
       errors: [

@@ -11,7 +11,7 @@ ruleTester.run('aggregate-built-by-builder (DDD-26)', aggregateBuiltByBuilder, {
     `import { Note } from '${AGGREGATE}'; expect(found).toBeInstanceOf(Note);`,
     `import { Note } from '${AGGREGATE}'; new Map<string, Note>(); new Service(Note);`,
     `import { Note } from '${AGGREGATE}'; const f = (Note: Ctor) => new Note();`,
-    "import { NoteId } from '@/contexts/notes/domain/value-objects/note-id/note-id.vo'; new NoteId(props);",
+    "import { NoteIdValueObject } from '@/contexts/notes/domain/value-objects/note-id/note-id.vo'; new NoteIdValueObject(props);",
     'class Note { copy() { return new Note(); } clone() { return new this(); } }',
     {
       filename: AGGREGATE_FILE,
