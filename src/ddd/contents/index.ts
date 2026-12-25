@@ -209,6 +209,16 @@ const valueObjectFile = (bases: string[]): FileRules => ({
   ],
 });
 
+/** The exported class is `{Name}Event` (DDD-36). The other declarations are as in an aggregate file. */
+const eventFile = (bases: string[]): FileRules => ({
+  filePattern: bases.map((base) => `${base}/domain/events/**/*.event.ts`),
+  allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
+  rules: [
+    { selector: 'class', scope: 'fileExport', format: '{FileName}Event', filenamePartsToRemove: '.event' },
+    ...otherExports,
+  ],
+});
+
 /**
  * Anywhere else an exported literal constant is an error: shared constants need their own file
  * (DDD-15). Every other export kind stays allowed, and non-exported constants stay private.
@@ -234,6 +244,7 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       handlerFile(bases),
       aggregateFile(bases),
       valueObjectFile(bases),
+      eventFile(bases),
       constantsFile,
       ...integrationEventFile(options),
       ...dtoFiles(bases),

@@ -7,6 +7,7 @@ import { commandInputPlainValues } from './command-input-plain-values.js';
 import { commandValueObjects } from './command-value-objects.js';
 import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
 import { eventData } from './event-data.js';
+import { eventName } from './event-name.js';
 import { eventPlainData } from './event-plain-data.js';
 import { graphqlInputName } from './graphql-input-name.js';
 import { integrationEventContract } from './integration-event-contract.js';
@@ -35,6 +36,7 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'command-value-objects': commandValueObjects,
     'cqrs-handler-wiring': cqrsHandlerWiring,
     'event-data': eventData,
+    'event-name': eventName,
     'event-plain-data': eventPlainData,
     'graphql-input-name': graphqlInputName,
     'integration-event-contract': integrationEventContract,

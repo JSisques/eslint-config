@@ -132,6 +132,7 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       plugins: { jsisques: jsisquesPlugin },
       rules: {
         'jsisques/event-data': options.severity,
+        'jsisques/event-name': options.severity,
         'jsisques/event-plain-data': options.severity,
         'jsisques/aggregate-type-from-class': [options.severity, { from: 'props' }],
       },
