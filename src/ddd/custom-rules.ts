@@ -1,6 +1,7 @@
 import type { Linter } from 'eslint';
 
 import { jsisquesPlugin } from '../rules/index.js';
+import { namedExportFiles, portFiles, tokenRequired } from './names.js';
 import { type IResolvedDddOptions, integrationEventFiles, layerBases } from './options.js';
 
 /** Kinds whose constructor always takes a props object, from the DDD-9 table. */
@@ -81,6 +82,24 @@ function publishedNames(options: IResolvedDddOptions, bases: string[]): Linter.C
   ];
 }
 
+/** Exports named after the file that `file-composition` cannot require (DDD-40). */
+function exportedNames(options: IResolvedDddOptions, bases: string[]): Linter.Config[] {
+  return [
+    ...namedExportFiles(bases).map(({ files, option }): Linter.Config => ({
+      name: '@jsisques/ddd/named-exports',
+      files,
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/named-export': [options.severity, option] },
+    })),
+    {
+      name: '@jsisques/ddd/injection-tokens',
+      files: portFiles(bases),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/injection-token': [options.severity, { required: tokenRequired(options) }] },
+    },
+  ];
+}
+
 /** Rules written in this package for decisions no existing rule covers (rules.md, `custom`). */
 export function customRules(options: IResolvedDddOptions): Linter.Config[] {
   const bases = layerBases(options);
@@ -141,6 +160,7 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       plugins: { jsisques: jsisquesPlugin },
       rules: {
         'jsisques/event-data': options.severity,
+        'jsisques/event-name': options.severity,
         'jsisques/event-plain-data': options.severity,
         'jsisques/aggregate-type-from-class': [options.severity, { from: 'props' }],
       },
@@ -190,6 +210,7 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/mapper-writes-each-field': options.severity },
     },
+    ...exportedNames(options, bases),
     ...integrationEvents(options),
     ...publishedNames(options, bases),
     ...inlineGraphql(options, bases),

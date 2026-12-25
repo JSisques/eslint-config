@@ -318,6 +318,7 @@ Notes:
   - `type PlantEvent = IPlantCreated | IPlantDeleted;`
   - `type Status = 'active' | 'archived';`
   - `type ReadonlyPlant = Readonly<IPlant>;`
+- Exception: a repository or a port is a contract that is injected, so it keeps the `I` also when it is written as an alias: `type IPlantReadRepository = IReadRepository<...>` (DDD-40).
 - Decided 2026-11-28.
 
 ### DDD-14. Layer import matrix
@@ -478,6 +479,8 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
 | `graphql` | `responses/{name}/` | `plant.graphql-response.ts` | `IPlantGraphqlResponse` |
 | `rest` | `responses/{name}/` | `plant.rest-response.ts` | `IPlantRestResponse` |
 | `grpc-web`, `websocket` | `entities/{name}/` | `plant.entity.ts` | not checked |
+
+- The classes of `mappers/` and `repositories/` are named after the file, as in `persistence/` (DDD-40).
 
 - The suffixes name the protocol because `.query.ts` belongs to application queries: one suffix means one kind (DDD-9).
 - `fragments/` holds field lists shared by several operations, which import and interpolate them (issue #56).
@@ -730,6 +733,9 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 
 ### DDD-36. Shape of domain events
 
+- `note-created.event.ts` exports `NoteCreatedEvent`, and no other class. An abstract event follows the same rule. Interfaces, types and any other declaration of the file stay allowed, except exported literal constants (DDD-15).
+- The class declares `static readonly EVENT_NAME` with a literal text in `UPPER_SNAKE_CASE`: the stable name used to store and route the event. TypeScript cannot require a static member in a subclass, so a forgotten one is not found when compiling. An abstract event does not need it.
+- `EVENT_NAME` does not have to match the name of the class. It is stored with the events, so a class that is renamed keeps the old value.
 - The data of an event is in `data`, its only instance property: `readonly`, with a written type. A log, an audit or an event store can then read any event without knowing which one it is.
 - An event with no data of its own has no instance property: its metadata already says which aggregate it is about.
 - The data is plain: an event imports no value object. It is the opposite of a command (DDD-35): a command stays inside the context, and an event is stored and read later.
@@ -775,7 +781,8 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Specs are not checked: a test should write the expected text.
 - It does not apply to integration events, which have their own envelope in ddd-kit and their own contract (DDD-38).
 - Rejected: importing the aggregate in the event to read its name (both files would import each other), and a fixed text in a constant (it repeats the name of the class and can be wrong).
-- Decided 2026-12-24 (issue #74).
+- Not checked: two events with the same `EVENT_NAME`. It needs to read several files, and a rule of ESLint reads one.
+- Decided 2026-12-24 (issue #74). The name of the class and `EVENT_NAME` were added in issue #90.
 
 ### DDD-37. The aggregate class is `{Name}Aggregate`
 
@@ -820,6 +827,45 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Interfaces, such as the props of a value object with several values, types and any other declaration of the file stay allowed, except exported literal constants (DDD-15).
 - Rejected: a free name (it is shorter, but it was the only class of the domain with a fixed base in the kit and no fixed name), and the suffix `Vo` (ddd-kit writes `ValueObject`).
 - Decided 2026-12-25 (issue #85).
+
+### DDD-40. The exports of a file are named after it
+
+- The name is the one of the file, suffix included:
+
+| File | Exports |
+|---|---|
+| `domain/view-models/`: `note.view-model.ts` | class `NoteViewModel` |
+| `domain/exceptions/`: `note-not-found.exception.ts` | class `NoteNotFoundException` |
+| `domain/primitives/`: `note.primitives.ts` | interface `INotePrimitives` |
+| `domain/repositories/`: `note-read.repository.ts` | type or interface `INoteReadRepository`, constant `NOTE_READ_REPOSITORY_TOKEN` |
+| `application/ports/`: `note-notifier.port.ts` | type or interface `INoteNotifierPort`, constant `NOTE_NOTIFIER_PORT_TOKEN` |
+| `application/services/`: `assert-note-exists.service.ts` | class `AssertNoteExistsService` |
+| `infrastructure/{persistence,api}/*/repositories/`: `note-read-mikro-orm.repository.ts` | class `NoteReadMikroOrmRepository` |
+| `infrastructure/persistence/*/entities/`: `note.entity.ts` | `NoteEntity`, a class or a constant (`defineEntity` of MikroORM returns a value) |
+| `mappers/` of `infrastructure` and `transport`: `note-rest.mapper.ts` | class `NoteRestMapper` |
+| Other kinds of `infrastructure`: `.adapter.ts`, `.publisher.ts`, `.cache.ts`, `.storage.ts`, `.mailer.ts` | class `{Name}` with the suffix: `NoteCache` |
+| Other kinds of `transport`: `.controller.ts`, `.resolver.ts`, `.registry.ts`, `.tool.ts`, `.consumer.ts`, `.job.ts`, `.cli.ts`, `.guard.ts`, `.strategy.ts`, `.exception-filter.ts` | class `{Name}` with the suffix: `NoteCreateTool`, `NotesExceptionFilter` |
+| `transport/mcp/schemas/`: `note-create.schema.ts` | constant `noteCreateSchema` |
+| `notes.module.ts`, directly in a context, in `src/shared/` or in the `src/` of a library | class `NotesModule` |
+
+- Reason: a name is found from its file and the other way round, and other rules read the names (`builder-builds-aggregate` recognizes a view model by its suffix).
+- The kind is read from the path: `.repository.ts` is a contract in `domain/` and a class in `infrastructure/`.
+- A second exported class is an error, as in DDD-37 and DDD-39. Any other declaration of the file stays allowed, except exported literal constants (DDD-15).
+- An interface, type, constant or token of the table is required. A class is not: as in DDD-37, only the name of the exported ones is checked. The entity is required, as a class or as a constant.
+- Tokens of an application end in `_TOKEN`, so where they are used they are not confused with the class or the type. A token is a `Symbol` with its own name as a literal text, so an error of the container says which provider is missing. The tokens that the kits export (`COMMAND_BUS`, `LOGGER`) keep their names.
+
+  ```ts
+  // domain/repositories/note-read/note-read.repository.ts
+  export const NOTE_READ_REPOSITORY_TOKEN = Symbol('NOTE_READ_REPOSITORY_TOKEN');
+
+  export type INoteReadRepository = IReadRepository<NoteIdValueObject, NoteViewModel>;
+  ```
+
+- With `layout: 'library'` a missing token is not an error: `IReadRepository` of ddd-kit is a base type that nobody injects. A token with the expected name still has to be a `Symbol` with that text.
+- In a frontend, repositories and mappers of `infrastructure/api/{protocol}/` follow the table. Entities do not, in `api/` (DDD-22) or in `local-storage` and `indexed-db`: there is no ORM, and they describe the shape of a message or of a stored record.
+- Not decided: `.enum.ts`, `.graphql-enum.ts`, `.decorator.ts`, `.interface.ts` and the names inside a decorator. The kinds of `presentation/` are in DDD-28.
+- Rejected: one decision for each kind (every one would be a release that makes the projects rename again).
+- Decided 2026-12-25 (issue #89).
 
 ### DDD-41. The table of a MikroORM entity comes from its name
 

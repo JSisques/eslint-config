@@ -10,13 +10,8 @@ export function isExported(node: ClassNode, program: TSESTree.Program): boolean 
   ) {
     return true;
   }
-  return !!node.id && isNameExported(node.id.name, program);
-}
-
-/** Exported by a separate `export { X }` / `export default X`. */
-export function isNameExported(exported: string, program: TSESTree.Program): boolean {
   const isOwnName = (name: TSESTree.Node): boolean =>
-    name.type === AST_NODE_TYPES.Identifier && name.name === exported;
+    name.type === AST_NODE_TYPES.Identifier && name.name === node.id?.name;
   return program.body.some(
     (statement) =>
       (statement.type === AST_NODE_TYPES.ExportNamedDeclaration &&
@@ -37,4 +32,29 @@ export function unwrap(node: TSESTree.Node | null | undefined): TSESTree.Node | 
 export function literalValue(node: TSESTree.Node | null | undefined): unknown {
   const value = unwrap(node);
   return value?.type === AST_NODE_TYPES.Literal ? value.value : undefined;
+}
+
+interface IExportedDeclaration {
+  /** The name other modules import. */
+  name: string;
+  node: TSESTree.Node;
+}
+
+/** The declarations of a statement, one for each variable of a `const a = 1, b = 2`. */
+function declarationsOf(node: TSESTree.Node): IExportedDeclaration[] {
+  if (node.type === AST_NODE_TYPES.VariableDeclaration) return node.declarations.flatMap(declarationsOf);
+  return 'id' in node && node.id?.type === AST_NODE_TYPES.Identifier ? [{ name: node.id.name, node }] : [];
+}
+
+/** Named exports declared in the file, in their declaration or by a separate `export { X }`. */
+export function exportedDeclarations(program: TSESTree.Program): IExportedDeclaration[] {
+  const local = program.body.flatMap(declarationsOf);
+  return program.body.flatMap((statement) => {
+    if (statement.type !== AST_NODE_TYPES.ExportNamedDeclaration || statement.source) return [];
+    if (statement.declaration) return declarationsOf(statement.declaration);
+    return statement.specifiers.flatMap(({ local: { name: localName }, exported }) => {
+      const name = exported.type === AST_NODE_TYPES.Identifier ? exported.name : exported.value;
+      return local.filter((declaration) => declaration.name === localName).map(({ node }) => ({ name, node }));
+    });
+  });
 }
