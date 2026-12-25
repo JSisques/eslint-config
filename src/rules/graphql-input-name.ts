@@ -4,12 +4,7 @@ import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 
 import { literalValue } from './ast.js';
 import { createRule } from './create-rule.js';
-
-/** `note-create` → `NoteCreateInput`. */
-function inputName(useCase: string): string {
-  const words = useCase.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1));
-  return `${words.join('')}Input`;
-}
+import { pascalCase } from './file-name.js';
 
 /** DDD-19: without a name of its own, GraphQL publishes the one of the class, `NoteCreateGraphqlRequestDto`. */
 export const graphqlInputName = createRule({
@@ -24,7 +19,8 @@ export const graphqlInputName = createRule({
   },
   defaultOptions: [],
   create(context) {
-    const expected = inputName(basename(context.filename).replace(/-graphql\.request\.dto\.ts$/, ''));
+    const useCase = basename(context.filename).replace(/-graphql\.request\.dto\.ts$/, '');
+    const expected = `${pascalCase(useCase.split('-'))}Input`;
     return {
       Decorator({ expression }) {
         if (

@@ -9,10 +9,12 @@ import { cqrsHandlerWiring } from './cqrs-handler-wiring.js';
 import { eventData } from './event-data.js';
 import { eventPlainData } from './event-plain-data.js';
 import { graphqlInputName } from './graphql-input-name.js';
+import { injectionToken } from './injection-token.js';
 import { integrationEventContract } from './integration-event-contract.js';
 import { mapperWritesEachField } from './mapper-writes-each-field.js';
 import { mcpToolName } from './mcp-tool-name.js';
 import { mcpToolSerializeResult } from './mcp-tool-serialize-result.js';
+import { namedExport } from './named-export.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
 import { noParentImports } from './no-parent-imports.js';
@@ -37,10 +39,12 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'event-data': eventData,
     'event-plain-data': eventPlainData,
     'graphql-input-name': graphqlInputName,
+    'injection-token': injectionToken,
     'integration-event-contract': integrationEventContract,
     'mapper-writes-each-field': mapperWritesEachField,
     'mcp-tool-name': mcpToolName,
     'mcp-tool-serialize-result': mcpToolSerializeResult,
+    'named-export': namedExport,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,
     'no-parent-imports': noParentImports,

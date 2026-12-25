@@ -75,6 +75,9 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-36 | The value of an `aggregateType` property is `{Class}.name` in a `*.aggregate.ts`, with a class of that file, and `props.aggregateType` in a `*.event.ts` | custom: `jsisques/aggregate-type-from-class` |
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |
 | DDD-39 | The exported class of `domain/value-objects/**/*.vo.ts` is `{Name}ValueObject`, named after the file | ps/composition |
+| DDD-40 | The exported class of the other kinds is `{Name}` plus its suffix, named after the file (table in DDD-40) | ps/composition |
+| DDD-40 | Primitives, repository and port contracts, persistence entities and MCP schemas export the declaration named after the file | custom: `jsisques/named-export` (ps/composition cannot require an export) |
+| DDD-40 | `domain/repositories/**/*.repository.ts` and `application/ports/**/*.port.ts` export `{NAME}_TOKEN`, a `Symbol` with its own name as text; with layout `library` it may be missing | custom: `jsisques/injection-token` |
 | DDD-38 | A `*.integration-event.ts` exports at most one constant `{name}Contract` and one type `{Name}Payload`, and nothing else | ps/composition |
 | DDD-38 | The contract has exactly `name`, `version` and `payload`; `version` is a literal integer that matches the `-v{n}` of the folder (1 without it), and `name` a literal text that matches the rest; the file is named after its folder, which ps/folder cannot check with a version | custom: `jsisques/integration-event-contract` |
 | DDD-19 | The `name` property of a `transport/mcp/tools/*/*.tool.ts` is a literal text, the same as its folder | custom: `jsisques/mcp-tool-name` |
