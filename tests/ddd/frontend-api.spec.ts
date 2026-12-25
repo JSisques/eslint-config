@@ -150,7 +150,7 @@ describe('GraphQL operation files (DDD-22)', () => {
 });
 
 describe('gql outside operation files (DDD-22)', () => {
-  const INLINE = `${GQL}const FIND = gql\`query { a }\`;\nexport const useFind = (): unknown => FIND;\n`;
+  const INLINE = `${GQL}const FIND = gql\`query { a }\`;\n`;
 
   it.each([
     REPOSITORY,
