@@ -1,7 +1,7 @@
 import { valueObjectConstructor } from '../../src/rules/value-object-constructor.js';
 import { ruleTester } from './setup.js';
 
-const noteTitle = (params: string) => `export class NoteTitle extends ValueObject { constructor(${params}) { super(); } }`;
+const noteTitle = (params: string) => `export class NoteTitleValueObject extends ValueObject { constructor(${params}) { super(); } }`;
 const SINGLE = 'export interface INoteTitleProps { value: string }';
 const SEVERAL = 'export interface IDimensionsProps { width: number; height: number; depth: number }';
 
@@ -24,7 +24,7 @@ ruleTester.run('value-object-constructor (DDD-8)', valueObjectConstructor, {
     `interface IRangeProps { from: Date; to?: Date } ${noteTitle('props: IRangeProps')}`,
     `import type { INoteTitleProps } from './note-title.interface'; ${noteTitle('props: INoteTitleProps')}`,
     `interface INoteTitleProps extends IBaseProps { value: string } ${noteTitle('props: INoteTitleProps')}`,
-    'export class NoteId extends UuidValueObject {}',
+    'export class NoteIdValueObject extends UuidValueObject {}',
   ],
   invalid: [
     { code: noteTitle(''), errors: singleParameter },

@@ -74,6 +74,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-36 | A `*.event.ts` imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/event-plain-data` |
 | DDD-36 | The value of an `aggregateType` property is `{Class}.name` in a `*.aggregate.ts`, with a class of that file, and `props.aggregateType` in a `*.event.ts` | custom: `jsisques/aggregate-type-from-class` |
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |
+| DDD-39 | The exported class of `domain/value-objects/**/*.vo.ts` is `{Name}ValueObject`, named after the file | ps/composition |
 | DDD-38 | A `*.integration-event.ts` exports at most one constant `{name}Contract` and one type `{Name}Payload`, and nothing else | ps/composition |
 | DDD-38 | The contract has exactly `name`, `version` and `payload`; `version` is a literal integer that matches the `-v{n}` of the folder (1 without it), and `name` a literal text that matches the rest; the file is named after its folder, which ps/folder cannot check with a version | custom: `jsisques/integration-event-contract` |
 | DDD-19 | The `name` property of a `transport/mcp/tools/*/*.tool.ts` is a literal text, the same as its folder | custom: `jsisques/mcp-tool-name` |
