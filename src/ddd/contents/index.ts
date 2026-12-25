@@ -150,17 +150,17 @@ const documentFile = (bases: string[], folder: string, suffix: string, constant:
   ],
 });
 
-/** One interface `I{Name}GraphqlResponse` and nothing else (DDD-22). */
-const graphqlResponseFile = (bases: string[]): FileRules => ({
-  filePattern: bases.map((base) => `${base}/infrastructure/api/graphql/responses/*/*.graphql-response.ts`),
+/** One interface `I{Name}GraphqlResponse` or `I{Name}RestResponse` and nothing else (DDD-22). */
+const responseFile = (bases: string[], protocol: 'graphql' | 'rest', typeName: string): FileRules => ({
+  filePattern: bases.map((base) => `${base}/infrastructure/api/${protocol}/responses/*/*.${protocol}-response.ts`),
   allowOnlySpecifiedSelectors: true,
   rootSelectorsLimits: [{ selector: 'interface', limit: 1 }],
   rules: [
     {
       selector: 'interface',
       scope: 'fileExport',
-      format: 'I{FileName}GraphqlResponse',
-      filenamePartsToRemove: '.graphql-response',
+      format: `I{FileName}${typeName}`,
+      filenamePartsToRemove: `.${protocol}-response`,
     },
   ],
 });
@@ -172,7 +172,48 @@ function graphqlFiles(options: IResolvedDddOptions, bases: string[]): FileRules[
     documentFile(bases, 'queries', 'graphql-query', 'QUERY'),
     documentFile(bases, 'mutations', 'graphql-mutation', 'MUTATION'),
     documentFile(bases, 'fragments', 'graphql-fragment', 'FRAGMENT'),
-    graphqlResponseFile(bases),
+    responseFile(bases, 'graphql', 'GraphqlResponse'),
+  ];
+}
+
+/** Only for projects that declare `rest` in the `api` option (DDD-22). */
+function restFiles(options: IResolvedDddOptions, bases: string[]): FileRules[] {
+  if (!options.api?.includes('rest')) return [];
+  return [responseFile(bases, 'rest', 'RestResponse')];
+}
+
+/**
+ * What the main file of a presentation kind exports, besides types and interfaces (DDD-28). The name
+ * is fixed, so a second component, hook or store is an error. What is not exported is free.
+ */
+const presentationFile = (bases: string[], folder: string, file: string, format: string | string[]): FileRules => ({
+  filePattern: bases.map((base) => `${base}/presentation/${folder}/*/*.${file}`),
+  allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
+  rules: [
+    {
+      // `memo()`, `forwardRef()` and `create()` are calls, so a `variableExpression`.
+      selector: ['function', 'arrowFunction', 'variableExpression', 'class'],
+      scope: 'fileExport',
+      format,
+      filenamePartsToRemove: `.${file.replace(/\.tsx?$/, '')}`,
+    },
+    { selector: ['type', 'interface'], scope: 'fileExport', format: '{PascalCase}' },
+  ],
+});
+
+/** Only for projects with the `presentation` driving layer (DDD-28). */
+function presentationFiles(options: IResolvedDddOptions, bases: string[]): FileRules[] {
+  if (!options.drivingLayers.includes('presentation')) return [];
+  return [
+    // Without rules: a story exports many constants, which DDD-15 would reject.
+    { filePattern: bases.map((base) => `${base}/presentation/**/*.{spec,stories}.{ts,tsx}`) },
+    presentationFile(bases, 'components', 'component.tsx', '{FileName}'),
+    presentationFile(bases, 'screens', 'screen.tsx', '{FileName}Screen'),
+    presentationFile(bases, 'layouts', 'layout.tsx', '{FileName}Layout'),
+    presentationFile(bases, 'providers', 'provider.tsx', '{FileName}Provider'),
+    presentationFile(bases, 'hooks', 'hook.ts', '{fileName}'),
+    // `$note` is a store that is not a hook, such as the ones of nanostores.
+    presentationFile(bases, 'stores', 'store.ts', ['use{FileName}Store', '\\${fileName}']),
   ];
 }
 
@@ -249,6 +290,8 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
       ...integrationEventFile(options),
       ...dtoFiles(bases),
       ...graphqlFiles(options, bases),
+      ...restFiles(options, bases),
+      ...presentationFiles(options, bases),
       // Last: the first matching file rule wins.
       noExportedConstants,
     ],

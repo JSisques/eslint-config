@@ -104,7 +104,9 @@ src/contexts/plants/infrastructure/api/graphql/
 └── repositories/
 ```
 
-Without `api`, the four protocols are accepted and the GraphQL file rules stay off. See [DDD-22](docs/ddd.md#ddd-22-ddd-in-frontend-projects).
+With `rest`, `responses/plant/plant.rest-response.ts` exports `IPlantRestResponse`.
+
+Without `api`, the four protocols are accepted and these file rules stay off. See [DDD-22](docs/ddd.md#ddd-22-ddd-in-frontend-projects).
 
 ### Without a framework
 

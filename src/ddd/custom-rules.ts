@@ -159,6 +159,12 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       rules: { 'jsisques/command-input-plain-values': options.severity },
     },
     {
+      name: '@jsisques/ddd/command-results',
+      files: inUseCases('commands', '*.result.ts'),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/command-result-minimal': options.severity },
+    },
+    {
       name: '@jsisques/ddd/query-handlers',
       files: inUseCases('queries', '*.handler.ts'),
       plugins: { jsisques: jsisquesPlugin },
