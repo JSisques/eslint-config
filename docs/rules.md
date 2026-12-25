@@ -104,7 +104,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-28 | A `.tsx` or `.ts` presentation main file exports one component, screen, layout, provider, hook or store named after the file, besides types and interfaces; specs and stories are not checked | ps/composition |
 | REACT-2, ASTRO-4 | Files required next to each presentation main file, chosen by its extension (`.tsx`: spec and story or spec only per REACT-2; `.astro`: `.spec.ts`) | ps/folder (required siblings) in the `ddd` presentation tree: it is one folder-structure config, so the framework entry points cannot add siblings to it |
 | DDD-29 | Only `presentation/hooks` and `presentation/stores` import `application` | ps/independent-modules |
-| DDD-30 | Import direction between presentation kinds; nothing in `presentation` imports `screens` | ps/independent-modules |
+| DDD-30 | Import direction between presentation kinds; nothing in `presentation` imports `screens`, except the spec and the story of each screen, which import their own | ps/independent-modules |
 | DDD-31 | `ddd({ layout: 'library' })`: layers directly in `src/`, no `contexts`, `shared` or `core`; same layer trees, import onion and content rules | factory (config build time), ps/folder, ps/independent-modules |
 | DDD-31 | `drivingLayer` accepts several driving layers: one tree each, they never import each other, persistence lists merged | factory (config build time), ps/folder, ps/independent-modules |
 | DDD-32 | No `../` in imports and exports inside `src/`, specs included; not with layout `library` | custom: `jsisques/no-parent-imports` |
