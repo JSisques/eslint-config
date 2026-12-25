@@ -86,9 +86,11 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-22 | `persistence/{technology}` closed list selected by `drivingLayer` (`presentation`: `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
 | DDD-22 | Frontend only: `infrastructure/api/{protocol}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`), narrowed by the `api` option | ps/folder, list chosen by the factory |
 | DDD-22 | With `api` including `graphql`: one export per `.graphql-query`, `.graphql-mutation`, `.graphql-fragment` and `.graphql-response` file, named after the file | ps/composition |
+| DDD-22 | With `api` including `rest`: a `.rest-response` file exports one interface `I{Name}RestResponse` | ps/composition |
 | DDD-22 | With `api` including `graphql`: no `gql` outside `api/graphql/{queries,mutations,fragments}/` (`transport/` exempt); matches the name `gql` only, not aliases or other tags | custom: `jsisques/no-inline-graphql` |
 | DDD-27 | `presentation/` grouping folders: `components`, `hooks`, `screens`, `layouts`, `providers`, `stores` (only with `drivingLayer: 'presentation'`) | ps/folder |
 | DDD-28 | Presentation main file suffix per kind (`.component.{tsx,astro}`, `.screen.{tsx,astro}`, `.layout.{tsx,astro}`, `.provider.tsx`, `use-*.hook.ts`, `.store.ts`) | ps/folder |
+| DDD-28 | A `.tsx` or `.ts` presentation main file exports one component, screen, layout, provider, hook or store named after the file, besides types and interfaces; specs and stories are not checked | ps/composition |
 | REACT-2, ASTRO-4 | Files required next to each presentation main file, chosen by its extension (`.tsx`: spec and story or spec only per REACT-2; `.astro`: `.spec.ts`) | ps/folder (required siblings) in the `ddd` presentation tree: it is one folder-structure config, so the framework entry points cannot add siblings to it |
 | DDD-29 | Only `presentation/hooks` and `presentation/stores` import `application` | ps/independent-modules |
 | DDD-30 | Import direction between presentation kinds; nothing in `presentation` imports `screens` | ps/independent-modules |
