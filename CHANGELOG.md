@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.0](https://github.com/JSisques/eslint-config/compare/v3.0.0...v3.1.0) (2026-12-25)
+
+
+### Features
+
+* **ddd:** require the class of a value object to be named {Name}ValueObject ([#86](https://github.com/JSisques/eslint-config/issues/86)) ([e10e316](https://github.com/JSisques/eslint-config/commit/e10e31698706ac60be3b7f7dba80723d9c6477e0))
+
 ## [3.0.0](https://github.com/JSisques/eslint-config/compare/v2.0.0...v3.0.0) (2026-12-24)
 
 
