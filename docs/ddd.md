@@ -675,7 +675,8 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 | `providers` | `hooks`, `stores` (a provider exposes state to its subtree and renders no UI of its own) |
 | `stores` | — (only `application`, DDD-29) |
 
-- Nothing in `presentation` imports `screens`; only the framework's routing does (Next.js `app/`, Astro `src/pages/`).
+- A spec or a story has the limits of its kind, and can also import the main file of its own folder: `note-list.screen.spec.tsx` imports `./note-list.screen`, but not another screen (issue #101). Rejected: leaving specs and stories out of this decision, because the spec of a component could then depend on a page.
+- Nothing else in `presentation` imports `screens`; only the framework's routing does (Next.js `app/`, Astro `src/pages/`).
 - Prevents cycles and components that depend on pages or layouts.
 - Layouts mount providers: app-wide providers (theme, session, query client) live in a root layout, for example `src/shared/presentation/layouts/root/`, which the framework's root route imports (NEXT-1).
 - Rejected: only forbidding imports of `screens`, and no rules inside `presentation`.

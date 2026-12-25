@@ -179,20 +179,34 @@ const PRESENTATION_IMPORTS: Record<string, string[]> = {
 /** Only hooks and stores reach `application`: they are the UI/use-case boundary (DDD-29). */
 const REACHES_APPLICATION = new Set(['hooks', 'stores']);
 
+/**
+ * Specs and stories have the limits of their kind, plus the main file of their own folder: they are
+ * required next to it and exist to use it (DDD-30, REACT-2). Their module goes before the one of the
+ * kind because the first matching module wins.
+ */
 function presentationModules(base: string, label: string, kernel: IKernel): Module[] {
-  return Object.entries(PRESENTATION_IMPORTS).map(([kind, allowed]) => ({
-    name: `${label} presentation ${kind}`,
-    pattern: `${base}/presentation/${kind}/**`,
-    errorMessage: `DDD-29/DDD-30: presentation ${kind} may only import ${allowed.join(', ') || 'application'}${
+  return Object.entries(PRESENTATION_IMPORTS).flatMap(([kind, allowed]) => {
+    const files = `${base}/presentation/${kind}/**`;
+    const message = `DDD-29/DDD-30: presentation ${kind} may only import ${allowed.join(', ') || 'application'}${
       REACHES_APPLICATION.has(kind) ? ', application' : ''
-    }, domain${kernel.core ? ' and src/core' : ''}.`,
-    allowImportsFrom: [
+    }, domain${kernel.core ? ' and src/core' : ''}`;
+    const allowImportsFrom = [
       ...allowed.flatMap((target) => withShared(base, `presentation/${target}/**`, kernel)),
       ...(REACHES_APPLICATION.has(kind) ? withShared(base, 'application/**', kernel) : []),
       ...withShared(base, 'domain/**', kernel),
       ...(kernel.core ? [kernel.core] : []),
-    ],
-  }));
+    ];
+    return [
+      {
+        name: `${label} presentation ${kind} specs and stories`,
+        pattern: `${files}/*.{spec,stories}.{ts,tsx}`,
+        errorMessage: `${message}; a spec or a story also imports the main file of its own folder.`,
+        // The suffix of a main file is its kind in singular (DDD-28).
+        allowImportsFrom: [`{dirname}/*.${kind.slice(0, -1)}.{ts,tsx,astro}`, ...allowImportsFrom],
+      },
+      { name: `${label} presentation ${kind}`, pattern: files, errorMessage: `${message}.`, allowImportsFrom },
+    ];
+  });
 }
 
 function contextModules(base: string, label: string, options: IResolvedDddOptions): Module[] {

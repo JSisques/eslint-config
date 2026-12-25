@@ -33,6 +33,7 @@ Each artifact has its own folder (DDD-2). Next to the main file (names: DDD-28):
 | `stores` | `.spec.ts` | — |
 
 - Applies to `.tsx` artifacts; `.astro` artifacts follow ASTRO-4.
+- The spec and the story can import the main file they sit next to, for every kind (DDD-30).
 - Hooks and stores render nothing, so a story would be artificial; providers are tested by rendering, but have no visual state to catalogue.
 - Rejected: spec and story for every kind (as in gardenia-web), and spec only (Storybook coverage would no longer be guaranteed).
 - Decided 2026-12-02.

@@ -97,6 +97,12 @@ describe('astro entry point', () => {
       expect((await ruleIds(config, screen, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
     });
 
+    it('allows the spec of an .astro screen importing it (DDD-30)', async () => {
+      const spec = 'src/contexts/plants/presentation/screens/plant-list/plant-list.screen.spec.ts';
+      const code = "import Screen from './plant-list.screen.astro';\nexport const copy = Screen;\n";
+      expect((await ruleIds(config, spec, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
+    });
+
     it('leaves endpoints alone until Q9 is decided', async () => {
       const code = "import { value } from '../../contexts/plants/application/queries/plant-find-all/plant-find-all.query';\nexport const GET = () => value;\n";
       expect((await ruleIds(config, 'src/pages/api/plants.ts', code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
