@@ -6,6 +6,7 @@ import { type IDddOptions, type IInternalDddOptions, resolveOptions } from './op
 import { noClockInDomain } from './contents/clock.js';
 import { fileComposition } from './contents/index.js';
 import { customRules } from './custom-rules.js';
+import { patchFileNames } from './file-names.js';
 import { independentModules } from './imports/index.js';
 import { patchIndependentModules } from './imports/node-next.js';
 import { typeOnlyViewModels } from './imports/type-only.js';
@@ -28,6 +29,8 @@ export function buildDdd(options: IInternalDddOptions): Linter.Config[] {
   const resolved = resolveOptions(options);
   // NodeNext `./a.js` imports of `./a.ts` sources (#23); idempotent.
   patchIndependentModules();
+  // Names with digits, such as `plan-3d.builder.ts`; idempotent.
+  patchFileNames();
 
   return [
     {
