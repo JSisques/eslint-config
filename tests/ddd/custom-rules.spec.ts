@@ -241,6 +241,27 @@ export class NoteCreatedEvent {
     expect(messages.map((message) => message.ruleId)).not.toContain(rule);
   });
 
+  it('DDD-41 checks the entities of MikroORM in contexts and in shared, not the ones of other technologies or a library', async () => {
+    const entity = (table: string) =>
+      `import { defineEntity } from '@mikro-orm/core';\nexport const NoteEntity = defineEntity({\n  name: 'Noet',\n${table}  tableName: 'notes',\n});\n`;
+    const file = 'infrastructure/persistence/mikro-orm/entities/note/note.entity.ts';
+    for (const base of ['src/contexts/notes', 'src/shared']) {
+      for (const [severity, level] of [['error', 2], ['warn', 1]] as const) {
+        const messages = await customMessages(`${base}/${file}`, entity(''), severity);
+        expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
+          ['jsisques/entity-names', level],
+          ['jsisques/entity-names', level],
+        ]);
+      }
+      expect(await customMessages(`${base}/${file.replace('mikro-orm', 'typeorm')}`, entity(''))).toEqual([]);
+    }
+    const inherited = entity('  // eslint-disable-next-line jsisques/entity-names -- inherited table\n');
+    expect(await customMessages(`src/contexts/notes/${file}`, inherited)).toHaveLength(1);
+    const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT });
+    const messages = await lintText(library, entity(''), `src/${file}`, ROOT);
+    expect(messages.map((message) => message.ruleId)).not.toContain('jsisques/entity-names');
+  });
+
   const LEAKING_MAPPER = 'export class NoteMapper {\n  toResponse(note: Note): NoteResponseDto {\n    return note;\n  }\n}\n';
 
   it.each(['src/contexts/notes', 'src/shared', 'src'])('DDD-20 applies to MCP tools and transport mappers in %s', async (base) => {

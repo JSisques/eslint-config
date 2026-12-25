@@ -867,6 +867,37 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - Rejected: one decision for each kind (every one would be a release that makes the projects rename again).
 - Decided 2026-12-25 (issue #89).
 
+### DDD-41. The table of a MikroORM entity comes from its name
+
+- In `infrastructure/persistence/mikro-orm/entities/`, the `name` given to `defineEntity` is a literal text equal to the exported constant, and `tableName` is not written: `order-line.entity.ts` has the entity `OrderLineEntity` and the table `order_line`.
+
+  ```ts
+  // order-line.entity.ts
+  export const OrderLineEntity = defineEntity({
+    name: 'OrderLineEntity',
+    properties: { /* ... */ },
+  });
+  ```
+
+- Reason: both were texts written by hand, and the types accept a typo in either of them. `name` stays because a constant cannot read its own name while it is defined; the table can be derived.
+- **It needs a naming strategy in the configuration of MikroORM.** Without it, the table is `order_line_entity`. The lint reads one file, so it cannot check this:
+
+  ```ts
+  class EntityNamingStrategy extends UnderscoreNamingStrategy {
+    classToTableName(entityName: string, tableName?: string): string {
+      return tableName ?? super.classToTableName(entityName.replace(/Entity$/, ''));
+    }
+  }
+  ```
+
+- **Renaming an entity renames its table.** `db:migration:check` finds it, but the migration must rename the table (`alter table "notes" rename to "note"`). Dropping it and creating another one loses its rows.
+- Tables are singular, because a plural needs the rules of English (`category` and `categories`, `person` and `people`). house-radar already does it.
+- `order` and `user` are reserved words of PostgreSQL. MikroORM quotes them, but a query written by hand must do it too.
+- A table that cannot be renamed, such as an inherited one, writes its `tableName` after an `eslint-disable-next-line jsisques/entity-names` that gives the reason. The naming strategy respects it.
+- Only the `defineEntity` imported from `@mikro-orm/*` is checked: not classes with `@Entity()`, nor entities of other technologies. `layout: 'library'` is not affected: the interior of its layers is free (DDD-31).
+- Rejected: writing `tableName` and checking it against the file (it repeats something that can be derived, only to check that it is repeated well), and checking only its `snake_case` form (`ntoes` is valid `snake_case`).
+- Decided 2026-12-25 (issue #92).
+
 ### DDD-12. Projections and event store (deferred)
 
 - Their design belongs to the kits, not to this package: see `../kits/README.md` (outside this repo).
