@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.2.0](https://github.com/JSisques/eslint-config/compare/v3.1.0...v3.2.0) (2026-12-26)
+
+
+### Features
+
+* **ddd:** check that the result of a command has an id and no model ([#94](https://github.com/JSisques/eslint-config/issues/94)) ([a7745c4](https://github.com/JSisques/eslint-config/commit/a7745c4a53d7cb2688af540f4b9043201ed1cdfd))
+* **ddd:** check the name of a MikroORM entity and take its table from it ([#100](https://github.com/JSisques/eslint-config/issues/100)) ([b248803](https://github.com/JSisques/eslint-config/commit/b2488037d4fa2b2a714e14a1fa5ca0cc9a8af5c6))
+* **ddd:** check the names of a builder and its factory, and keep the factory stateless ([#96](https://github.com/JSisques/eslint-config/issues/96)) ([593ab5b](https://github.com/JSisques/eslint-config/commit/593ab5b3ffe9be348a62b237d614893285c0a785)), refs [#88](https://github.com/JSisques/eslint-config/issues/88)
+* **ddd:** let a spec and a story import the main file of their folder ([#103](https://github.com/JSisques/eslint-config/issues/103)) ([102868c](https://github.com/JSisques/eslint-config/commit/102868c6ae6b95884a4aa18076697edbe43cbf60))
+* **ddd:** require the name of the class and EVENT_NAME in domain events ([#95](https://github.com/JSisques/eslint-config/issues/95)) ([3206caa](https://github.com/JSisques/eslint-config/commit/3206caa57599848fd79200f9be6cd08494a21bc0))
+* **ddd:** take the exported names of every DDD file from the name of the file ([#99](https://github.com/JSisques/eslint-config/issues/99)) ([16c74c7](https://github.com/JSisques/eslint-config/commit/16c74c759523f6f88b125d0451739a1f6dfda91a))
+* **ddd:** take the exported names of presentation from the name of the file ([#97](https://github.com/JSisques/eslint-config/issues/97)) ([e49f4ce](https://github.com/JSisques/eslint-config/commit/e49f4ce6a602c6c86fcf0f4074adff8db3d577c4))
+* **frontend:** organise a frontend by contexts, without the layers of DDD ([#104](https://github.com/JSisques/eslint-config/issues/104)) ([2a630e1](https://github.com/JSisques/eslint-config/commit/2a630e1378c8bc117c5fe43a0b52c81f7efb842e))
+
 ## [3.1.0](https://github.com/JSisques/eslint-config/compare/v3.0.0...v3.1.0) (2026-12-25)
 
 
