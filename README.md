@@ -104,7 +104,7 @@ src/
 
 See [docs/contexts.md](docs/contexts.md) for the imports, the required files and the names.
 
-Upgrading from 3.x: replace `ddd` with `contexts` in the import and in the config, remove the `api` option, and move the files to the new folders.
+Upgrading from 3.1 or earlier: replace `ddd` with `contexts` in the import and in the config, remove the `api` option, and move the files to the new folders.
 
 ### Without a framework
 
