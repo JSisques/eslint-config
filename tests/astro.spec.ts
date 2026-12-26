@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 import type { Linter } from 'eslint';
 
-import astro, { ddd } from '../src/astro.js';
+import astro, { contexts } from '../src/astro.js';
 import react from '../src/react.js';
 import { lintText } from './helpers/lint.js';
 
 const ROOT = fileURLToPath(new URL('./fixtures/astro/', import.meta.url));
 const PAGE = 'src/pages/index.astro';
-const COMPONENT = 'src/contexts/plants/presentation/components/plant-card/plant-card.component.astro';
-const REACT_ISLAND = 'src/contexts/plants/presentation/components/plant-row/plant-row.component.tsx';
+const COMPONENT = 'src/contexts/plants/components/plant-card/plant-card.component.astro';
+const REACT_ISLAND = 'src/contexts/plants/components/plant-row/plant-row.component.tsx';
 const MODULES = 'project-structure/independent-modules';
 
 const lint = async (config: Linter.Config[], file: string, code: string) =>
@@ -60,51 +60,50 @@ describe('astro entry point', () => {
     ]);
   });
 
-  it('re-exports ddd preconfigured with drivingLayer presentation (ASTRO-2)', () => {
-    const settings = ddd({ root: ROOT }).find((config) => config.settings?.['jsisques'])?.settings;
-    expect(settings?.['jsisques']).toEqual({ drivingLayer: 'presentation' });
+  it('exports contexts(), the structure of a frontend', () => {
+    expect(contexts({ root: ROOT })[0]?.name).toBe('@jsisques/contexts/structure');
   });
 
-  it('errors on gql in .astro frontmatter when api includes graphql (DDD-22)', async () => {
-    const config = [...astro(), ...ddd({ root: ROOT, api: ['graphql'] })];
+  it('errors on gql in .astro frontmatter', async () => {
+    const config = [...astro(), ...contexts({ root: ROOT })];
     const code = "---\nimport { gql } from 'graphql-tag';\nconst FIND = gql`query { a }`;\n---\n<p>{FIND}</p>\n";
     expect((await ruleIds(config, COMPONENT, code)).filter(([ruleId]) => ruleId === 'jsisques/no-inline-graphql')).toEqual([
       ['jsisques/no-inline-graphql', 2],
     ]);
   });
 
-  describe('ASTRO-5: .astro pages only import presentation screens and layouts', () => {
-    const config = [...astro(), ...ddd({ root: ROOT })];
+  describe('ASTRO-5: .astro pages only import screens and layouts', () => {
+    const config = [...astro(), ...contexts({ root: ROOT })];
 
     it('allows a page importing a screen', async () => {
-      const code = "---\nimport Screen from '../contexts/plants/presentation/screens/plant-list/plant-list.screen.astro';\n---\n<Screen />\n";
+      const code = "---\nimport Screen from '../contexts/plants/screens/plant-list/plant-list.screen.astro';\n---\n<Screen />\n";
       expect((await ruleIds(config, PAGE, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
     });
 
     it('errors when a page imports a component', async () => {
-      const code = "---\nimport Card from '../contexts/plants/presentation/components/plant-card/plant-card.component.astro';\n---\n<Card />\n";
+      const code = "---\nimport Card from '../contexts/plants/components/plant-card/plant-card.component.astro';\n---\n<Card />\n";
       expect((await ruleIds(config, PAGE, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([[MODULES, 2]]);
     });
 
-    it('applies DDD-29 to .astro components', async () => {
-      const code = "---\nimport { value } from '../../../../application/queries/plant-find-all/plant-find-all.query';\n---\n<p>{value}</p>\n";
+    it('applies CTX-3 to .astro components', async () => {
+      const code = "---\nimport { value } from '../../api/rest/plant/plant.rest';\n---\n<p>{value}</p>\n";
       expect((await ruleIds(config, COMPONENT, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([[MODULES, 2]]);
     });
 
-    it('applies DDD-30 to .astro screens', async () => {
-      const screen = 'src/contexts/plants/presentation/screens/plant-list/plant-list.screen.astro';
+    it('applies CTX-3 to .astro screens', async () => {
+      const screen = 'src/contexts/plants/screens/plant-list/plant-list.screen.astro';
       const code = "---\nimport Card from '../../components/plant-card/plant-card.component.astro';\n---\n<Card />\n";
       expect((await ruleIds(config, screen, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
     });
 
-    it('allows the spec of an .astro screen importing it (DDD-30)', async () => {
-      const spec = 'src/contexts/plants/presentation/screens/plant-list/plant-list.screen.spec.ts';
+    it('allows the spec of an .astro screen importing it (CTX-3)', async () => {
+      const spec = 'src/contexts/plants/screens/plant-list/plant-list.screen.spec.ts';
       const code = "import Screen from './plant-list.screen.astro';\nexport const copy = Screen;\n";
       expect((await ruleIds(config, spec, code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
     });
 
     it('leaves endpoints alone until Q9 is decided', async () => {
-      const code = "import { value } from '../../contexts/plants/application/queries/plant-find-all/plant-find-all.query';\nexport const GET = () => value;\n";
+      const code = "import { value } from '../../contexts/plants/api/rest/plant/plant.rest';\nexport const GET = () => value;\n";
       expect((await ruleIds(config, 'src/pages/api/plants.ts', code)).filter(([ruleId]) => ruleId === MODULES)).toEqual([]);
     });
   });

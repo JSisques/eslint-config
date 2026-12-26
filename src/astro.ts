@@ -1,4 +1,5 @@
-import { astro, ddd } from './configs/astro.js';
+import { astro, contexts } from './configs/astro.js';
 
-export { astro, ddd };
+export type { IContextsOptions } from './frontend/options.js';
+export { astro, contexts };
 export default astro;

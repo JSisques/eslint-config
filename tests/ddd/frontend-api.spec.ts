@@ -4,11 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 import { ddd, type IDddOptions } from '../../src/ddd.js';
 import { ddd as nestjsDdd } from '../../src/nestjs.js';
-import { ddd as reactDdd } from '../../src/react.js';
 import { lintText } from '../helpers/lint.js';
 
-const ROOT = fileURLToPath(new URL('../fixtures/ddd/infrastructure/frontend/', import.meta.url));
-const CONTEXT = 'src/contexts/plants';
+const ROOT = fileURLToPath(new URL('../fixtures/ddd/library/', import.meta.url));
+const CONTEXT = 'src';
 const API = `${CONTEXT}/infrastructure/api`;
 const QUERY = `${API}/graphql/queries/plant-find-by-id/plant-find-by-id.graphql-query.ts`;
 const MUTATION = `${API}/graphql/mutations/plant-create/plant-create.graphql-mutation.ts`;
@@ -17,78 +16,22 @@ const RESPONSE = `${API}/graphql/responses/plant/plant.graphql-response.ts`;
 const REPOSITORY = `${API}/graphql/repositories/plant-write-graphql/plant-write-graphql.repository.ts`;
 const GQL = "import { gql } from 'graphql-tag';\n";
 
-const STRUCTURE = 'project-structure/folder-structure';
 const COMPOSITION = 'project-structure/file-composition';
 const OPERATIONS = 'jsisques/no-inline-graphql';
 
 type Options = Partial<IDddOptions>;
 
 const ids = async (rules: string[], file: string, options: Options = {}, code = 'export {};\n') =>
-  (await lintText(ddd({ drivingLayer: 'presentation', root: ROOT, ...options }), code, file, ROOT))
+  (await lintText(ddd({ layout: 'library', drivingLayer: 'presentation', root: ROOT, ...options }), code, file, ROOT))
     .filter((message) => message.ruleId !== null && rules.includes(message.ruleId))
     .map((message) => [message.ruleId, message.severity]);
 
-const structure = (file: string, options?: Options) => ids([STRUCTURE], file, options);
 const contents = (file: string, code: string, options: Options = { api: ['graphql'] }) =>
   ids([COMPOSITION, OPERATIONS], file, options, code);
 
-describe('frontend infrastructure/api structure (DDD-22)', () => {
-  it.each([
-    QUERY,
-    MUTATION,
-    FRAGMENT,
-    RESPONSE,
-    REPOSITORY,
-    `${API}/rest/responses/plant/plant.rest-response.ts`,
-    `${API}/rest/repositories/plant-read-rest/plant-read-rest.repository.ts`,
-    `${API}/grpc-web/entities/plant/plant.entity.ts`,
-    `${API}/websocket/entities/plant/plant.entity.ts`,
-  ])('accepts %s without the api option', async (file) => {
-    expect(await structure(file)).toEqual([]);
-  });
-
-  it.each([
-    ['a protocol outside the list', `${API}/soap/repositories/plant-read-soap/plant-read-soap.repository.ts`],
-    ['an API protocol under persistence/', `${CONTEXT}/infrastructure/persistence/graphql/repositories/plant-write-graphql/plant-write-graphql.repository.ts`],
-    ['browser storage under api/', `${API}/local-storage/entities/plant/plant.entity.ts`],
-    ['a mutation under queries/', `${API}/graphql/queries/plant-create/plant-create.graphql-mutation.ts`],
-    ['an operation without its own folder', `${API}/graphql/queries/plant-find-by-id.graphql-query.ts`],
-    ['an operation without {entity}-{action}', `${API}/graphql/mutations/create/create.graphql-mutation.ts`],
-    ['fragments under rest', `${API}/rest/fragments/plant-fields/plant-fields.graphql-fragment.ts`],
-    ['operations under rest', `${API}/rest/queries/plant-find-by-id/plant-find-by-id.graphql-query.ts`],
-  ])('errors on %s', async (_case, file) => {
-    expect((await structure(file)).length).toBeGreaterThan(0);
-  });
-
-  it('rejects infrastructure/api in a backend', async () => {
-    expect(await structure(QUERY, { drivingLayer: 'transport' })).toHaveLength(1);
-  });
-
-  it('accepts infrastructure/api when both driving layers are configured', async () => {
-    expect(await structure(QUERY, { drivingLayer: ['transport', 'presentation'] })).toEqual([]);
-  });
-});
-
 describe('api option (DDD-22)', () => {
-  const REST = `${API}/rest/responses/plant/plant.rest-response.ts`;
-
-  it('accepts every declared protocol', async () => {
-    expect(await structure(QUERY, { api: ['graphql', 'rest'] })).toEqual([]);
-    expect(await structure(REST, { api: ['graphql', 'rest'] })).toEqual([]);
-  });
-
-  it('rejects a protocol that is not declared', async () => {
-    expect(await structure(QUERY, { api: ['rest'] })).toHaveLength(1);
-    expect(await structure(REST, { api: ['graphql'] })).toHaveLength(1);
-  });
-
-  it('does not limit browser persistence', async () => {
-    const file = `${CONTEXT}/infrastructure/persistence/indexed-db/entities/plant/plant.entity.ts`;
-    expect(await structure(file, { api: ['graphql'] })).toEqual([]);
-  });
-
-  it('is available in the frontend entry points', () => {
-    expect(() => reactDdd({ root: ROOT, api: ['graphql'] })).not.toThrow();
+  it('is accepted by a library', () => {
+    expect(() => ddd({ layout: 'library', drivingLayer: 'presentation', api: ['graphql'], root: ROOT })).not.toThrow();
   });
 
   it.each([
@@ -97,7 +40,7 @@ describe('api option (DDD-22)', () => {
     ['an unknown protocol', ['soap']],
     ['a string', 'graphql'],
   ])('throws on %s', (_case, api) => {
-    expect(() => ddd({ drivingLayer: 'presentation', api } as never)).toThrow(/ddd: api must be/);
+    expect(() => ddd({ layout: 'library', drivingLayer: 'presentation', api } as never)).toThrow(/ddd: api must be/);
   });
 
   it('throws in a backend, where the option has no effect', () => {
@@ -157,7 +100,7 @@ describe('gql outside operation files (DDD-22)', () => {
     `${CONTEXT}/presentation/hooks/use-plant/use-plant.hook.ts`,
     `${CONTEXT}/presentation/components/plant-card/plant-card.component.tsx`,
     `${CONTEXT}/domain/enums/locale/locale.enum.ts`,
-    'src/core/graphql/client.ts',
+    'src/index.ts',
   ])('errors in %s', async (file) => {
     expect(await contents(file, INLINE)).toEqual([[OPERATIONS, 2]]);
   });

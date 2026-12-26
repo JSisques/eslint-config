@@ -2,12 +2,12 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import react, { ddd } from '../src/react.js';
+import react, { contexts } from '../src/react.js';
 import { lintText } from './helpers/lint.js';
 
 const ROOT = fileURLToPath(new URL('./fixtures/ddd/contents/', import.meta.url));
-const COMPONENT = 'src/contexts/plants/presentation/components/plant-card/plant-card.component.tsx';
-const HOOK = 'src/contexts/plants/presentation/hooks/use-plants/use-plants.hook.ts';
+const COMPONENT = 'src/contexts/plants/components/plant-card/plant-card.component.tsx';
+const HOOK = 'src/contexts/plants/hooks/use-plants/use-plants.hook.ts';
 
 const lint = async (file: string, code: string) =>
   (await lintText(react(), code, file, ROOT)).map((message) => [message.ruleId, message.severity]);
@@ -20,9 +20,8 @@ describe('react entry point', () => {
     ]);
   });
 
-  it('re-exports ddd preconfigured with drivingLayer presentation (DDD-22)', () => {
-    const settings = ddd({ root: ROOT }).find((config) => config.settings?.['jsisques'])?.settings;
-    expect(settings?.['jsisques']).toEqual({ drivingLayer: 'presentation' });
+  it('exports contexts(), the structure of a frontend', () => {
+    expect(contexts({ root: ROOT })[0]?.name).toBe('@jsisques/contexts/structure');
   });
 
   it('does not require importing React for JSX (jsx-runtime)', async () => {

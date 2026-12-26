@@ -1,8 +1,8 @@
 import nextPlugin from '@next/eslint-plugin-next';
 import type { Linter } from 'eslint';
 
-import { buildDdd } from '../ddd/index.js';
-import type { IDddOptions } from '../ddd/options.js';
+import { buildContexts } from '../frontend/index.js';
+import type { IContextsOptions } from '../frontend/options.js';
 import type { ISeverityOptions } from '../types/severity.js';
 import { react } from './react.js';
 
@@ -18,8 +18,8 @@ export const nextjs = (options: ISeverityOptions = {}): Linter.Config[] => [
 ];
 
 /**
- * The `react` ddd (drivingLayer `presentation`) plus `src/app/` as the routing folder: it is allowed
- * in the structure and only imports presentation screens and layouts (NEXT-1).
+ * The `react` contexts plus `src/app/` as the routing folder: it is allowed in the structure and
+ * only imports screens and layouts (NEXT-1).
  */
-export const ddd = (options: Omit<IDddOptions, 'drivingLayer'> = {}): Linter.Config[] =>
-  buildDdd({ ...options, drivingLayer: 'presentation', routes: 'app' });
+export const contexts = (options: IContextsOptions = {}): Linter.Config[] =>
+  buildContexts({ ...options, routes: 'app' });

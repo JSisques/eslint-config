@@ -8,7 +8,7 @@ import { type DrivingLayer, type IResolvedDddOptions, layerBases } from '../opti
 import { readPathAliases } from './aliases.js';
 import { baseUrlFor } from './plugin-root.js';
 
-type Module = IndependentModulesConfig['modules'][number];
+export type Module = IndependentModulesConfig['modules'][number];
 
 const CORE = 'src/core/**';
 
@@ -218,23 +218,6 @@ function contextModules(base: string, label: string, options: IResolvedDddOption
   ];
 }
 
-/**
- * Routes are thin: the framework's routing folder only imports presentation screens and layouts,
- * plus its own files (styles, metadata) and packages (NEXT-1, ASTRO-5, DDD-30).
- */
-function routesModule(routes: string, options: IResolvedDddOptions): Module {
-  return {
-    name: 'Framework routes',
-    // Next.js: every file in app/ (NEXT-1). Astro: only .astro pages; endpoints wait for Q9 (ASTRO-5).
-    pattern: routes === 'pages' ? `src/${routes}/**/*.astro` : `src/${routes}/**`,
-    errorMessage: `NEXT-1/ASTRO-5: src/${routes} only imports presentation screens and layouts.`,
-    allowImportsFrom: [
-      `src/${routes}/**`,
-      ...layerBases(options).map((base) => `${base}/presentation/{screens,layouts}/**`),
-    ],
-  };
-}
-
 /** Files directly in `src/` and `src/contexts/` wire the application: no module, so no limits. */
 function applicationModules(options: IResolvedDddOptions): Module[] {
   const contexts = readContexts(options.root);
@@ -255,17 +238,20 @@ function applicationModules(options: IResolvedDddOptions): Module[] {
   ];
 }
 
-export function independentModules(options: IResolvedDddOptions): IndependentModulesConfig {
+/** The options every `independent-modules` config needs to read the project at `root`. */
+export function modulesConfig(root: string, modules: Module[]): IndependentModulesConfig {
   return createIndependentModules({
     // Also look for packages in the app's own `node_modules`: pnpm does not hoist them to the
     // workspace root. Absolute, because the plugin resolves it from its own root, not from the cwd.
-    packageRoot: resolve(options.root),
+    packageRoot: resolve(root),
     // Anchors every pattern to `root`, whatever the consumer's tsconfig `baseUrl` says.
-    pathAliases: { baseUrl: baseUrlFor(options.root), paths: readPathAliases(options.root) },
-    modules: [
-      // In a library, files directly in `src/` (such as `index.ts`) are its public surface: no limits.
-      ...(options.layout === 'library' ? contextModules('src', 'Library', options) : applicationModules(options)),
-      ...(options.routes ? [routesModule(options.routes, options)] : []),
-    ],
+    pathAliases: { baseUrl: baseUrlFor(root), paths: readPathAliases(root) },
+    modules,
   });
+}
+
+export function independentModules(options: IResolvedDddOptions): IndependentModulesConfig {
+  // In a library, files directly in `src/` (such as `index.ts`) are its public surface: no limits.
+  const modules = options.layout === 'library' ? contextModules('src', 'Library', options) : applicationModules(options);
+  return modulesConfig(options.root, modules);
 }

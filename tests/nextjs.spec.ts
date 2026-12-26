@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import nextjs, { ddd } from '../src/nextjs.js';
+import nextjs, { contexts } from '../src/nextjs.js';
 import { lintText } from './helpers/lint.js';
 
 const ROOT = fileURLToPath(new URL('./fixtures/nextjs/', import.meta.url));
@@ -12,7 +12,7 @@ const MODULES = 'project-structure/independent-modules';
 const STRUCTURE = 'project-structure/folder-structure';
 
 const lint = async (file: string, code: string) =>
-  (await lintText([...nextjs(), ...ddd({ root: ROOT })], code, file, ROOT)).map((message) => [message.ruleId, message.severity]);
+  (await lintText([...nextjs(), ...contexts({ root: ROOT })], code, file, ROOT)).map((message) => [message.ruleId, message.severity]);
 
 const ruleMessages = async (file: string, code: string, rule: string) =>
   (await lint(file, code)).filter(([ruleId]) => ruleId === rule);
@@ -32,19 +32,18 @@ describe('nextjs entry point', () => {
     ]);
   });
 
-  it('re-exports the react ddd, with drivingLayer presentation (DDD-22)', () => {
-    const settings = ddd({ root: ROOT }).find((config) => config.settings?.['jsisques'])?.settings;
-    expect(settings?.['jsisques']).toEqual({ drivingLayer: 'presentation' });
+  it('exports contexts(), the structure of a frontend', () => {
+    expect(contexts({ root: ROOT })[0]?.name).toBe('@jsisques/contexts/structure');
   });
 
   it('allows src/app in the folder structure', async () => {
     expect(await ruleMessages(PAGE, 'export default function Page() {\n  return null;\n}\n', STRUCTURE)).toEqual([]);
   });
 
-  describe('NEXT-1: src/app only imports presentation screens and layouts', () => {
+  describe('NEXT-1: src/app only imports screens and layouts', () => {
     it.each([
-      ['a screen', "import { value } from '../../contexts/plants/presentation/screens/plant-list/plant-list.screen';"],
-      ['a shared layout', "import { value } from '../../shared/presentation/layouts/root/root.layout';"],
+      ['a screen', "import { value } from '../../contexts/plants/screens/plant-list/plant-list.screen';"],
+      ['a shared layout', "import { value } from '../../shared/layouts/root/root.layout';"],
       // The plugin checks that packages exist in node_modules; `next` is not installed here.
       ['an installed package', "import { value } from 'typescript';"],
     ])('allows a page importing %s', async (_case, statement) => {
@@ -56,9 +55,9 @@ describe('nextjs entry point', () => {
     });
 
     it.each([
-      ['a component', "import { value } from '../../contexts/plants/presentation/components/plant-card/plant-card.component';"],
-      ['a provider', "import { value } from '../../contexts/plants/presentation/providers/session/session.provider';"],
-      ['application', "import { value } from '../../contexts/plants/application/queries/plant-find-all/plant-find-all.query';"],
+      ['a component', "import { value } from '../../contexts/plants/components/plant-card/plant-card.component';"],
+      ['a provider', "import { value } from '../../contexts/plants/providers/session/session.provider';"],
+      ['api', "import { value } from '../../contexts/plants/api/rest/plant/plant.rest';"],
     ])('errors when a page imports %s', async (_case, statement) => {
       expect(await ruleMessages(PAGE, `${statement}\nexport const copy = value;\n`, MODULES)).toEqual([[MODULES, 2]]);
     });

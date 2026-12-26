@@ -7,12 +7,13 @@ import { projectStructurePlugin } from 'eslint-plugin-project-structure';
 import { describe, expect, it } from 'vitest';
 
 import { ddd } from '../../src/ddd.js';
+import { contexts } from '../../src/react.js';
 
 /** Messages of the plugin, structure and contents, for a project with only these files. */
 const lintProject = async (
   files: Record<string, string>,
   base = 'src/contexts/plans',
-  config: (root: string) => Linter.Config[] = (root) => ddd({ drivingLayer: ['transport', 'presentation'], root }),
+  config: (root: string) => Linter.Config[] = (root) => ddd({ drivingLayer: 'transport', root }),
 ) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'ddd-digits-')));
   try {
@@ -53,8 +54,6 @@ describe('folders whose name has digits', () => {
         [`application/commands/${name}-create/${name}-create.result.ts`]: EMPTY,
         [`application/commands/${name}-create/${name}-create.handler.ts`]: `export class ${pascal}CreateHandler {}\n`,
         [`application/commands/${name}-create/${name}-create.handler.spec.ts`]: EMPTY,
-        [`presentation/hooks/use-${name}/use-${name}.hook.ts`]: EMPTY,
-        [`presentation/hooks/use-${name}/use-${name}.hook.spec.ts`]: EMPTY,
       }),
     ).toEqual([]);
   });
@@ -63,10 +62,11 @@ describe('folders whose name has digits', () => {
     const messages = await lintProject({
       'domain/builders/plan-3d/plan-3d.builder.ts': 'export class Plan3dBuilder {}\n',
       'domain/builders/plan-3d/plan-3d.builder.spec.ts': EMPTY,
-      'presentation/hooks/use-plan-3d/use-plan-3d.hook.ts': EMPTY,
+      'application/ports/plan-3d/plan-3d.port.ts': EMPTY,
+      'domain/aggregates/plan-3d/plan-3d.aggregate.ts': 'export class Plan3dAggregate {}\n',
     });
     expect(messages.join('\n')).toContain('/plan-3d-builder.factory.ts');
-    expect(messages.join('\n')).toContain('/use-plan-3d.hook.spec.ts');
+    expect(messages.join('\n')).toContain('/plan-3d.aggregate.spec.ts');
   });
 
   it('still rejects a file that is not named after its folder', async () => {
@@ -113,5 +113,22 @@ describe('folders whose name has digits', () => {
       'plan-3d/steps/steps.ts': EMPTY,
     };
     expect(await lintProject(files, 'src', config)).toEqual([]);
+  });
+});
+
+describe('folders of a frontend whose name has digits', () => {
+  const lintContexts = (files: Record<string, string>) =>
+    lintProject(files, 'src/contexts/plans', (root) => contexts({ root }));
+
+  it.each(['plan-3d', 's3-bucket', 'ratio-16-9'])('accepts and requires the files of %s', async (name) => {
+    const complete = {
+      [`hooks/use-${name}/use-${name}.hook.ts`]: EMPTY,
+      [`hooks/use-${name}/use-${name}.hook.spec.ts`]: EMPTY,
+      [`api/rest/${name}/${name}.rest.ts`]: EMPTY,
+      [`api/rest/${name}/${name}.rest.spec.ts`]: EMPTY,
+    };
+    expect(await lintContexts(complete)).toEqual([]);
+    const messages = await lintContexts({ [`hooks/use-${name}/use-${name}.hook.ts`]: EMPTY });
+    expect(messages.join('\n')).toContain(`/use-${name}.hook.spec.ts`);
   });
 });

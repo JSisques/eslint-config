@@ -37,12 +37,4 @@ describe('application layout folder-structure (regression guard, issue #30)', ()
       .map((child) => child.name);
     expect(contextNames).toEqual(['plants']);
   });
-
-  it('adds only the free routing folder for framework layouts (NEXT-1, ASTRO-5)', () => {
-    const config = folderStructure(resolveOptions({ drivingLayer: 'transport', root: ROOT, routes: 'app' }));
-    expect(normalize(config)).toEqual({
-      ...golden,
-      structure: [...golden.structure, { name: 'app', children: [] }],
-    });
-  });
 });

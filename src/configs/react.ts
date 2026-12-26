@@ -4,8 +4,8 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 
-import { ddd as coreDdd } from '../ddd/index.js';
-import type { IDddOptions } from '../ddd/options.js';
+import { buildContexts } from '../frontend/index.js';
+import type { IContextsOptions } from '../frontend/options.js';
 import { type ISeverityOptions, resolveSeverity } from '../types/severity.js';
 import { base } from './base.js';
 
@@ -32,7 +32,7 @@ export const jsxA11yRecommended: Linter.Config = fixedUp[2] as Linter.Config;
 
 /**
  * React entry point (D3): base plus the third-party presets of REACT-6 with upstream severities.
- * The presentation structure lives in `ddd` (DDD-27 to DDD-30); compose it with `ddd()`.
+ * The structure of a frontend lives in `contexts` (docs/contexts.md); compose it with `contexts()`.
  * Our own rules ship with the `severity` option (default `error`), except `rules-of-hooks`,
  * which is always `error`.
  */
@@ -58,6 +58,5 @@ export const react = (options: ISeverityOptions = {}): Linter.Config[] => {
   ];
 };
 
-/** `ddd` preconfigured for frontends: the driving layer is `presentation` (DDD-22). */
-export const ddd = (options: Omit<IDddOptions, 'drivingLayer'> = {}): Linter.Config[] =>
-  coreDdd({ ...options, drivingLayer: 'presentation' });
+/** The structure of a frontend, without the layers of DDD (CTX-1). */
+export const contexts = (options: IContextsOptions = {}): Linter.Config[] => buildContexts(options);

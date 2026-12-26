@@ -10,11 +10,11 @@ export const noInlineGraphql = createRule({
   name: 'no-inline-graphql',
   meta: {
     type: 'problem',
-    docs: { description: 'Write GraphQL operations and fragments only in their own files (DDD-22).' },
+    docs: { description: 'Write GraphQL operations and fragments only in their own files (DDD-22, CTX-6).' },
     schema: [],
     messages: {
       ownFile:
-        'DDD-22: write each GraphQL operation or fragment in its own file, under `queries/`, `mutations/` or `fragments/` in `infrastructure/api/graphql/`, and import it.',
+        'DDD-22/CTX-6: write each GraphQL operation or fragment in its own file, under `queries/`, `mutations/` or `fragments/` in `api/graphql/`, and import it.',
     },
   },
   defaultOptions: [],

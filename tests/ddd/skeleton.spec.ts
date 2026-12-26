@@ -13,10 +13,9 @@ const RULE = 'project-structure/folder-structure';
 const lintIn = async (
   root: string,
   filePath: string,
-  drivingLayer: 'transport' | 'presentation' = 'transport',
   severity: 'error' | 'warn' = 'error',
 ) =>
-  (await lintText(ddd({ drivingLayer, root, severity }), 'export {};\n', filePath, root)).filter(
+  (await lintText(ddd({ drivingLayer: 'transport', root, severity }), 'export {};\n', filePath, root)).filter(
     (message) => message.ruleId === RULE,
   );
 
@@ -34,7 +33,7 @@ describe('ddd factory contract (DDD-22)', () => {
   });
 
   it('exposes drivingLayer in settings.jsisques for custom rules', () => {
-    const settings = ddd({ drivingLayer: 'presentation', root: VALID }).find((config) => config.settings)?.settings;
+    const settings = ddd({ layout: 'library', drivingLayer: 'presentation', root: VALID }).find((config) => config.settings)?.settings;
     expect(settings?.['jsisques']).toEqual({ drivingLayer: 'presentation' });
   });
 
@@ -44,7 +43,7 @@ describe('ddd factory contract (DDD-22)', () => {
   });
 
   it('downgrades folder-structure to warn with severity warn', async () => {
-    const [message] = await lintIn(INVALID, 'src/utils/helper.ts', 'transport', 'warn');
+    const [message] = await lintIn(INVALID, 'src/utils/helper.ts', 'warn');
     expect(message?.severity).toBe(1);
   });
 });
@@ -80,10 +79,17 @@ describe('src top level (DDD-23, DDD-24)', () => {
 
 describe('driving layer folder follows drivingLayer (DDD-22)', () => {
   it('rejects presentation/ when drivingLayer is transport', async () => {
-    expect(await lintIn(INVALID, 'src/contexts/plants/presentation/x.ts', 'transport')).toHaveLength(1);
+    expect(await lintIn(INVALID, 'src/contexts/plants/presentation/x.ts')).toHaveLength(1);
   });
+});
 
-  it('rejects transport/ when drivingLayer is presentation', async () => {
-    expect(await lintIn(INVALID, 'src/contexts/plants/transport/shared/constants/cookie-name/cookie-name.constants.ts', 'presentation')).toHaveLength(1);
+describe('presentation only in a library (S3)', () => {
+  it.each([
+    ['alone', { drivingLayer: 'presentation' }],
+    ['in an array', { drivingLayer: ['transport', 'presentation'] }],
+    ['with the application layout', { drivingLayer: 'presentation', layout: 'application' }],
+    ['with the api option', { drivingLayer: 'presentation', api: ['rest'] }],
+  ])('throws %s, naming contexts()', (_case, options) => {
+    expect(() => ddd(options as never)).toThrow(/presentation only works with layout library.*contexts\(\)/);
   });
 });

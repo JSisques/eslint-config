@@ -42,7 +42,7 @@ import nestjs, { ddd } from '@jsisques/eslint-config/nestjs';
 export default [...nestjs(), ...ddd()];
 ```
 
-Each framework entry point re-exports `ddd` already configured for it; projects without a framework call `ddd({ drivingLayer })` from `@jsisques/eslint-config/ddd` (DDD-22).
+`nestjs` re-exports `ddd` already configured for it; projects without a framework call `ddd({ drivingLayer })` from `@jsisques/eslint-config/ddd` (DDD-22). DDD is only for backends: `react`, `nextjs` and `astro` export `contexts` instead, which organises a frontend by contexts without layers ([CTX-1](./contexts.md#ctx-1-a-frontend-is-organised-by-contexts-without-the-layers-of-ddd), issue #102).
 
 Every factory accepts a `severity` option: `severity?: 'error' | 'warn'`, default `'error'` (issue #28). It controls only the severities this package sets itself (`jsisques/*`, `project-structure/*`, `naming-convention`, `consistent-type-definitions`, `react-hooks/exhaustive-deps`, `no-restricted-imports`, `no-restricted-syntax`); upstream preset severities (typescript-eslint, react, next, astro, jsx-a11y) stay untouched. Pass `{ severity: 'warn' }` to downgrade our own rules back to warnings. Exception: `react-hooks/rules-of-hooks` is always `error`.
 
@@ -106,7 +106,7 @@ Same setup as `JSisques/agent-radar` (reviewed 2026-12-02):
 ## Open questions
 
 - [x] Q1. Exact DDD folder structure (layers, module layout, naming): [ddd.md](./ddd.md). NestJS-specific rules: [nestjs.md](./nestjs.md).
-- [x] Q2. Does `ddd` apply identically to frontend and backend, or does it need options? DDD-22 in [ddd.md](./ddd.md): `ddd({ drivingLayer })` factory, re-exported preconfigured by each framework entry point; `drivingLayer` also selects the `persistence/{technology}` list, and frontends can declare their `api` protocols.
+- [x] Q2. Does `ddd` apply identically to frontend and backend, or does it need options? DDD-22 in [ddd.md](./ddd.md): `ddd({ drivingLayer })` factory, re-exported preconfigured by each framework entry point; `drivingLayer` also selects the `persistence/{technology}` list, and frontends can declare their `api` protocols. Revised for issue #102: `ddd` does not apply to a frontend, which uses `contexts()` ([contexts.md](./contexts.md)).
 - [x] Q3. Full list of conventions per entry point and the tool that enforces each: [rules.md](./rules.md). Server code in frontend frameworks (Q9) and `.astro` stories (Q10) are deferred.
 - [x] Q4. Publish target: public npm (D5).
 - [x] Q5. Pre-commit and CI setup in consuming projects (D6).

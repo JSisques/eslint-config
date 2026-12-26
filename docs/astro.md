@@ -14,17 +14,17 @@ The entry point is a factory: `astro({ severity: 'warn' })` downgrades this pack
 - Rejected: `astro` built on `react` like `nextjs` (forces React on static sites), and never linting React islands.
 - Decided 2026-12-02.
 
-### ASTRO-2. DDD is optional, as everywhere
+### ASTRO-2. The structure rules are optional, as everywhere
 
-- `astro` re-exports `ddd` preconfigured with `drivingLayer: 'presentation'` (DDD-22), like `react`.
-- A content site does not add it; an Astro app with logic does: `import astro, { ddd } from '@jsisques/eslint-config/astro'; export default [...astro(), ...ddd()];`.
-- With React islands, both preconfigured `ddd` exports pass the same `drivingLayer`; the project calls only one of them.
-- Rejected: `astro` without `ddd`.
+- `astro` exports `contexts` (CTX-1), like `react`. Until issue #102 it was `ddd` with `drivingLayer: 'presentation'`.
+- A content site does not add it; an Astro app with logic does: `import astro, { contexts } from '@jsisques/eslint-config/astro'; export default [...astro(), ...contexts()];`.
+- With React islands, the project only calls the `contexts` of `astro`, which knows `src/pages/`.
+- Rejected: `astro` without structure rules.
 - Decided 2026-12-02.
 
-### ASTRO-3. Presentation structure is shared through `ddd`
+### ASTRO-3. The structure is shared through `contexts()`
 
-- The presentation structure rules (folders, suffixes, `application` boundary, import direction) live in `ddd` as DDD-27 to DDD-30, applied when `drivingLayer` is `'presentation'`. They were REACT-1, REACT-3, REACT-4 and REACT-5.
+- The structure rules (folders, suffixes, imports) are CTX-2 to CTX-6, the same as in `react`. Until issue #102 they were DDD-27 to DDD-30.
 - `.astro` components, screens and layouts use the same folders and suffixes (`{name}.component.astro`).
 - `react` and `astro` keep only what is framework-specific: required spec and story files, and third-party presets.
 - Rejected: duplicating the rules in `astro` (maintained twice, free to diverge).
@@ -40,7 +40,7 @@ The entry point is a factory: `astro({ severity: 'warn' })` downgrades this pack
 
 ### ASTRO-5. `src/pages/` holds thin routes
 
-- `.astro` files in `src/pages/` only import `screens` and `layouts` from `presentation`; the routing side of DDD-30, like NEXT-1.
+- `.astro` files in `src/pages/` only import `screens` and `layouts`; the routing side of CTX-3, like NEXT-1.
 - `.md` and `.mdx` pages are allowed there as content.
 - Endpoints (`src/pages/**/*.ts`) are server code: same open question as Next.js server code (Q9).
 - Rejected: forbidding `.md`/`.mdx` in `src/pages/` (content only through `src/content/`), and leaving `src/pages/` unrestricted.
