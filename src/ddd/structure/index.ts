@@ -6,14 +6,13 @@ import type { FolderRule } from './artifact.js';
 import { applicationLayer } from './application.js';
 import { domainLayer } from './domain.js';
 import { infrastructureLayer } from './infrastructure.js';
-import { presentationLayer } from './presentation.js';
 import { transportLayer } from './transport.js';
 
 /** Files placed directly in `src/`, `src/contexts/` or a context folder wire the application (DDD-24). */
-const COMPOSITION_ROOT_FILE: FolderRule = { name: '{kebab-case}(.{kebab-case})?.(ts|tsx|mts|cts)' };
+export const COMPOSITION_ROOT_FILE: FolderRule = { name: '{kebab-case}(.{kebab-case})?.(ts|tsx|mts|cts)' };
 
-/** Placeholder for a folder whose content a later rule set defines. */
-const anyContent = (name: string): FolderRule => ({ name, children: [] });
+/** A folder with a free interior. */
+export const anyContent = (name: string): FolderRule => ({ name, children: [] });
 
 /**
  * Library (kit) layer: only the skeleton is enforced, the interior is free (issue #30). A kit
@@ -29,8 +28,9 @@ function layers(options: IResolvedDddOptions, targets: string[], entities: strin
   return [
     domainLayer,
     applicationLayer(entities),
-    infrastructureLayer(options, targets),
-    ...options.drivingLayers.map((layer) => (layer === 'transport' ? transportLayer(entities) : presentationLayer)),
+    infrastructureLayer(targets),
+    // `presentation` only exists in a library, which frees its interior (DDD-31).
+    ...options.drivingLayers.map((layer) => (layer === 'transport' ? transportLayer(entities) : anyContent(layer))),
   ];
 }
 
@@ -79,11 +79,6 @@ export function folderStructure(options: IResolvedDddOptions): FolderStructureCo
     projectRoot: options.root,
     structureRoot: 'src',
     longPathsInfo: false,
-    structure: [
-      COMPOSITION_ROOT_FILE,
-      ...topLevel(options),
-      // The framework's routing folder; its layout follows the framework (NEXT-1, ASTRO-5).
-      ...(options.routes ? [anyContent(options.routes)] : []),
-    ],
+    structure: [COMPOSITION_ROOT_FILE, ...topLevel(options)],
   });
 }

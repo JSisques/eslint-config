@@ -3,22 +3,20 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { ddd } from '../../src/ddd.js';
-import type { DrivingLayer } from '../../src/ddd.js';
 import { lintText } from '../helpers/lint.js';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/ddd/infrastructure/', import.meta.url));
 const VALID = `${FIXTURES}valid`;
-const FRONTEND = `${FIXTURES}frontend`;
 const INVALID = `${FIXTURES}invalid`;
 const INFRASTRUCTURE = 'src/contexts/plants/infrastructure';
 const RULE = 'project-structure/folder-structure';
 
-const lintIn = async (root: string, file: string, drivingLayer: DrivingLayer = 'transport') =>
-  (await lintText(ddd({ drivingLayer, root }), 'export {};\n', `${INFRASTRUCTURE}/${file}`, root)).filter(
+const lintIn = async (root: string, file: string) =>
+  (await lintText(ddd({ drivingLayer: 'transport', root }), 'export {};\n', `${INFRASTRUCTURE}/${file}`, root)).filter(
     (message) => message.ruleId === RULE,
   );
 
-describe('infrastructure categories (DDD-9, DDD-21, DDD-22)', () => {
+describe('infrastructure categories (DDD-9, DDD-21)', () => {
   it.each([
     'persistence/typeorm/entities/plant/plant.entity.ts',
     'persistence/typeorm/mappers/plant-typeorm/plant-typeorm.mapper.ts',
@@ -35,12 +33,12 @@ describe('infrastructure categories (DDD-9, DDD-21, DDD-22)', () => {
     expect(await lintIn(VALID, file)).toEqual([]);
   });
 
-  it.each(['local-storage', 'indexed-db'])('accepts persistence/%s with drivingLayer presentation (DDD-22)', async (name) => {
-    expect(await lintIn(FRONTEND, `persistence/${name}/entities/plant/plant.entity.ts`, 'presentation')).toEqual([]);
-  });
-
-  it('rejects a backend persistence technology with drivingLayer presentation (DDD-22)', async () => {
-    expect(await lintIn(VALID, 'persistence/typeorm/entities/plant/plant.entity.ts', 'presentation')).toHaveLength(1);
+  it.each([
+    'api/rest/responses/plant/plant.rest-response.ts',
+    'persistence/local-storage/entities/plant/plant.entity.ts',
+    'persistence/indexed-db/entities/plant/plant.entity.ts',
+  ])('rejects %s, a folder of a frontend, in a backend', async (file) => {
+    expect(await lintIn(VALID, file)).toHaveLength(1);
   });
 
   it.each([

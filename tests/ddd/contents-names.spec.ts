@@ -107,8 +107,8 @@ describe.each(['src/contexts/notes', 'src/shared', 'src'])('exported names in %s
   });
 });
 
-describe('exported names in a frontend (DDD-40)', () => {
-  const api = 'src/contexts/notes/infrastructure/api/rest';
+describe('exported names in a library of a frontend (DDD-40)', () => {
+  const api = 'src/infrastructure/api/rest';
   const lintFrontend = (path: string, code: string) => lint(path, code, { drivingLayer: 'presentation' });
 
   it.each([
@@ -120,7 +120,7 @@ describe('exported names in a frontend (DDD-40)', () => {
   });
 
   it.each(['api/websocket', 'persistence/indexed-db'])('does not check the entities of %s', async (folder) => {
-    const path = `src/contexts/notes/infrastructure/${folder}/entities/note/note.entity.ts`;
+    const path = `src/infrastructure/${folder}/entities/note/note.entity.ts`;
     expect(await lintFrontend(path, 'export interface IFoo {}\n')).toEqual([]);
   });
 });

@@ -1,11 +1,33 @@
 import type { Linter } from 'eslint';
 
 import { jsisquesPlugin } from '../rules/index.js';
+import type { Severity } from '../types/severity.js';
 import { namedExportFiles, portFiles, tokenRequired } from './names.js';
 import { type IResolvedDddOptions, integrationEventFiles, layerBases } from './options.js';
 
 /** Kinds whose constructor always takes a props object, from the DDD-9 table. */
 const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'view-models'];
+
+/** `gql` is an error in every file of `src/` but the ignored ones (DDD-22, CTX-6). */
+export function noInlineGraphql(name: string, severity: Severity, ignores: string[]): Linter.Config {
+  return {
+    name,
+    files: ['src/**/*.{ts,tsx,mts,cts,astro}'],
+    ignores,
+    plugins: { jsisques: jsisquesPlugin },
+    rules: { 'jsisques/no-inline-graphql': severity },
+  };
+}
+
+/** An import that leaves its folder uses the path alias (DDD-32). */
+export function noParentImports(name: string, severity: Severity): Linter.Config {
+  return {
+    name,
+    files: ['src/**/*.{ts,tsx,mts,cts,astro}'],
+    plugins: { jsisques: jsisquesPlugin },
+    rules: { 'jsisques/no-parent-imports': severity },
+  };
+}
 
 /**
  * With `graphql` in the `api` option, documents only live in `api/graphql/{queries,mutations,fragments}/`
@@ -13,31 +35,17 @@ const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'view-models']
  */
 function inlineGraphql(options: IResolvedDddOptions, bases: string[]): Linter.Config[] {
   if (!options.api?.includes('graphql')) return [];
-  return [
-    {
-      name: '@jsisques/ddd/inline-graphql',
-      files: ['src/**/*.{ts,tsx,mts,cts,astro}'],
-      ignores: bases.flatMap((base) => [
-        `${base}/infrastructure/api/graphql/{queries,mutations,fragments}/**`,
-        `${base}/transport/**`,
-      ]),
-      plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/no-inline-graphql': options.severity },
-    },
-  ];
+  const ignores = bases.flatMap((base) => [
+    `${base}/infrastructure/api/graphql/{queries,mutations,fragments}/**`,
+    `${base}/transport/**`,
+  ]);
+  return [noInlineGraphql('@jsisques/ddd/inline-graphql', options.severity, ignores)];
 }
 
 /** A library keeps its relative imports: consumers cannot resolve an alias in what it publishes (DDD-32). */
 function parentImports(options: IResolvedDddOptions): Linter.Config[] {
   if (options.layout === 'library') return [];
-  return [
-    {
-      name: '@jsisques/ddd/parent-imports',
-      files: ['src/**/*.{ts,tsx,mts,cts,astro}'],
-      plugins: { jsisques: jsisquesPlugin },
-      rules: { 'jsisques/no-parent-imports': options.severity },
-    },
-  ];
+  return [noParentImports('@jsisques/ddd/parent-imports', options.severity)];
 }
 
 /** The contract other contexts and applications rely on (DDD-38). */

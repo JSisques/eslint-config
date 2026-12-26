@@ -10,10 +10,10 @@ import { lintText } from '../helpers/lint.js';
 const ROOT = fileURLToPath(new URL('../fixtures/ddd/contents/', import.meta.url));
 
 const lint = async (file: string, code: string) => {
-  const config = ddd({ drivingLayer: ['transport', 'presentation'], api: ['graphql'], root: ROOT });
+  const config = ddd({ layout: 'library', drivingLayer: ['transport', 'presentation'], api: ['graphql'], root: ROOT });
   // folder-structure writes a cache file in the root, which races with the other specs of this fixture.
   const contentsOnly = [...config, { rules: { 'project-structure/folder-structure': 'off' as const } }];
-  return (await lintText(contentsOnly, code, `src/contexts/plans/${file}`, ROOT))
+  return (await lintText(contentsOnly, code, `src/${file}`, ROOT))
     .filter(({ ruleId }) => ruleId === null || ruleId === 'project-structure/file-composition')
     .map(({ message }) => message);
 };

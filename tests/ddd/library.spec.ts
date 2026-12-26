@@ -69,10 +69,6 @@ describe('library layout structure', () => {
     expect(await only(STRUCTURE, options, 'src/domain/enums/locale/locale.enum.ts')).toHaveLength(1);
   });
 
-  it('accepts both driving layers inside a context in the application layout', async () => {
-    const options: IDddOptions = { drivingLayer: ['transport', 'presentation'], root: SKELETON };
-    expect(await only(STRUCTURE, options, 'src/contexts/plants/transport/shared/constants/cookie-name/cookie-name.constants.ts')).toEqual([]);
-  });
 });
 
 describe('library layout kit mode (issue #30)', () => {

@@ -1,8 +1,8 @@
 import type { Linter } from 'eslint';
 import astroPlugin from 'eslint-plugin-astro';
 
-import { buildDdd } from '../ddd/index.js';
-import type { IDddOptions } from '../ddd/options.js';
+import { buildContexts } from '../frontend/index.js';
+import type { IContextsOptions } from '../frontend/options.js';
 import type { ISeverityOptions } from '../types/severity.js';
 import { base } from './base.js';
 
@@ -34,8 +34,8 @@ export const astro = (options: ISeverityOptions = {}): Linter.Config[] => {
 };
 
 /**
- * `ddd` with drivingLayer `presentation` (ASTRO-2) and `src/pages/` as the routing folder: `.astro`
- * pages only import presentation screens and layouts; `.md` / `.mdx` pages stay allowed (ASTRO-5).
+ * `contexts` with `src/pages/` as the routing folder: `.astro` pages only import screens and
+ * layouts; `.md` / `.mdx` pages stay allowed (ASTRO-5).
  */
-export const ddd = (options: Omit<IDddOptions, 'drivingLayer'> = {}): Linter.Config[] =>
-  buildDdd({ ...options, drivingLayer: 'presentation', routes: 'pages' });
+export const contexts = (options: IContextsOptions = {}): Linter.Config[] =>
+  buildContexts({ ...options, routes: 'pages' });

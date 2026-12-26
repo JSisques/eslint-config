@@ -1,4 +1,5 @@
-import { ddd, nextjs } from './configs/nextjs.js';
+import { contexts, nextjs } from './configs/nextjs.js';
 
-export { ddd, nextjs };
+export type { IContextsOptions } from './frontend/options.js';
+export { contexts, nextjs };
 export default nextjs;

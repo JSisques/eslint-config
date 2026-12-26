@@ -137,8 +137,8 @@ const dtoFiles = (bases: string[]): FileRules[] => [
 ];
 
 /** One exported document `{NAME}_QUERY`, `{NAME}_MUTATION` or `{NAME}_FRAGMENT` and nothing else (DDD-22). */
-const documentFile = (bases: string[], folder: string, suffix: string, constant: string): FileRules => ({
-  filePattern: bases.map((base) => `${base}/infrastructure/api/graphql/${folder}/*/*.${suffix}.ts`),
+export const documentFile = (filePattern: string[], suffix: string, constant: string): FileRules => ({
+  filePattern,
   allowOnlySpecifiedSelectors: true,
   rootSelectorsLimits: [{ selector: 'variableExpression', limit: 1 }],
   rules: [
@@ -169,10 +169,12 @@ const responseFile = (bases: string[], protocol: 'graphql' | 'rest', typeName: s
 /** Only for projects that declare `graphql` in the `api` option (DDD-22). */
 function graphqlFiles(options: IResolvedDddOptions, bases: string[]): FileRules[] {
   if (!options.api?.includes('graphql')) return [];
+  const document = (folder: string, suffix: string, constant: string) =>
+    documentFile(bases.map((base) => `${base}/infrastructure/api/graphql/${folder}/*/*.${suffix}.ts`), suffix, constant);
   return [
-    documentFile(bases, 'queries', 'graphql-query', 'QUERY'),
-    documentFile(bases, 'mutations', 'graphql-mutation', 'MUTATION'),
-    documentFile(bases, 'fragments', 'graphql-fragment', 'FRAGMENT'),
+    document('queries', 'graphql-query', 'QUERY'),
+    document('mutations', 'graphql-mutation', 'MUTATION'),
+    document('fragments', 'graphql-fragment', 'FRAGMENT'),
     responseFile(bases, 'graphql', 'GraphqlResponse'),
   ];
 }
@@ -187,8 +189,8 @@ function restFiles(options: IResolvedDddOptions, bases: string[]): FileRules[] {
  * What the main file of a presentation kind exports, besides types and interfaces (DDD-28). The name
  * is fixed, so a second component, hook or store is an error. What is not exported is free.
  */
-const presentationFile = (bases: string[], folder: string, file: string, format: string | string[]): FileRules => ({
-  filePattern: bases.map((base) => `${base}/presentation/${folder}/*/*.${file}`),
+export const presentationFile = (filePattern: string[], suffix: string, format: string | string[]): FileRules => ({
+  filePattern,
   allowOnlySpecifiedSelectors: { fileExport: true, fileRoot: false, nestedSelectors: false },
   rules: [
     {
@@ -196,25 +198,31 @@ const presentationFile = (bases: string[], folder: string, file: string, format:
       selector: ['function', 'arrowFunction', 'variableExpression', 'class'],
       scope: 'fileExport',
       format,
-      filenamePartsToRemove: `.${file.replace(/\.tsx?$/, '')}`,
+      filenamePartsToRemove: `.${suffix}`,
     },
     { selector: ['type', 'interface'], scope: 'fileExport', format: '{PascalCase}' },
   ],
 });
 
-/** Only for projects with the `presentation` driving layer (DDD-28). */
+/** Only for libraries with the `presentation` driving layer (DDD-28). */
 function presentationFiles(options: IResolvedDddOptions, bases: string[]): FileRules[] {
   if (!options.drivingLayers.includes('presentation')) return [];
+  const file = (folder: string, suffix: string, extension: string, format: string | string[]) =>
+    presentationFile(
+      bases.map((base) => `${base}/presentation/${folder}/*/*.${suffix}.${extension}`),
+      suffix,
+      format,
+    );
   return [
     // Without rules: a story exports many constants, which DDD-15 would reject.
     { filePattern: bases.map((base) => `${base}/presentation/**/*.{spec,stories}.{ts,tsx}`) },
-    presentationFile(bases, 'components', 'component.tsx', '{FileName}'),
-    presentationFile(bases, 'screens', 'screen.tsx', '{FileName}Screen'),
-    presentationFile(bases, 'layouts', 'layout.tsx', '{FileName}Layout'),
-    presentationFile(bases, 'providers', 'provider.tsx', '{FileName}Provider'),
-    presentationFile(bases, 'hooks', 'hook.ts', '{fileName}'),
+    file('components', 'component', 'tsx', '{FileName}'),
+    file('screens', 'screen', 'tsx', '{FileName}Screen'),
+    file('layouts', 'layout', 'tsx', '{FileName}Layout'),
+    file('providers', 'provider', 'tsx', '{FileName}Provider'),
+    file('hooks', 'hook', 'ts', '{fileName}'),
     // `$note` is a store that is not a hook, such as the ones of nanostores.
-    presentationFile(bases, 'stores', 'store.ts', ['use{FileName}Store', '\\${fileName}']),
+    file('stores', 'store', 'ts', ['use{FileName}Store', '\\${fileName}']),
   ];
 }
 

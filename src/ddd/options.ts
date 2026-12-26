@@ -17,13 +17,11 @@ export const LAYOUTS = ['application', 'library'] as const;
  */
 export type Layout = (typeof LAYOUTS)[number];
 
-/** Framework routing folder under `src/`: Next.js `app/` (NEXT-1), Astro `pages/` (ASTRO-5). */
-export type RoutesFolder = 'app' | 'pages';
-
 export type IDddOptions = {
   /**
-   * Driving layer folder name: `transport` in backends, `presentation` in frontends (DDD-22). Pass
-   * both when the project provides building blocks for both sides. Required.
+   * Driving layer folder name: `transport` in backends. `presentation` only with `layout: 'library'`
+   * (DDD-31): a frontend application uses `contexts()`. Pass both when a library provides building
+   * blocks for both sides. Required.
    */
   drivingLayer: DrivingLayer | readonly DrivingLayer[];
   /** Where the layers live. Defaults to `application`. */
@@ -39,24 +37,17 @@ export type IDddOptions = {
    */
   propsRuleIgnores?: string | readonly string[];
   /**
-   * Frontend only: protocols the project uses to reach its own backend (DDD-22). Only these folders
-   * are allowed under `infrastructure/api/`, and `graphql` also turns on the operation file rules.
-   * When omitted, every protocol is accepted and those rules stay off.
+   * Only with `presentation`: protocols the library uses to reach its own backend (DDD-22). `graphql`
+   * and `rest` turn on the rules of their files. When omitted, those rules stay off.
    */
   api?: readonly ApiProtocol[];
 } & ISeverityOptions;
-
-/** Set only by framework entry points; not part of the public `ddd()` options. */
-export interface IInternalDddOptions extends IDddOptions {
-  routes?: RoutesFolder;
-}
 
 export interface IResolvedDddOptions {
   /** Configured driving layers, unique and in the given order. */
   drivingLayers: DrivingLayer[];
   layout: Layout;
   root: string;
-  routes?: RoutesFolder;
   /** Resolved severity of our own rules (`error` by default). */
   severity: Severity;
   /** Extra DDD-8 ignores (issue #31): normalized to an array, `[]` by default. */
@@ -111,7 +102,7 @@ function resolveApi(api: unknown, drivingLayers: DrivingLayer[]): readonly ApiPr
   return api as ApiProtocol[];
 }
 
-export function resolveOptions(options: IInternalDddOptions | undefined): IResolvedDddOptions {
+export function resolveOptions(options: IDddOptions | undefined): IResolvedDddOptions {
   const layout = options?.layout ?? 'application';
   if (!LAYOUTS.includes(layout)) {
     throw new Error(
@@ -119,12 +110,16 @@ export function resolveOptions(options: IInternalDddOptions | undefined): IResol
     );
   }
   const drivingLayers = resolveDrivingLayers(options?.drivingLayer);
+  if (layout !== 'library' && drivingLayers.includes('presentation')) {
+    throw new Error(
+      '@jsisques/eslint-config/ddd: drivingLayer presentation only works with layout library (DDD-31); a frontend application uses contexts() from the react, nextjs or astro entry point (docs/contexts.md).',
+    );
+  }
   const api = resolveApi(options?.api, drivingLayers);
   return {
     drivingLayers,
     layout,
     root: options?.root ?? process.cwd(),
-    ...(options?.routes ? { routes: options.routes } : {}),
     severity: resolveSeverity(options),
     propsRuleIgnores: resolvePropsRuleIgnores(options?.propsRuleIgnores),
     ...(api ? { api } : {}),

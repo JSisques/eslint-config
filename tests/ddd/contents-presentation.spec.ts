@@ -3,13 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { ddd, type IDddOptions } from '../../src/ddd.js';
-import { ddd as nextjsDdd } from '../../src/nextjs.js';
-import { ddd as reactDdd } from '../../src/react.js';
 import { lintText } from '../helpers/lint.js';
 
 const ROOT = fileURLToPath(new URL('../fixtures/ddd/contents/', import.meta.url));
 const RULE = 'project-structure/file-composition';
-const CONTEXT = 'src/contexts/notes';
+const CONTEXT = 'src';
+const BACKEND = 'src/contexts/notes/presentation';
 const PRESENTATION = `${CONTEXT}/presentation`;
 const COMPONENT = `${PRESENTATION}/components/note-card/note-card.component.tsx`;
 const SCREEN = `${PRESENTATION}/screens/note-list/note-list.screen.tsx`;
@@ -23,7 +22,7 @@ const severities = async (config: ReturnType<typeof ddd>, file: string, code: st
   (await lintText(config, code, file, ROOT)).filter(({ ruleId }) => ruleId === RULE).map(({ severity }) => severity);
 
 const lint = (file: string, code: string, options: Partial<IDddOptions> = {}) =>
-  severities(ddd({ drivingLayer: 'presentation', root: ROOT, ...options }), file, code);
+  severities(ddd({ layout: 'library', drivingLayer: 'presentation', root: ROOT, ...options }), file, code);
 
 const VALID: [string, string, string][] = [
   ['a component without a suffix', COMPONENT, 'export function NoteCard() { return null; }\n'],
@@ -71,20 +70,10 @@ const INVALID: [string, string, string][] = [
 describe('names of the presentation exports (DDD-28)', () => {
   it.each(VALID)('accepts %s', async (_case, file, code) => {
     expect(await lint(file, code)).toEqual([]);
-    expect(await lint(file.replace(CONTEXT, 'src/shared'), code)).toEqual([]);
   });
 
   it.each(INVALID)('errors on %s', async (_case, file, code) => {
     expect(await lint(file, code)).toEqual([2]);
-    expect(await lint(file.replace(CONTEXT, 'src/shared'), code)).toEqual([2]);
-  });
-
-  it.each([
-    ['react', reactDdd],
-    ['nextjs', nextjsDdd],
-  ])('works with the ddd of %s', async (_entry, entryDdd) => {
-    expect(await severities(entryDdd({ root: ROOT }), COMPONENT, 'export const NoteCard = () => null;\n')).toEqual([]);
-    expect(await severities(entryDdd({ root: ROOT }), COMPONENT, 'export const Foo = () => null;\n')).toEqual([2]);
   });
 
   it.each([
@@ -101,9 +90,10 @@ describe('names of the presentation exports (DDD-28)', () => {
   });
 
   it('changes nothing in a backend', async () => {
-    const constant = 'export const Long = {};\n';
-    expect(await lint(COMPONENT, 'export const Foo = () => null;\n', { drivingLayer: 'transport' })).toEqual([]);
-    expect(await lint(COMPONENT.replace('.tsx', '.stories.tsx'), constant, { drivingLayer: 'transport' })).toEqual([2]);
+    const component = `${BACKEND}/components/note-card/note-card.component.tsx`;
+    const backend = { layout: 'application', drivingLayer: 'transport' } as const;
+    expect(await lint(component, 'export const Foo = () => null;\n', backend)).toEqual([]);
+    expect(await lint(component.replace('.tsx', '.stories.tsx'), 'export const Long = {};\n', backend)).toEqual([2]);
   });
 });
 
