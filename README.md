@@ -23,7 +23,7 @@ export default [...base()];
 
 ## Entry points
 
-Each framework entry point includes the base config and re-exports `ddd()` already configured for that framework. DDD is optional: add `...ddd()` only in projects organised in bounded contexts.
+Each framework entry point includes the base config. The structure rules are optional and apart: `ddd()` for a backend with DDD, already configured in `nestjs`, and `contexts()` for a frontend, in `react`, `nextjs` and `astro`.
 
 | Entry point | Contents | Extra packages |
 |---|---|---|
@@ -49,9 +49,9 @@ pnpm add -D eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y
 ```
 
 ```js
-import react, { ddd } from '@jsisques/eslint-config/react';
+import react, { contexts } from '@jsisques/eslint-config/react';
 
-export default [...react(), ...ddd()];
+export default [...react(), ...contexts()];
 ```
 
 ### Next.js
@@ -61,12 +61,12 @@ pnpm add -D eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-jsx-a11y
 ```
 
 ```js
-import nextjs, { ddd } from '@jsisques/eslint-config/nextjs';
+import nextjs, { contexts } from '@jsisques/eslint-config/nextjs';
 
-export default [...nextjs(), ...ddd()];
+export default [...nextjs(), ...contexts()];
 ```
 
-The Next.js `ddd()` allows `src/app/` and limits it to importing presentation screens and layouts.
+The Next.js `contexts()` allows `src/app/` and limits it to importing screens and layouts.
 
 ### Astro
 
@@ -75,38 +75,36 @@ pnpm add -D eslint-plugin-astro eslint-plugin-jsx-a11y
 ```
 
 ```js
-import astro, { ddd } from '@jsisques/eslint-config/astro';
+import astro, { contexts } from '@jsisques/eslint-config/astro';
 // With React islands, also: import react from '@jsisques/eslint-config/react';
 
-export default [...astro(), ...ddd()];
-// With React islands: [...astro(), ...react(), ...ddd()]
+export default [...astro(), ...contexts()];
+// With React islands: [...astro(), ...react(), ...contexts()]
 ```
 
-The Astro `ddd()` allows `src/pages/` and limits `.astro` pages to importing presentation screens and layouts. Base rules apply to JS and TS files, not to `.astro` frontmatter.
+The Astro `contexts()` allows `src/pages/` and limits `.astro` pages to importing screens and layouts. Base rules apply to JS and TS files, not to `.astro` frontmatter.
 
-### Frontend API protocols
+### Frontend structure
 
-The `react`, `nextjs` and `astro` `ddd()` keep the client of your own backend in `infrastructure/api/{protocol}/`. Declare the protocols the project uses, one or several of `graphql`, `rest`, `grpc-web` and `websocket`:
+`react`, `nextjs` and `astro` export `contexts()`, which organises the frontend by contexts, without the layers of DDD:
 
-```js
-export default [...react(), ...ddd({ api: ['graphql', 'rest'] })];
+```text
+src/
+  core/        technical: http client, languages, errors
+  shared/      the same folders as a context, for what several contexts use
+  contexts/
+    notes/
+      api/         graphql/  rest/  grpc-web/  websocket/
+      components/  screens/  layouts/  hooks/  stores/  providers/  schemas/  utils/  i18n/
 ```
 
-Only the declared folders are allowed. With `graphql`, each operation and shared fragment also needs its own file, and `gql` is an error anywhere else:
+- Every folder is optional and any other one is an error. Each artifact has its own folder, with its spec and, if it can be seen, its story.
+- A context never imports another one. Only hooks and stores import `api/`, and only the routing imports a screen.
+- `api/` can mix technologies. With GraphQL, each query, mutation and fragment has its own file, and `gql` is an error anywhere else.
 
-```
-src/contexts/plants/infrastructure/api/graphql/
-├── queries/plant-find-by-id/plant-find-by-id.graphql-query.ts       PLANT_FIND_BY_ID_QUERY
-├── mutations/plant-create/plant-create.graphql-mutation.ts          PLANT_CREATE_MUTATION
-├── fragments/plant-fields/plant-fields.graphql-fragment.ts          PLANT_FIELDS_FRAGMENT
-├── responses/plant/plant.graphql-response.ts                        IPlantGraphqlResponse
-├── mappers/
-└── repositories/
-```
+See [docs/contexts.md](docs/contexts.md) for the imports, the required files and the names.
 
-With `rest`, `responses/plant/plant.rest-response.ts` exports `IPlantRestResponse`.
-
-Without `api`, the four protocols are accepted and these file rules stay off. See [DDD-22](docs/ddd.md#ddd-22-ddd-in-frontend-projects).
+Upgrading from 3.x: replace `ddd` with `contexts` in the import and in the config, remove the `api` option, and move the files to the new folders.
 
 ### Without a framework
 
@@ -117,7 +115,7 @@ import { ddd } from '@jsisques/eslint-config/ddd';
 export default [...base(), ...ddd({ drivingLayer: 'transport' })];
 ```
 
-`drivingLayer` is required: `'transport'` for backends, `'presentation'` for frontends.
+`drivingLayer` is required. `'presentation'` is only for libraries; a frontend application uses `contexts()`.
 
 ### Libraries with layers in `src/`
 
@@ -130,7 +128,7 @@ import { ddd } from '@jsisques/eslint-config/ddd';
 export default [...base(), ...ddd({ layout: 'library', drivingLayer: ['transport', 'presentation'] })];
 ```
 
-`layout: 'library'` enforces only the layer skeleton: `src/{domain,application,infrastructure}/` plus the configured driving layers, and rejects `src/contexts/`, `src/shared/` and `src/core/`. Inside each layer the interior is free — any sub-folder and any file name — so a kit library can declare its own kind folders (`aggregate-root/`, `querying/`, `value-objects/`, `persistence/`, `messaging/`, …); the artifact conventions apply to applications, not to libraries. `drivingLayer` accepts one value or an array, in any layout; driving layers never import each other. See [DDD-31](docs/ddd.md#ddd-31-libraries-keep-their-layers-directly-in-src).
+`layout: 'library'` enforces only the layer skeleton: `src/{domain,application,infrastructure}/` plus the configured driving layers, and rejects `src/contexts/`, `src/shared/` and `src/core/`. Inside each layer the interior is free — any sub-folder and any file name — so a kit library can declare its own kind folders (`aggregate-root/`, `querying/`, `value-objects/`, `persistence/`, `messaging/`, …); the artifact conventions apply to applications, not to libraries. `drivingLayer` accepts one value or an array; driving layers never import each other. See [DDD-31](docs/ddd.md#ddd-31-libraries-keep-their-layers-directly-in-src).
 
 Deliberate exceptions to the DDD-8 constructors — for example base-class constructors in a kit, like `constructor(value: string, options?: …)` — can be exempted from `props-constructor` and `value-object-constructor` with `propsRuleIgnores?: string | readonly string[]`, default `[]` (issue #31):
 
@@ -140,13 +138,13 @@ export default [...base(), ...ddd({ layout: 'library', drivingLayer: 'transport'
 
 The globs use the flat-config `ignores` syntax and are relative to the config root. They are merged into the `ignores` of the `@jsisques/ddd/props-constructors` and `@jsisques/ddd/value-object-constructors` entries only, so no other rule is affected.
 
-## Using `ddd()`
+## Using `ddd()` and `contexts()`
 
 - Add `projectStructure.cache.json` to `.gitignore`: eslint-plugin-project-structure writes it in the project root.
-- Context names are read from `src/contexts/` when the config is built, and so are the aggregates and view models of each one, which start the names of its use cases ([DDD-19](docs/ddd.md#ddd-19-names-are-entity-action-everywhere)). After adding a context, an aggregate or a view model, restart the editor's ESLint server; `eslint .` in CI always sees the current folders.
+- Context names are read from `src/contexts/` when the config is built, and so are, in `ddd()`, the aggregates and view models of each one, which start the names of its use cases ([DDD-19](docs/ddd.md#ddd-19-names-are-entity-action-everywhere)). After adding a context, an aggregate or a view model, restart the editor's ESLint server; `eslint .` in CI always sees the current folders.
 - Declare a path alias for `src/` in `tsconfig.json`, such as `"paths": { "@/*": ["./src/*"] }`: inside `src/`, `../` is an error and only `./` is relative ([DDD-32](docs/ddd.md#ddd-32-modules-of-other-folders-are-imported-through-the-alias)). It does not apply to `layout: 'library'`.
 - Path aliases are read from `tsconfig.json` `paths` in the project root.
-- Run ESLint from the project root, or pass `ddd({ root })`.
+- Run ESLint from the project root, or pass `root`, as in `ddd({ root })`.
 - In a monorepo, set `root` to the app folder (`import.meta.dirname` in its `eslint.config.js`): packages are looked up in the app's `node_modules` and in the workspace root's.
 
 ## Severity

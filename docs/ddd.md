@@ -2,6 +2,8 @@
 
 Status: draft. Baseline taken from `sisques-labs/gardenia-api` (`src/contexts/plants`, `.claude/skills/architecture/SKILL.md`, reviewed 2026-11-28). Every item is pending review until marked as decided.
 
+DDD is only for backends and libraries. A frontend application is organised by contexts without layers: [contexts.md](./contexts.md) (issue #102).
+
 ## Baseline observed in gardenia-api
 
 ### Bounded context layout
@@ -228,9 +230,6 @@ Infrastructure and transport kinds (revised 2026-11-28 against DDD-16, DDD-20, D
 | infrastructure | `persistence/{technology}/` | entity | `.entity.ts` | No | — |
 | infrastructure | `persistence/{technology}/` | mapper | `.mapper.ts` | Yes | injection |
 | infrastructure | `persistence/{technology}/` | repository | `{entity}-{read\|write}-{technology}.repository.ts` | Yes | injection |
-| infrastructure | `api/graphql/` (frontend, DDD-22) | operation, fragment | `.graphql-query.ts`, `.graphql-mutation.ts`, `.graphql-fragment.ts` | No | — |
-| infrastructure | `api/graphql/`, `api/rest/` (frontend, DDD-22) | response | `.graphql-response.ts`, `.rest-response.ts` | No | — |
-| infrastructure | `api/{protocol}/` (frontend, DDD-22) | mapper, repository | as in `persistence/` | Yes | injection |
 | infrastructure | `messaging/{technology}/` | publisher | `.publisher.ts` | Yes | injection |
 | infrastructure | `cache/{technology}/` | cache | `.cache.ts` | Yes | injection |
 | infrastructure | `storage/{technology}/` | storage | `.storage.ts` | Yes | injection |
@@ -253,7 +252,7 @@ Infrastructure and transport kinds (revised 2026-11-28 against DDD-16, DDD-20, D
 | driving | `shared/` | exception filter | `.exception-filter.ts` | Yes | injection |
 | driving | `shared/` | constants | `.constants.ts` (DDD-15) | No | — |
 
-"driving" is `transport` in backends and `presentation` in frontends (DDD-22). Frontend presentation kinds (components, hooks, screens) belong to the `react` entry point.
+"driving" is `transport`. The kinds of a frontend are in [contexts.md](./contexts.md).
 
 Naming decisions:
 
@@ -461,6 +460,8 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
 
 ### DDD-22. `ddd` in frontend projects
 
+> Replaced by [CTX-1](./contexts.md#ctx-1-a-frontend-is-organised-by-contexts-without-the-layers-of-ddd) for applications (issue #102): the layers do not fit a frontend, whose business rules live in the api. `ddd({ drivingLayer: 'presentation' })` throws unless `layout` is `'library'` (DDD-31), where the folders are free and only the contents below are checked. The rest is kept as history.
+
 - Frontend use-cases (today in `application/use-cases/`) behave as commands or queries, so the frontend uses `application/commands/` and `application/queries/` too.
 - A frontend handler persists or reads by calling the backend API. The application starts that communication, so the API client lives in `infrastructure` (DDD-16).
 - The same technology plays opposite roles on each side. In a backend, GraphQL and REST are inbound: they live in `transport/{protocol}/`. In a frontend they are outbound: repositories that implement application ports live in `infrastructure/api/{protocol}/`.
@@ -610,6 +611,8 @@ Only the builder constructs an aggregate (issue #66):
 
 ### DDD-27. Grouping folders in `presentation` come from a closed list
 
+> Replaced by [CTX-2](./contexts.md#ctx-2-the-folders-come-from-a-closed-list) (issue #102). Not checked in a library, whose folders are free (DDD-31).
+
 Applies only when `drivingLayer` is `'presentation'` (DDD-22). Moved from REACT-1 on 2026-12-02 so that every frontend framework (`react`, `nextjs`, `astro`) shares it.
 
 | Folder | Holds |
@@ -627,6 +630,8 @@ Applies only when `drivingLayer` is `'presentation'` (DDD-22). Moved from REACT-
 - Decided 2026-12-02.
 
 ### DDD-28. Presentation main file names carry a suffix per kind
+
+> Since issue #102 this only applies to a library with `drivingLayer: 'presentation'` (DDD-31). In a frontend application, see [CTX-5](./contexts.md#ctx-5-names-of-files-and-exports). The names and their reasons are the same.
 
 Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-3 on 2026-12-02.
 
@@ -654,6 +659,8 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-3 on 2026
 
 ### DDD-29. Only hooks and stores import `application`
 
+> Since issue #102 this only applies to a library with `drivingLayer: 'presentation'` (DDD-31). In a frontend application, see [CTX-3](./contexts.md#ctx-3-what-each-folder-imports).
+
 Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-4 on 2026-12-02.
 
 - Within `presentation`, only `hooks/` and `stores/` may import from `application` (commands, queries and their handlers). They are the boundary between the UI and the use cases.
@@ -663,6 +670,8 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-4 on 2026
 - Decided 2026-12-02.
 
 ### DDD-30. Import direction between presentation kinds
+
+> Since issue #102 this only applies to a library with `drivingLayer: 'presentation'` (DDD-31). In a frontend application, see [CTX-3](./contexts.md#ctx-3-what-each-folder-imports).
 
 Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026-12-02.
 
@@ -685,14 +694,14 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 ### DDD-31. Libraries keep their layers directly in `src/`
 
 - A package that ships DDD building blocks organised by layer (for example `@jsisques/ddd-kit`) has no bounded contexts: its layers sit directly in `src/` (`src/domain/`, `src/application/`, `src/infrastructure/`, plus its driving layers). It opts in with `ddd({ layout: 'library', drivingLayer })`; `layout` defaults to `'application'`, the layout of the rest of this document.
-- `drivingLayer` also accepts an array, in either layout: a kit that provides building blocks for backends and frontends passes `['transport', 'presentation']`.
+- `drivingLayer` also accepts an array: a kit that provides building blocks for backends and frontends passes `['transport', 'presentation']`.
 - With layout `library`:
   - `src/` holds only the layers and loose files such as `index.ts`, its public surface; those files have no import limits. `src/contexts/`, `src/shared/` and `src/core/` are errors: a library has no contexts, and `src/core/` would be a way around the layers.
   - Inside each layer, the interior is free: any sub-folder and any file name. A kit library declares its own kind folders (`aggregate-root/`, `querying/`, `value-objects/`, `persistence/`, `messaging/`, …) and file names; the artifact conventions of DDD-2, DDD-9, DDD-21 and DDD-27 are not enforced inside library layers. Only the layer skeleton above is checked.
   - Content rules (DDD-8, DDD-11, DDD-17, DDD-26 and the rest) apply to `src/{layer}/` as they apply to a context.
-- With several driving layers, in either layout:
+- `presentation`, alone or in an array, is only for this layout: a frontend application uses `contexts()` (CTX-1).
+- With several driving layers:
   - Each one follows the onion of DDD-14 and they never import each other: `transport` and `presentation` are both outer layers.
-  - `infrastructure/persistence/{technology}/` accepts the backend and frontend lists together, and `infrastructure/api/{protocol}/` is allowed (DDD-22).
   - `settings.jsisques.drivingLayer` holds the array; with a single driving layer it stays a string.
 - Rejected: a separate entry point for libraries (duplicates public API), and only accepting an array so the kit moves its layers to `src/shared/` (forces a context-free package to fake an application layout).
 - The `nestjs` entry point's own rules (NEST-1 to NEST-3) still target `src/contexts/` and `src/shared/`; a library does not use it.
@@ -890,7 +899,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
   ```
 
 - With `layout: 'library'` a missing token is not an error: `IReadRepository` of ddd-kit is a base type that nobody injects. A token with the expected name still has to be a `Symbol` with that text.
-- In a frontend, repositories and mappers of `infrastructure/api/{protocol}/` follow the table. Entities do not, in `api/` (DDD-22) or in `local-storage` and `indexed-db`: there is no ORM, and they describe the shape of a message or of a stored record.
+- In a library with `presentation`, repositories and mappers of `infrastructure/api/{protocol}/` follow the table. Entities do not, in `api/` (DDD-22) or in `local-storage` and `indexed-db`: there is no ORM, and they describe the shape of a message or of a stored record.
 - Not decided: `.enum.ts`, `.graphql-enum.ts`, `.decorator.ts`, `.interface.ts` and the names inside a decorator. The kinds of `presentation/` are in DDD-28.
 - Rejected: one decision for each kind (every one would be a release that makes the projects rename again).
 - Decided 2026-12-25 (issue #89).

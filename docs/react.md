@@ -6,9 +6,9 @@ The entry point is a factory: `react({ severity: 'warn' })` downgrades this pack
 
 Baseline: `sisques-labs/gardenia-web` (see DDD-22 in [ddd.md](./ddd.md)).
 
-## Moved to `ddd`
+## Moved to `ddd`, and later to `contexts()`
 
-On 2026-12-02 the presentation structure rules moved to [ddd.md](./ddd.md), because they depend on the `presentation` layer, not on React, and `astro` needs them too (ASTRO-3). IDs kept for history:
+On 2026-12-02 the presentation structure rules moved to [ddd.md](./ddd.md), because they depend on the `presentation` layer, not on React, and `astro` needs them too (ASTRO-3). IDs kept for history. Since issue #102 the structure of a frontend is in [contexts.md](./contexts.md) (CTX-1 to CTX-6), and those DDD rules only remain for libraries.
 
 | Old ID | New ID | Rule |
 |---|---|---|
@@ -21,7 +21,7 @@ On 2026-12-02 the presentation structure rules moved to [ddd.md](./ddd.md), beca
 
 ### REACT-2. Required files per presentation artifact
 
-Each artifact has its own folder (DDD-2). Next to the main file (names: DDD-28):
+Each artifact has its own folder (DDD-2). Next to the main file (names: CTX-5):
 
 | Kind | Spec | Story |
 |---|---|---|
@@ -31,9 +31,10 @@ Each artifact has its own folder (DDD-2). Next to the main file (names: DDD-28):
 | `providers` | `.spec.tsx` | — |
 | `hooks` | `.spec.ts` | — |
 | `stores` | `.spec.ts` | — |
+| `api`, `schemas`, `utils` | `.spec.ts` | — |
 
 - Applies to `.tsx` artifacts; `.astro` artifacts follow ASTRO-4.
-- The spec and the story can import the main file they sit next to, for every kind (DDD-30).
+- The spec and the story can import the main file they sit next to, for every kind (CTX-3).
 - Hooks and stores render nothing, so a story would be artificial; providers are tested by rendering, but have no visual state to catalogue.
 - Rejected: spec and story for every kind (as in gardenia-web), and spec only (Storybook coverage would no longer be guaranteed).
 - Decided 2026-12-02.

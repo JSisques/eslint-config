@@ -93,20 +93,15 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-20 | A `*.response.dto.ts` exports one class `{Name}ResponseDto`; a `*.request.dto.ts`, one class `{Name}RequestDto` or one schema `{name}RequestSchema`; nothing else in the file | ps/composition |
 | DDD-20 | The exported class of `transport/mcp/tools/**/*.tool.ts` declares `serializeResult` | custom: `jsisques/mcp-tool-serialize-result` |
 | DDD-20 | In `transport/*/mappers/**/*.mapper.ts`, a method whose return type ends in `ResponseDto` returns an object literal, without a spread | custom: `jsisques/mapper-writes-each-field` |
-| DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required | factory (config build time) |
-| DDD-22 | `persistence/{technology}` closed list selected by `drivingLayer` (`presentation`: `local-storage`, `indexed-db`) | ps/folder, list chosen by the factory |
-| DDD-22 | Frontend only: `infrastructure/api/{protocol}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`), narrowed by the `api` option | ps/folder, list chosen by the factory |
+| DDD-22 | `ddd({ drivingLayer })` factory builds the ps options and sets `settings.jsisques.drivingLayer` for custom rules; parameter required. `presentation` throws unless `layout` is `'library'`, so the DDD-22 to DDD-30 rows below with `api` or `presentation` only apply to a library | factory (config build time) |
 | DDD-22 | With `api` including `graphql`: one export per `.graphql-query`, `.graphql-mutation`, `.graphql-fragment` and `.graphql-response` file, named after the file | ps/composition |
 | DDD-22 | With `api` including `rest`: a `.rest-response` file exports one interface `I{Name}RestResponse` | ps/composition |
 | DDD-22 | With `api` including `graphql`: no `gql` outside `api/graphql/{queries,mutations,fragments}/` (`transport/` exempt); matches the name `gql` only, not aliases or other tags | custom: `jsisques/no-inline-graphql` |
-| DDD-27 | `presentation/` grouping folders: `components`, `hooks`, `screens`, `layouts`, `providers`, `stores` (only with `drivingLayer: 'presentation'`) | ps/folder |
-| DDD-28 | Presentation main file suffix per kind (`.component.{tsx,astro}`, `.screen.{tsx,astro}`, `.layout.{tsx,astro}`, `.provider.tsx`, `use-*.hook.ts`, `.store.ts`) | ps/folder |
 | DDD-28 | A `.tsx` or `.ts` presentation main file exports one component, screen, layout, provider, hook or store named after the file, besides types and interfaces; specs and stories are not checked | ps/composition |
-| REACT-2, ASTRO-4 | Files required next to each presentation main file, chosen by its extension (`.tsx`: spec and story or spec only per REACT-2; `.astro`: `.spec.ts`) | ps/folder (required siblings) in the `ddd` presentation tree: it is one folder-structure config, so the framework entry points cannot add siblings to it |
 | DDD-29 | Only `presentation/hooks` and `presentation/stores` import `application` | ps/independent-modules |
 | DDD-30 | Import direction between presentation kinds; nothing in `presentation` imports `screens`, except the spec and the story of each screen, which import their own | ps/independent-modules |
 | DDD-31 | `ddd({ layout: 'library' })`: layers directly in `src/`, no `contexts`, `shared` or `core`; same layer trees, import onion and content rules | factory (config build time), ps/folder, ps/independent-modules |
-| DDD-31 | `drivingLayer` accepts several driving layers: one tree each, they never import each other, persistence lists merged | factory (config build time), ps/folder, ps/independent-modules |
+| DDD-31 | `drivingLayer` accepts several driving layers: one folder each, they never import each other | factory (config build time), ps/folder, ps/independent-modules |
 | DDD-32 | No `../` in imports and exports inside `src/`, specs included; not with layout `library` | custom: `jsisques/no-parent-imports` |
 
 ## nestjs (`@jsisques/eslint-config/nestjs`)
@@ -118,14 +113,27 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | NEST-3 | Routes of `transport/rest/controllers/**/*.controller.ts` declare a `*RestResponseDto`, an array of it, `void` or `StreamableFile`, alone or inside `Promise` or `Observable` | custom: `jsisques/transport-response-dto` |
 | DDD-22 | Re-exports `ddd()` preconfigured with `drivingLayer: 'transport'` | factory |
 
+## contexts (exported by `react`, `nextjs` and `astro`)
+
+| Decision | Rule | Tool |
+|---|---|---|
+| CTX-1 | `contexts()` builds the ps options from `src/contexts/*`; none of the rules of `ddd` that need layers | factory (config build time) |
+| CTX-2 | `src/` only has `contexts`, `shared`, `core`, the routing folder and files; closed list of folders in each context and in `shared` | ps/folder |
+| CTX-3 | Imports between folders, own context or `shared`; no other context, also with `import type`; `core` only imports `core`; a spec or a story also imports its own main file | ps/independent-modules |
+| CTX-4 | Spec, or spec and story, next to each main file, chosen by its folder and extension | ps/folder (required siblings) |
+| CTX-5 | Main file suffix per folder, and one export named after the file, besides types and interfaces; specs, stories, `.astro` files and the main files of `api/` are not checked | ps/folder, ps/composition |
+| CTX-6 | `api/{technology}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`); one GraphQL document per file, named after it; only the main files of `api/` import documents | ps/folder, ps/composition, ps/independent-modules |
+| CTX-6 | No `gql` outside `api/graphql/{queries,mutations,fragments}/` | custom: `jsisques/no-inline-graphql` |
+| DDD-32 | No `../` in imports and exports inside `src/` | custom: `jsisques/no-parent-imports` |
+
 ## react / nextjs
 
 | Decision | Rule | Tool |
 |---|---|---|
-| DDD-22 | `react` re-exports `ddd()` preconfigured with `drivingLayer: 'presentation'`; `nextjs` re-exports the `react` one | factory |
-| REACT-2 | Required spec (and story for components, screens, layouts) next to `.tsx` main files | enforced by `ddd` (see the REACT-2, ASTRO-4 row above) |
+| CTX-1 | `react` and `nextjs` export `contexts()` | factory |
+| REACT-2 | Required spec (and story for components, screens, layouts) next to `.tsx` main files | enforced by `contexts()` (CTX-4) |
 | REACT-6 | `react` (recommended + jsx-runtime) and `jsx-a11y` (recommended) on `.jsx`/`.tsx`; `react-hooks` (`rules-of-hooks`, `exhaustive-deps`) on all JS/TS files | third-party presets, wrapped with `fixupConfigRules` (`@eslint/compat`) for ESLint 10 |
-| NEXT-1 | `src/app/` files only import `presentation` screens and layouts, plus their own files and packages | ps/independent-modules, added by the `ddd()` that `nextjs` re-exports (it also allows `src/app/` in the folder structure) |
+| NEXT-1 | `src/app/` files only import screens and layouts, plus their own files and packages | ps/independent-modules, added by the `contexts()` of `nextjs` (it also allows `src/app/` in the folder structure) |
 | NEXT-2 | `@next/eslint-plugin-next` recommended + core-web-vitals | third-party preset |
 
 ## astro (`@jsisques/eslint-config/astro`)
@@ -133,10 +141,10 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | Decision | Rule | Tool |
 |---|---|---|
 | ASTRO-1 | Independent of `react`; composes as `[...astro(), ...react()]` without plugin redefinition errors | entry point (confirmed 2026-12-02: astro's a11y rules live under `astro/jsx-a11y/*`, and base is scoped to JS/TS files so it never overrides the `.astro` parser) |
-| ASTRO-2 | Re-exports `ddd()` preconfigured with `drivingLayer: 'presentation'` | factory |
-| ASTRO-3 | Presentation structure from `ddd` (DDD-27 to DDD-30), `.astro` allowed as component format | ps/folder and ps/independent-modules on `.astro` files, without setting a parser |
-| ASTRO-4 | Required `.spec.ts` next to `.astro` components, screens and layouts | enforced by `ddd` (see the REACT-2, ASTRO-4 row above) |
-| ASTRO-5 | `.astro` files in `src/pages/` only import `presentation` screens and layouts; `.md`/`.mdx` allowed; endpoints (`.ts`) not restricted until Q9 | ps/independent-modules, added by the `ddd()` that `astro` re-exports (it also allows `src/pages/` in the folder structure) |
+| ASTRO-2 | Exports `contexts()` | factory |
+| ASTRO-3 | Structure from `contexts()` (CTX-2 to CTX-6), `.astro` allowed as component format | ps/folder and ps/independent-modules on `.astro` files, without setting a parser |
+| ASTRO-4 | Required `.spec.ts` next to `.astro` components, screens and layouts | enforced by `contexts()` (CTX-4) |
+| ASTRO-5 | `.astro` files in `src/pages/` only import screens and layouts; `.md`/`.mdx` allowed; endpoints (`.ts`) not restricted until Q9 | ps/independent-modules, added by the `contexts()` of `astro` (it also allows `src/pages/` in the folder structure) |
 | ASTRO-6 | `eslint-plugin-astro` recommended + jsx-a11y-recommended, scoped to `.astro` files | third-party presets |
 | — | Base rules on `.astro` frontmatter | not applied: base is scoped to JS/TS files (known limit) |
 
