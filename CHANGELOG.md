@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.0](https://github.com/JSisques/eslint-config/compare/v3.2.0...v3.3.0) (2026-12-26)
+
+
+### Features
+
+* **ddd:** allow tRPC, and controllers in gRPC ([#106](https://github.com/JSisques/eslint-config/issues/106)) ([8010082](https://github.com/JSisques/eslint-config/commit/8010082115599ebdc24f037a49f2d800ecfb4dc3))
+
 ## [3.2.0](https://github.com/JSisques/eslint-config/compare/v3.1.0...v3.2.0) (2026-12-26)
 
 
