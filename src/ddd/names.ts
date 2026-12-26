@@ -22,6 +22,7 @@ const CLASS_FILES = [
   { suffix: 'mailer', className: 'Mailer', folders: ['infrastructure/mail'] },
   { suffix: 'controller', className: 'Controller', folders: ['transport/*/controllers'] },
   { suffix: 'resolver', className: 'Resolver', folders: ['transport/*/resolvers'] },
+  { suffix: 'router', className: 'Router', folders: ['transport/*/routers'] },
   { suffix: 'registry', className: 'Registry', folders: ['transport/*/registries'] },
   { suffix: 'tool', className: 'Tool', folders: ['transport/*/tools'] },
   { suffix: 'consumer', className: 'Consumer', folders: ['transport/*/consumers'] },
@@ -62,7 +63,7 @@ export function namedExportFiles(bases: string[]) {
     { files: files('domain/primitives/**/*.primitives.ts'), option: { format: 'I{FileName}', kinds: ['interface'] } },
     { files: portFiles(bases), option: { format: 'I{FileName}', kinds: ['interface', 'type'] } },
     { files: files(`${ENTITY_FOLDER}/**/*.entity.ts`), option: { format: '{FileName}', kinds: ['class', 'const'] } },
-    { files: files('transport/mcp/schemas/**/*.schema.ts'), option: { format: '{fileName}', kinds: ['const'] } },
+    { files: files('transport/{mcp,trpc}/schemas/**/*.schema.ts'), option: { format: '{fileName}', kinds: ['const'] } },
   ];
 }
 

@@ -235,14 +235,16 @@ Infrastructure and transport kinds (revised 2026-11-28 against DDD-16, DDD-20, D
 | infrastructure | `storage/{technology}/` | storage | `.storage.ts` | Yes | injection |
 | infrastructure | `mail/{technology}/` | mailer | `.mailer.ts` | Yes | injection |
 | driving | `rest/` | controller | `.controller.ts` | Yes | injection |
+| driving | `grpc/` | controller | `{name}-grpc.controller.ts` | Yes | injection |
 | driving | `graphql/` | resolver | `.resolver.ts` | Yes | injection |
 | driving | `graphql/` | enum registration | `.graphql-enum.ts` | No | — |
 | driving | `graphql/` | registry | `.registry.ts` | Yes | — |
 | driving | `rest/`, `graphql/`, `grpc/` | DTO | `.request.dto.ts`, `.response.dto.ts` (DDD-20) | No | — |
 | driving | any protocol | mapper | `.mapper.ts` | Yes | injection |
 | driving | `mcp/` | tool | `.tool.ts` | Yes | injection |
-| driving | `mcp/` | schema | `.schema.ts` | No | — |
-| driving | `mcp/` | DTO | `.response.dto.ts` only (DDD-20) | No | — |
+| driving | `trpc/` | router | `.router.ts` | Yes | injection |
+| driving | `mcp/`, `trpc/` | schema | `.schema.ts` | No | — |
+| driving | `mcp/`, `trpc/` | DTO | `.response.dto.ts` only (DDD-20) | No | — |
 | driving | messaging protocols | consumer | `.consumer.ts` | Yes | injection |
 | driving | `cron/` | job | `.job.ts` | Yes | injection |
 | driving | `cli/` | CLI command | `.cli.ts` | Yes | injection |
@@ -258,6 +260,7 @@ Naming decisions:
 
 - One suffix means one kind across the whole project.
 - Persistence repository implementation: `plant-write-typeorm.repository.ts`, distinct from the domain interface `plant-write.repository.ts` (DDD-3). Technology goes last, same order as DTOs (`plant-create-graphql.request.dto.ts`). Replaces gardenia-api's `plant-typeorm-write.repository.ts`. Decided 2026-11-28.
+- gRPC controller: `note-grpc.controller.ts`, with `NoteGrpcController`. In NestJS the class that answers gRPC calls is a controller, and a context with REST already has `NoteController` in the same module. Rejected: `handlers/`, which are already those of commands, queries and events. Decided for issue #105.
 - CLI command suffix: `.cli.ts` (for example `transport/cli/plants-import/plants-import.cli.ts`). `.command.ts` is reserved for application commands: one suffix means one kind, so searching `.command.ts` only finds application commands. Decided 2026-11-28.
 
 Technology and protocol folders: see DDD-21.
@@ -273,7 +276,7 @@ Initial lists (expanded 2026-11-28 on request):
 | `infrastructure/cache/{technology}/` | `redis`, `memcached`, `in-memory` |
 | `infrastructure/storage/{technology}/` | `s3`, `gcs`, `azure-blob`, `local` |
 | `infrastructure/mail/{technology}/` | `smtp`, `ses`, `sendgrid`, `resend` |
-| `transport/{protocol}/` | `rest`, `graphql`, `grpc`, `mcp`, `websocket`, `sse`, `cli`, `cron`, plus every messaging value above (consumers) |
+| `transport/{protocol}/` | `rest`, `graphql`, `grpc`, `mcp`, `trpc`, `websocket`, `sse`, `cli`, `cron`, plus every messaging value above (consumers) |
 
 - `messaging`, `cache`, `storage` and `mail` are infrastructure categories for external technologies; each has a `{technology}/` level.
 - gardenia-api's `infrastructure/adapters/` is a different thing: adapters to another bounded context of the same application (for example `plant-qr.adapter.ts` calling the `qr` context). It has no technology level.
@@ -283,7 +286,7 @@ Initial lists (expanded 2026-11-28 on request):
 - `cron` is inbound: a scheduler triggers the system, so it is transport (DDD-16).
 - Any other value is an error. Adding a value loosens the rule (`feat:`, minor), like DDD-3.
 - `transport/shared/` is a reserved value for pieces used by several protocols (for example `JwtAuthGuard`, used by `rest` controllers and `graphql` resolvers).
-- Only these kinds are allowed under `transport/shared/`: guards, decorators, strategies, constants, exception filters. Protocol-specific kinds (controllers, resolvers, mappers, DTOs, schemas, tools, consumers) are an error there, so `shared/` cannot become a catch-all. Example: `PlantRestMapper` lives in `transport/rest/`.
+- Only these kinds are allowed under `transport/shared/`: guards, decorators, strategies, constants, exception filters. Protocol-specific kinds (controllers, resolvers, routers, mappers, DTOs, schemas, tools, consumers) are an error there, so `shared/` cannot become a catch-all. Example: `PlantRestMapper` lives in `transport/rest/`.
 - Replaces the `transport/http/` path used in early examples (DDD-15, DDD-16).
 - Decided 2026-11-28.
 
@@ -361,7 +364,7 @@ Rows import from columns. Draft from the answer given 2026-11-28:
 - Every use-case-related name puts the entity first: commands (`plant-create`, `PlantCreateCommand`), queries (`plant-find-by-id`), inputs (`IPlantCreateInput`), results (`IPlantCreateResult`), DTOs, schemas and tools.
 - The entity is not a guess, because the context declares it: it is a folder of its `domain/aggregates/` or of its `domain/view-models/` (a context can be read-only and have no aggregate). With `domain/aggregates/note/`, `note-create` is valid, and `create-note`, `notes-find` and `note` are errors. `src/shared/` reads its own.
 - A context with no aggregate and no view model yet accepts any entity, so it can start by its commands.
-- It applies to the folders of commands, queries, request DTOs, MCP tools and MCP schemas. Services do not change (`assert-note-exists`, DDD-3 and DDD-5), and neither do consumers, jobs and CLI commands, which often start from something external.
+- It applies to the folders of commands, queries, request DTOs, MCP tools and the schemas of MCP and tRPC. Services do not change (`assert-note-exists`, DDD-3 and DDD-5), and neither do consumers, jobs and CLI commands, which often start from something external.
 - The names that clients see follow it too, as literal texts: the `name` of an MCP tool is the one of its folder (`note-create`), and `@InputType` receives `{Entity}{Action}Input` (`NoteCreateInput`). Without an argument, GraphQL would publish the name of the class, `NoteCreateGraphqlRequestDto`. The names of queries and mutations (`createNote`) are not checked: they are the verbs of the API.
 - Rejected: a list of verbs forbidden at the start (never complete, and `order` or `record` are also entities), and the name of the context (`notes` is not `note`, and a context can have several aggregates).
 - Reason: everything about one entity sorts together in the file explorer and autocomplete, and searching `plant-create` finds the whole path from DTO to handler.
@@ -376,9 +379,9 @@ Names:
 - Response DTOs: `transport/{protocol}/dtos/{entity}-{protocol}-response/{entity}-{protocol}.response.dto.ts` (for example `plant-graphql.response.dto.ts`, `plant-rest.response.dto.ts`).
 - Request DTOs: `transport/{protocol}/dtos/{entity}-{action}-{protocol}-request/{entity}-{action}-{protocol}.request.dto.ts` (for example `plant-create-graphql.request.dto.ts`).
 - No grouping folders under `dtos/` (gardenia-api's `requests/`, `responses/` and per-entity folders such as `requests/plant/` go away): the `.request` / `.response` suffix already says it.
-- MCP only has response DTOs (`note-mcp.response.dto.ts`): its requests are the schemas in `transport/mcp/schemas/`.
+- MCP and tRPC only have response DTOs (`note-mcp.response.dto.ts`, `note-trpc.response.dto.ts`): their requests are the schemas in `transport/{mcp,trpc}/schemas/`. tRPC takes the type of the input from the schema, so a request DTO would write it twice.
 - Reason: same as repositories in DDD-3; two files with the same name would make file search ambiguous.
-- Decided 2026-11-28. MCP added 2026-12-24 (issue #80).
+- Decided 2026-11-28. MCP added 2026-12-24 (issue #80); tRPC added for issue #105.
 
 Contents: a DTO file has one DTO, named after the file, and nothing else, not even a private function.
 
@@ -393,11 +396,11 @@ Contents: a DTO file has one DTO, named after the file, and nothing else, not ev
 
 When a response DTO is needed:
 
-- REST, gRPC and MCP answer with a response DTO, built by a mapper. GraphQL answers with its declared types and needs no mapper.
+- REST, gRPC, MCP and tRPC answer with a response DTO, built by a mapper. GraphQL answers with its declared types and needs no mapper.
 - Reason: a view model returned as it is makes every field added to it public, and nobody decides it.
 - REST: the routes of a controller declare the DTO as their return type (NEST-3).
 - MCP: a tool declares `serializeResult`, where it calls the mapper. It is optional in the `IMcpTool` of ddd-kit, and without it the whole result is written as JSON.
-- gRPC: no rule checks it yet.
+- gRPC and tRPC: no rule checks it yet.
 
 ```ts
 serializeResult(page: PaginatedResult<NoteViewModel>): string {
@@ -466,7 +469,7 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
 - A frontend handler persists or reads by calling the backend API. The application starts that communication, so the API client lives in `infrastructure` (DDD-16).
 - The same technology plays opposite roles on each side. In a backend, GraphQL and REST are inbound: they live in `transport/{protocol}/`. In a frontend they are outbound: repositories that implement application ports live in `infrastructure/api/{protocol}/`.
 - Closed lists with `drivingLayer: 'presentation'`:
-  - `infrastructure/api/{protocol}/`, the own backend: `graphql`, `rest`, `grpc-web`, `websocket`.
+  - `infrastructure/api/{protocol}/`, the own backend: `graphql`, `rest`, `grpc-web`, `websocket`, `trpc`.
   - `infrastructure/persistence/{technology}/`, data kept in the browser: `local-storage`, `indexed-db`.
 - With `drivingLayer: 'transport'`, `persistence/` uses the backend list in DDD-21 and `infrastructure/api/` does not exist.
 - Third-party APIs called from a frontend still use `apis/{provider}/`. `api/` and `apis/` cannot be mixed up silently: the first only accepts the protocols above, the second only adapters.
@@ -479,7 +482,7 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
 | `graphql` | `fragments/{name}/` | `plant-fields.graphql-fragment.ts` | `PLANT_FIELDS_FRAGMENT` |
 | `graphql` | `responses/{name}/` | `plant.graphql-response.ts` | `IPlantGraphqlResponse` |
 | `rest` | `responses/{name}/` | `plant.rest-response.ts` | `IPlantRestResponse` |
-| `grpc-web`, `websocket` | `entities/{name}/` | `plant.entity.ts` | not checked |
+| `grpc-web`, `websocket`, `trpc` | `entities/{name}/` | `plant.entity.ts` | not checked |
 
 - The classes of `mappers/` and `repositories/` are named after the file, as in `persistence/` (DDD-40).
 
@@ -490,7 +493,7 @@ toResponse(note: NoteViewModel): NoteRestResponseDto {
   - only the declared protocols are allowed under `infrastructure/api/`; `persistence/` is not affected;
   - with `graphql`, the "only export" column above is checked, and `gql` (tagged template or call) is an error outside `queries/`, `mutations/` and `fragments/`. `transport/` is exempt, for projects that configure both driving layers;
   - with `rest`, the "only export" column of `responses/` is checked too (issue #93);
-  - when omitted, the four protocols are accepted and the content rules stay off;
+  - when omitted, the five protocols are accepted and the content rules stay off;
   - it throws without the `presentation` driving layer, and the `nestjs` entry point does not take it.
 - Migration: move `infrastructure/persistence/{graphql,rest,grpc-web,websocket}/` to `infrastructure/api/`. In `graphql` and `rest`, `entities/` becomes `responses/`.
 - Rejected: treating the backend API as the frontend's persistence (the first version of this decision: it hid the difference between calling a server and storing data in the browser), `infrastructure/backend/` as the name, and reusing `infrastructure/apis/{provider}/` (mixes the own backend with third-party APIs and loses the protocol level).
@@ -881,8 +884,8 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 | `infrastructure/persistence/*/entities/`: `note.entity.ts` | `NoteEntity`, a class or a constant (`defineEntity` of MikroORM returns a value) |
 | `mappers/` of `infrastructure` and `transport`: `note-rest.mapper.ts` | class `NoteRestMapper` |
 | Other kinds of `infrastructure`: `.adapter.ts`, `.publisher.ts`, `.cache.ts`, `.storage.ts`, `.mailer.ts` | class `{Name}` with the suffix: `NoteCache` |
-| Other kinds of `transport`: `.controller.ts`, `.resolver.ts`, `.registry.ts`, `.tool.ts`, `.consumer.ts`, `.job.ts`, `.cli.ts`, `.guard.ts`, `.strategy.ts`, `.exception-filter.ts` | class `{Name}` with the suffix: `NoteCreateTool`, `NotesExceptionFilter` |
-| `transport/mcp/schemas/`: `note-create.schema.ts` | constant `noteCreateSchema` |
+| Other kinds of `transport`: `.controller.ts`, `.resolver.ts`, `.router.ts`, `.registry.ts`, `.tool.ts`, `.consumer.ts`, `.job.ts`, `.cli.ts`, `.guard.ts`, `.strategy.ts`, `.exception-filter.ts` | class `{Name}` with the suffix: `NoteCreateTool`, `NotesExceptionFilter` |
+| `transport/{mcp,trpc}/schemas/`: `note-create.schema.ts` | constant `noteCreateSchema` |
 | `notes.module.ts`, directly in a context, in `src/shared/` or in the `src/` of a library | class `NotesModule` |
 
 - Reason: a name is found from its file and the other way round, and other rules read the names (`builder-builds-aggregate` recognizes a view model by its suffix).

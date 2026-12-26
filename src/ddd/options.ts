@@ -5,7 +5,7 @@ export const DRIVING_LAYERS = ['transport', 'presentation'] as const;
 export type DrivingLayer = (typeof DRIVING_LAYERS)[number];
 
 /** Protocols a frontend uses to reach its own backend: `infrastructure/api/{protocol}/` (DDD-22). */
-export const API_PROTOCOLS = ['graphql', 'rest', 'grpc-web', 'websocket'] as const;
+export const API_PROTOCOLS = ['graphql', 'rest', 'grpc-web', 'websocket', 'trpc'] as const;
 
 export type ApiProtocol = (typeof API_PROTOCOLS)[number];
 

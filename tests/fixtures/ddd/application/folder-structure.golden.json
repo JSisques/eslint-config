@@ -1575,6 +1575,26 @@
                       ]
                     },
                     {
+                      "name": "controllers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-grpc",
+                          "enforceExistence": [
+                            "{node-name}.controller.ts",
+                            "{node-name}.controller.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.controller.ts"
+                            },
+                            {
+                              "name": "{folder-name}.controller.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
                       "name": "dtos",
                       "children": [
                         {
@@ -1664,6 +1684,80 @@
                           "children": [
                             {
                               "name": "{kebab-case}-mcp.response.dto.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "trpc",
+                  "children": [
+                    {
+                      "name": "mappers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.mapper.ts",
+                            "{node-name}.mapper.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.mapper.ts"
+                            },
+                            {
+                              "name": "{folder-name}.mapper.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "routers",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.router.ts",
+                            "{node-name}.router.spec.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.router.ts"
+                            },
+                            {
+                              "name": "{folder-name}.router.spec.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "schemas",
+                      "children": [
+                        {
+                          "name": "{kebab-case}",
+                          "enforceExistence": [
+                            "{node-name}.schema.ts"
+                          ],
+                          "children": [
+                            {
+                              "name": "{folder-name}.schema.ts"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "dtos",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-trpc-response",
+                          "children": [
+                            {
+                              "name": "{kebab-case}-trpc.response.dto.ts"
                             }
                           ]
                         }
@@ -3923,6 +4017,26 @@
                   ]
                 },
                 {
+                  "name": "controllers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-grpc",
+                      "enforceExistence": [
+                        "{node-name}.controller.ts",
+                        "{node-name}.controller.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.controller.ts"
+                        },
+                        {
+                          "name": "{folder-name}.controller.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "name": "dtos",
                   "children": [
                     {
@@ -4012,6 +4126,80 @@
                       "children": [
                         {
                           "name": "{kebab-case}-mcp.response.dto.ts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "trpc",
+              "children": [
+                {
+                  "name": "mappers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.mapper.ts",
+                        "{node-name}.mapper.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.mapper.ts"
+                        },
+                        {
+                          "name": "{folder-name}.mapper.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "routers",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.router.ts",
+                        "{node-name}.router.spec.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.router.ts"
+                        },
+                        {
+                          "name": "{folder-name}.router.spec.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "schemas",
+                  "children": [
+                    {
+                      "name": "{kebab-case}",
+                      "enforceExistence": [
+                        "{node-name}.schema.ts"
+                      ],
+                      "children": [
+                        {
+                          "name": "{folder-name}.schema.ts"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "dtos",
+                  "children": [
+                    {
+                      "name": "{kebab-case}-trpc-response",
+                      "children": [
+                        {
+                          "name": "{kebab-case}-trpc.response.dto.ts"
                         }
                       ]
                     }

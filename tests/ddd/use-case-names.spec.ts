@@ -18,6 +18,7 @@ const PLACES: Record<string, (name: string) => string[]> = {
   queries: (name) => QUERY.map((suffix) => `application/queries/${name}/${name}.${suffix}.ts`),
   tools: (name) => ['tool', 'tool.spec'].map((suffix) => `transport/mcp/tools/${name}/${name}.${suffix}.ts`),
   schemas: (name) => [`transport/mcp/schemas/${name}/${name}.schema.ts`],
+  'trpc schemas': (name) => [`transport/trpc/schemas/${name}/${name}.schema.ts`],
   'rest requests': (name) => [`transport/rest/dtos/${name}-rest-request/${name}-rest.request.dto.ts`],
   'graphql requests': (name) => [`transport/graphql/dtos/${name}-graphql-request/${name}-graphql.request.dto.ts`],
   'grpc requests': (name) => [`transport/grpc/dtos/${name}-grpc-request/${name}-grpc.request.dto.ts`],

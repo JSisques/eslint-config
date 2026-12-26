@@ -104,12 +104,13 @@ describe('api and GraphQL documents (CTX-6)', () => {
   const fragment = `${P}/api/graphql/fragments/plant-fields/plant-fields.graphql-fragment.ts`;
   const sharedQuery = 'shared/api/graphql/queries/session-find/session-find.graphql-query.ts';
   const sharedFragment = 'shared/api/graphql/fragments/session-fields/session-fields.graphql-fragment.ts';
-  const technologies = ['graphql', 'grpc-web', 'websocket'].map((t) => `${P}/api/${t}/plant/plant.${t}.ts`);
+  const technologies = ['graphql', 'grpc-web', 'websocket', 'trpc'].map((t) => `${P}/api/${t}/plant/plant.${t}.ts`);
 
   it.each(technologies)('hooks and stores import %s', async (file) => {
     expect(await lintImport(OWN.hooks, file)).toEqual([]);
     expect(await lintImport(OWN.stores, file)).toEqual([]);
     expect(await lintImport(OWN.components, file)).toHaveLength(1);
+    expect(await lintImport(OWN.screens, file)).toHaveLength(1);
   });
 
   it.each([query, mutation, fragment, sharedQuery, sharedFragment])(

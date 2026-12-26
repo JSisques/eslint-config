@@ -106,9 +106,11 @@ api/
     note-photo/note-photo.rest.ts
   websocket/
     note/note.websocket.ts
+  trpc/
+    note/note.trpc.ts
 ```
 
-- Closed list: `graphql`, `rest`, `grpc-web` and `websocket`. One context can use several at once, and nothing has to be declared. Adding a value loosens the rule (`feat:`, minor).
+- Closed list: `graphql`, `rest`, `grpc-web`, `websocket` and `trpc`. One context can use several at once, and nothing has to be declared. Adding a value loosens the rule (`feat:`, minor).
 - `{name}.{technology}.ts` exports functions that ask for data, and the types of the answers. The clients (fetch, GraphQL, socket) live in `src/core/`.
 - Hooks and stores only import those files, never a GraphQL document: TanStack Query receives a function, so the technology stays inside `api/`. Apollo Client and urql, whose hooks receive the document, would need this to be loosened.
 - Each operation and each shared fragment has its own file, with one export named after it. `gql` (tagged template or call) is an error anywhere else in `src/`. It matches the name `gql` only, not aliases or other tags.

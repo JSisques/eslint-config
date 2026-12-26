@@ -20,4 +20,4 @@ export const STORAGE = ['s3', 'gcs', 'azure-blob', 'local'];
 
 export const MAIL = ['smtp', 'ses', 'sendgrid', 'resend'];
 
-export const TRANSPORT_PROTOCOLS = ['rest', 'graphql', 'grpc', 'mcp', 'websocket', 'sse', 'cli', 'cron', ...MESSAGING];
+export const TRANSPORT_PROTOCOLS = ['rest', 'graphql', 'grpc', 'mcp', 'trpc', 'websocket', 'sse', 'cli', 'cron', ...MESSAGING];

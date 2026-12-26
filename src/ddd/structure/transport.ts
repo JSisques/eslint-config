@@ -36,7 +36,7 @@ function protocolFolder(protocol: string, children: FolderRule[]): FolderRule {
 /** Kinds per protocol, from the driving table of DDD-9. */
 function protocolFolders(entities: string[]): FolderRule[] {
   // Without entities, tools and schemas keep any kebab-case name.
-  const mcpName = entities.length > 0 ? useCaseName(entities) : undefined;
+  const useCase = entities.length > 0 ? useCaseName(entities) : undefined;
   return [
     protocolFolder('rest', [kindFolder({ folder: 'controllers', suffix: 'controller', spec: true }), dtosFolder('rest', entities)]),
     protocolFolder('graphql', [
@@ -45,12 +45,22 @@ function protocolFolders(entities: string[]): FolderRule[] {
       kindFolder({ folder: 'registries', suffix: 'registry', spec: true }),
       dtosFolder('graphql', entities),
     ]),
-    protocolFolder('grpc', [dtosFolder('grpc', entities)]),
+    protocolFolder('grpc', [
+      // A context with REST already has `NoteController`, so this one carries the protocol (DDD-9).
+      kindFolder({ folder: 'controllers', suffix: 'controller', spec: true }, '{kebab-case}-grpc'),
+      dtosFolder('grpc', entities),
+    ]),
     protocolFolder('mcp', [
-      kindFolder({ folder: 'tools', suffix: 'tool', spec: true }, mcpName),
-      kindFolder({ folder: 'schemas', suffix: 'schema', spec: false }, mcpName),
+      kindFolder({ folder: 'tools', suffix: 'tool', spec: true }, useCase),
+      kindFolder({ folder: 'schemas', suffix: 'schema', spec: false }, useCase),
       // Only responses: the requests of MCP are its schemas (DDD-20).
       { name: 'dtos', children: [responseFolder('mcp')] },
+    ]),
+    protocolFolder('trpc', [
+      kindFolder({ folder: 'routers', suffix: 'router', spec: true }),
+      kindFolder({ folder: 'schemas', suffix: 'schema', spec: false }, useCase),
+      // Only responses, as in MCP: tRPC takes the types of its requests from the schemas (DDD-20).
+      { name: 'dtos', children: [responseFolder('trpc')] },
     ]),
     protocolFolder('websocket', []),
     protocolFolder('sse', []),

@@ -37,6 +37,7 @@ describe.each(ENTRY_POINTS)('specs and stories import their own file (CTX-3) wit
     [`${P}/api/graphql/plant`, 'plant.graphql', 'spec.ts'],
     [`${P}/api/grpc-web/plant`, 'plant.grpc-web', 'spec.ts'],
     [`${P}/api/websocket/plant`, 'plant.websocket', 'spec.ts'],
+    [`${P}/api/trpc/plant`, 'plant.trpc', 'spec.ts'],
     [`${S}/screens/not-found`, 'not-found.screen', 'spec.tsx'],
     [`${S}/api/rest/session`, 'session.rest', 'spec.ts'],
   ])('allows %s/%s.%s, with ./ and with the alias', async (folder, main, sibling) => {

@@ -14,6 +14,8 @@ const FILES = {
   application: `${CONTEXT}/application/ports/plant-notifier/plant-notifier.port.ts`,
   infrastructure: `${CONTEXT}/infrastructure/apis/gbif/plant-species/plant-species.adapter.ts`,
   transport: `${CONTEXT}/transport/rest/controllers/plant/plant.controller.ts`,
+  grpc: `${CONTEXT}/transport/grpc/controllers/plant-grpc/plant-grpc.controller.ts`,
+  trpc: `${CONTEXT}/transport/trpc/routers/plant/plant.router.ts`,
   sharedDomain: 'src/shared/domain/value-objects/tenant-id/tenant-id.vo.ts',
   sharedApplication: 'src/shared/application/ports/clock/clock.port.ts',
 };
@@ -39,6 +41,10 @@ describe('layer import matrix (DDD-14)', () => {
     ['infrastructure', 'application'],
     ['transport', 'domain'],
     ['transport', 'application'],
+    ['grpc', 'domain'],
+    ['grpc', 'application'],
+    ['trpc', 'domain'],
+    ['trpc', 'application'],
     ['domain', 'sharedDomain'],
     ['application', 'sharedApplication'],
     ['sharedApplication', 'sharedDomain'],
@@ -54,6 +60,8 @@ describe('layer import matrix (DDD-14)', () => {
     ['application', 'transport'],
     ['infrastructure', 'transport'],
     ['transport', 'infrastructure'],
+    ['grpc', 'infrastructure'],
+    ['trpc', 'infrastructure'],
     ['domain', 'sharedApplication'],
     ['sharedDomain', 'sharedApplication'],
   ])('errors when %s imports %s', async (from, to) => {
