@@ -94,7 +94,7 @@ src/
   shared/      the same folders as a context, for what several contexts use
   contexts/
     notes/
-      api/         graphql/  rest/  grpc-web/  websocket/
+      api/         graphql/  rest/  grpc-web/  websocket/  trpc/
       components/  screens/  layouts/  hooks/  stores/  providers/  schemas/  utils/  i18n/
 ```
 

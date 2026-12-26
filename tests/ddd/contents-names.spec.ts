@@ -41,6 +41,9 @@ const CLASSES = [
   ['infrastructure/mail/resend/note-reminder/note-reminder.mailer.ts', 'NoteReminderMailer'],
   ['transport/rest/mappers/note-rest/note-rest.mapper.ts', 'NoteRestMapper'],
   ['transport/rest/controllers/note/note.controller.ts', 'NoteController'],
+  ['transport/grpc/controllers/note-grpc/note-grpc.controller.ts', 'NoteGrpcController'],
+  ['transport/trpc/routers/note/note.router.ts', 'NoteRouter'],
+  ['transport/trpc/mappers/note-trpc/note-trpc.mapper.ts', 'NoteTrpcMapper'],
   ['transport/graphql/resolvers/note/note.resolver.ts', 'NoteResolver'],
   ['transport/graphql/registries/note/note.registry.ts', 'NoteRegistry'],
   ['transport/mcp/tools/note-create/note-create.tool.ts', 'NoteCreateTool'],
@@ -81,6 +84,11 @@ describe.each(['src/contexts/notes', 'src/shared', 'src'])('exported names in %s
     [ENTITY, 'export const NoteEntity = defineEntity({});\n', 'export const Foo = defineEntity({});\n'],
     [
       'transport/mcp/schemas/note-create/note-create.schema.ts',
+      'export const noteCreateSchema = z.strictObject({});\n',
+      'export const Foo = z.strictObject({});\n',
+    ],
+    [
+      'transport/trpc/schemas/note-create/note-create.schema.ts',
       'export const noteCreateSchema = z.strictObject({});\n',
       'export const Foo = z.strictObject({});\n',
     ],

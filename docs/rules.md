@@ -29,8 +29,8 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-6 | Command folder has `.command`, `.input`, `.handler`, `.result`, `.handler.spec` | ps/folder (required siblings) |
 | DDD-6b | Query folder has `.query`, `.input`, `.handler`, `.handler.spec`; no `.result` | ps/folder |
 | DDD-7, DDD-9 | Spec required per kind (table) | ps/folder |
-| DDD-19 | `{entity}-{action}` names of commands, queries, request DTOs, MCP tools and MCP schemas; the entity is a folder of `domain/aggregates/` or `domain/view-models/` of the same context, or any when it has none | ps/folder, tree generated per context |
-| DDD-20 | DTO names include protocol and `.request` / `.response`; no grouping under `dtos/`; `mcp/` only has responses | ps/folder |
+| DDD-19 | `{entity}-{action}` names of commands, queries, request DTOs, MCP tools and the schemas of MCP and tRPC; the entity is a folder of `domain/aggregates/` or `domain/view-models/` of the same context, or any when it has none | ps/folder, tree generated per context |
+| DDD-20 | DTO names include protocol and `.request` / `.response`; no grouping under `dtos/`; `mcp/` and `trpc/` only have responses | ps/folder |
 | DDD-21 | Technology / protocol folders from closed lists; `transport/shared/` kinds limited; `apis/{provider}` kebab-case | ps/folder |
 | DDD-21 | `infrastructure/contexts/{target}/`: target exists and is not the own context | ps/folder, tree generated per context (confirmed by spike) |
 | DDD-23 | Contexts in `src/contexts/` | ps/folder |
@@ -83,7 +83,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |
 | DDD-39 | The exported class of `domain/value-objects/**/*.vo.ts` is `{Name}ValueObject`, named after the file | ps/composition |
 | DDD-40 | The exported class of the other kinds is `{Name}` plus its suffix, named after the file (table in DDD-40) | ps/composition |
-| DDD-40 | Primitives, repository and port contracts, persistence entities and MCP schemas export the declaration named after the file | custom: `jsisques/named-export` (ps/composition cannot require an export) |
+| DDD-40 | Primitives, repository and port contracts, persistence entities and the schemas of MCP and tRPC export the declaration named after the file | custom: `jsisques/named-export` (ps/composition cannot require an export) |
 | DDD-40 | `domain/repositories/**/*.repository.ts` and `application/ports/**/*.port.ts` export `{NAME}_TOKEN`, a `Symbol` with its own name as text; with layout `library` it may be missing | custom: `jsisques/injection-token` |
 | DDD-38 | A `*.integration-event.ts` exports at most one constant `{name}Contract` and one type `{Name}Payload`, and nothing else | ps/composition |
 | DDD-38 | The contract has exactly `name`, `version` and `payload`; `version` is a literal integer that matches the `-v{n}` of the folder (1 without it), and `name` a literal text that matches the rest; the file is named after its folder, which ps/folder cannot check with a version | custom: `jsisques/integration-event-contract` |
@@ -122,7 +122,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | CTX-3 | Imports between folders, own context or `shared`; no other context, also with `import type`; `core` only imports `core`; a spec or a story also imports its own main file | ps/independent-modules |
 | CTX-4 | Spec, or spec and story, next to each main file, chosen by its folder and extension | ps/folder (required siblings) |
 | CTX-5 | Main file suffix per folder, and one export named after the file, besides types and interfaces; specs, stories, `.astro` files and the main files of `api/` are not checked | ps/folder, ps/composition |
-| CTX-6 | `api/{technology}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`); one GraphQL document per file, named after it; only the main files of `api/` import documents | ps/folder, ps/composition, ps/independent-modules |
+| CTX-6 | `api/{technology}` closed list (`graphql`, `rest`, `grpc-web`, `websocket`, `trpc`); one GraphQL document per file, named after it; only the main files of `api/` import documents | ps/folder, ps/composition, ps/independent-modules |
 | CTX-6 | No `gql` outside `api/graphql/{queries,mutations,fragments}/` | custom: `jsisques/no-inline-graphql` |
 | DDD-32 | No `../` in imports and exports inside `src/` | custom: `jsisques/no-parent-imports` |
 
@@ -194,5 +194,5 @@ Consequences:
 - DDD-18's "the write side never depends on the query bus" cannot be expressed with `independent-modules` (the bus is a named import from a package); `nestjs` covers it with `no-restricted-imports`.
 - Every `ps/*` row now has fixture tests, including DDD-20 DTO names and the DDD-21 closed lists. A project with a single context omits `infrastructure/contexts/` entirely.
 - DDD-20: the plugin cannot tie a DTO file name to its folder name minus `-request` / `-response`; both are checked against the same `{entity}[-{action}]-{protocol}` pattern instead.
-- Assumptions made in implementation, not fixed by a decision: persistence kind folders are `entities/`, `mappers/` and `repositories/` (gardenia-api baseline); single-kind categories (messaging, cache, storage, mail, `apis/{provider}`, `infrastructure/contexts/{target}`, `transport/cli`) hold artifact folders directly; other transport kinds use kind folders (`controllers/`, `resolvers/`, `enums/`, `registries/`, `tools/`, `schemas/`, `consumers/`, `jobs/`); `websocket` and `sse` only allow `mappers/` until their kinds are decided; constants folders are allowed in every layer, and only under `transport/shared/` in transport.
+- Assumptions made in implementation, not fixed by a decision: persistence kind folders are `entities/`, `mappers/` and `repositories/` (gardenia-api baseline); single-kind categories (messaging, cache, storage, mail, `apis/{provider}`, `infrastructure/contexts/{target}`, `transport/cli`) hold artifact folders directly; other transport kinds use kind folders (`controllers/`, `resolvers/`, `routers/`, `enums/`, `registries/`, `tools/`, `schemas/`, `consumers/`, `jobs/`); `websocket` and `sse` only allow `mappers/` until their kinds are decided; constants folders are allowed in every layer, and only under `transport/shared/` in transport.
 - Severity follows the `severity` option (issue #28): each of our own rules ships as `error` by default and can be downgraded to `warn` per project; upstream presets keep their severities.

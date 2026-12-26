@@ -273,7 +273,7 @@ export class NoteCreatedEvent {
     const tool = 'transport/mcp/tools/note-find/note-find.tool';
     expect(await lint(`${tool}.ts`, 'export class NoteFindTool {\n  readonly name = "note-find";\n}\n')).toEqual([['jsisques/mcp-tool-serialize-result', 1]]);
     expect(await lint(`${tool}.spec.ts`, 'export class NoteFindTool {}\n')).toEqual([]);
-    for (const protocol of ['rest', 'graphql', 'mcp']) {
+    for (const protocol of ['rest', 'graphql', 'mcp', 'trpc']) {
       const mapper = `transport/${protocol}/mappers/note-${protocol}/note-${protocol}.mapper.ts`;
       expect(await lint(mapper, LEAKING_MAPPER)).toEqual([['jsisques/mapper-writes-each-field', 1]]);
     }
