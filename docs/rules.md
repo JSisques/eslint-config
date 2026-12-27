@@ -111,6 +111,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | NEST-1 | Command handlers: `@CommandHandler` + `ICommandHandler`; query handlers: `@QueryHandler` + `IQueryHandler<Q, PaginatedResult<...>>`, or `IQueryHandler<Q>` when it comes from ddd-kit | custom: `jsisques/cqrs-handler-wiring` |
 | NEST-2 | No `@nestjs/*` in `domain` | config: `no-restricted-imports` (files override) |
 | NEST-3 | Routes of `transport/rest/controllers/**/*.controller.ts` declare a `*RestResponseDto`, an array of it, `void` or `StreamableFile`, alone or inside `Promise` or `Observable` | custom: `jsisques/transport-response-dto` |
+| NEST-4 | In `src/**/*.module.ts`, `imports`, `controllers`, `providers` and `exports` of `@Module` only have spreads of constants of the same file, not exported, declared with an array and with a name of the closed list | custom: `jsisques/module-constants` |
 | DDD-22 | Re-exports `ddd()` preconfigured with `drivingLayer: 'transport'` | factory |
 
 ## contexts (exported by `react`, `nextjs` and `astro`)

@@ -19,6 +19,7 @@ import { integrationEventContract } from './integration-event-contract.js';
 import { mapperWritesEachField } from './mapper-writes-each-field.js';
 import { mcpToolName } from './mcp-tool-name.js';
 import { mcpToolSerializeResult } from './mcp-tool-serialize-result.js';
+import { moduleConstants } from './module-constants.js';
 import { namedExport } from './named-export.js';
 import { noInjectedBuilder } from './no-injected-builder.js';
 import { noInlineGraphql } from './no-inline-graphql.js';
@@ -54,6 +55,7 @@ export const jsisquesPlugin: ESLint.Plugin = {
     'mapper-writes-each-field': mapperWritesEachField,
     'mcp-tool-name': mcpToolName,
     'mcp-tool-serialize-result': mcpToolSerializeResult,
+    'module-constants': moduleConstants,
     'named-export': namedExport,
     'no-injected-builder': noInjectedBuilder,
     'no-inline-graphql': noInlineGraphql,

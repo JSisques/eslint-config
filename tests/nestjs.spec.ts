@@ -106,6 +106,39 @@ export class PlantFindByIdHandler implements IQueryHandler<PlantFindByIdQuery, P
     });
   });
 
+  describe('NEST-4: a module declares its groups as constants', () => {
+    const RULE = 'jsisques/module-constants';
+    const code = "import { Module } from '@nestjs/common';\n@Module({ providers: [Note] })\nexport class NotesModule {}\n";
+
+    it.each([
+      'src/app.module.ts',
+      'src/contexts/contexts.module.ts',
+      'src/contexts/notes/notes.module.ts',
+      'src/core/buses/buses.module.ts',
+      'src/shared/shared.module.ts',
+    ])('checks %s', async (file) => {
+      expect(await ids(file, code, [RULE])).toEqual([[RULE, 2]]);
+      expect(await ids(file, code, [RULE], { severity: 'warn' })).toEqual([[RULE, 1]]);
+    });
+
+    it('does not check other files', async () => {
+      expect(await ids('src/contexts/notes/notes.ts', code, [RULE])).toEqual([]);
+    });
+
+    it('takes the constants of the file together with ddd()', async () => {
+      const grouped = `import { Module } from '@nestjs/common';
+const COMMAND_HANDLERS = [String];
+const INFRASTRUCTURE_ENTITIES = [Number];
+const INFRASTRUCTURE_MODULES = [Reflect.ownKeys(INFRASTRUCTURE_ENTITIES)];
+@Module({ imports: [...INFRASTRUCTURE_MODULES], providers: [...COMMAND_HANDLERS] })
+export class PlantsModule {}
+`;
+      // The folder structure writes a cache file in the root, which other specs share.
+      const config = [...nestjs(), ...ddd({ root: ROOT }), { rules: { 'project-structure/folder-structure': 'off' as const } }];
+      expect(await lintText(config, grouped, 'src/contexts/plants/plants.module.ts', ROOT)).toEqual([]);
+    });
+  });
+
   describe('severity option', () => {
     it('downgrades our own rules to warnings with severity warn', async () => {
       const code = 'export class PlantCreateHandler {\n  async execute(): Promise<void> {}\n}\n';
