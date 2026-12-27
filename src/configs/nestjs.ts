@@ -56,6 +56,12 @@ export const nestjs = (options: ISeverityOptions = {}): Linter.Config[] => {
       rules: { 'jsisques/transport-response-dto': severity },
     },
     {
+      name: '@jsisques/nestjs/modules',
+      files: ['src/**/*.module.ts'],
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/module-constants': severity },
+    },
+    {
       // Also keeps `@Injectable()` off builders and their factories, which live in domain.
       name: '@jsisques/nestjs/framework-free-domain',
       files: DOMAIN_FILES,
