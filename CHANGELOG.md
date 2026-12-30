@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.0](https://github.com/JSisques/eslint-config/compare/v4.0.0...v4.1.0) (2026-12-30)
+
+
+### Features
+
+* **ddd:** allow local variables in the constructor of a command ([#112](https://github.com/JSisques/eslint-config/issues/112)) ([6678daf](https://github.com/JSisques/eslint-config/commit/6678dafd48477a978cf7b372e07fe1b555ebccab))
+
 ## [4.0.0](https://github.com/JSisques/eslint-config/compare/v3.3.0...v4.0.0) (2026-12-27)
 
 
