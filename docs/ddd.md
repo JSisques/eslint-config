@@ -188,7 +188,7 @@ A missing file is an error. Tests are mandatory, not optional.
   | Several | a props interface | `new DimensionsValueObject({ width: 1, height: 2, depth: 3 })` |
 
 - A props interface with exactly one member is an error in a value object, so both forms never live together. An imported interface, or one that extends another, cannot be counted by reading the file and is not reported.
-- The exception is only for value objects. Aggregates, events, exceptions, view models, commands and queries keep the props object even with a single property: they gain properties over time, and a positional parameter would break every caller.
+- The exception is only for value objects. Aggregates, exceptions, view models, commands and queries keep the props object even with a single property: they gain properties over time, and a positional parameter would break every caller.
 - Every command has an input, an interface or a type (DDD-6), for its constructor props. The `I` prefix applies (from the initial summary: input interfaces are prefixed with `I`).
 - Dependency-injection constructors are exempt: classes whose constructor receives collaborators (handlers, services, adapters, ...) keep one parameter per dependency.
 - Which kinds use props and which use injection is fixed per kind in DDD-9, so the rule never guesses.
@@ -205,7 +205,7 @@ Spec requirement (DDD-7) and constructor style (DDD-8) are fixed per kind folder
 | domain | builder | Yes | none |
 | domain | builder factory | No | none |
 | domain | enum | No | — |
-| domain | event | No | props |
+| domain | event | No | none (DDD-36) |
 | domain | exception | No | props |
 | domain | interface | No | — |
 | domain | primitives | No | — |
@@ -307,6 +307,7 @@ Notes:
 ### DDD-11. Domain never reads the clock
 
 - In `domain`, `Date.now()` and `new Date()` with no arguments are forbidden. The current time is passed in explicitly (for example `viewModel.needsWatering(now)`).
+- The time of an event comes from ddd-kit, which fills it in when the aggregate records it (DDD-36). A date of the model or of a rule is still passed in.
 - `new Date(value)` with an argument stays allowed: it parses a value, it does not read the clock.
 - Reason: specs stay deterministic without relying on Jest fake timers, which no lint rule can verify.
 - Decided 2026-11-28.
@@ -609,7 +610,7 @@ export class NoteBuilderFactory implements INoteBuilderFactory {
 Only the builder constructs an aggregate (issue #66):
 
 - `new` on an aggregate is an error outside `*.builder.ts`: in handlers, services, mappers, repositories and the aggregate itself (`new this()` too). Specs follow the same rule.
-- A handler builds the aggregate with the builder and then calls its `create()`, an instance method that only records the creation event. A persistence mapper uses the same builder and does not call `create()`, so loading a stored aggregate records no event.
+- A handler builds the aggregate with the builder and then calls its `create()`, an instance method that only records the creation event (DDD-33). A persistence mapper uses the same builder and does not call `create()`, so loading a stored aggregate records no event.
 - Event sourcing has no exception: the `create` callback of ddd-kit's `EventSourcedRepository` is a plain function from an id to an empty aggregate, so it can use the builder: `create: (id) => builders.create().withId(id).build()`. That builder lists only the id in `requiredFields()`; the events supply the rest.
 - The aggregate is recognised by its import (a module ending in `.aggregate`, with or without extension), not by its class name, so the rule does not depend on DDD-37.
 - Not detected: an aggregate re-exported by a module that does not end in `.aggregate`, or used through a namespace import (`new notes.Note()`).
@@ -725,7 +726,7 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 ### DDD-33. Aggregates have no static methods
 
 - An aggregate has no static methods, getters or setters, and no static property holding a function. A `static create()` would be a second way to build it, next to its builder (DDD-26).
-- Creation is an instance method, `create(): void`, that records the creation event.
+- Creation is an instance method, `create(): void`, that records the creation event: `this.record(NoteCreatedEvent, this.toPrimitives())` (DDD-36).
 - Static properties that hold data are allowed (`static readonly MAX_TAGS = 10`).
 - It does not apply to value objects: `ListingIdValueObject.generate()` stays valid.
 - Decided 2026-12-24 (issue #66).
@@ -801,53 +802,32 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - `note-created.event.ts` exports `NoteCreatedEvent`, and no other class. An abstract event follows the same rule. Interfaces, types and any other declaration of the file stay allowed, except exported literal constants (DDD-15).
 - The class declares `static readonly EVENT_NAME` with a literal text in `UPPER_SNAKE_CASE`: the stable name used to store and route the event. TypeScript cannot require a static member in a subclass, so a forgotten one is not found when compiling. An abstract event does not need it.
 - `EVENT_NAME` does not have to match the name of the class. It is stored with the events, so a class that is renamed keeps the old value.
-- The data of an event is in `data`, its only instance property: `readonly`, with a written type. A log, an audit or an event store can then read any event without knowing which one it is.
-- An event with no data of its own has no instance property: its metadata already says which aggregate it is about.
+- An event extends `DomainEvent<TData>` of ddd-kit, and has no constructor and no instance property. `DomainEvent` declares `data`, so a log, an audit or an event store can read any event without knowing which one it is.
+- The type of the data is written: `extends DomainEvent` alone is an error. An event with no data of its own extends `DomainEvent<undefined>`: its envelope already says which aggregate it is about.
 - The data is plain: an event imports no value object. It is the opposite of a command (DDD-35): a command stays inside the context, and an event is stored and read later.
-- The event builds its own metadata, and the aggregate says who it is: it passes `{Class}.name` as `aggregateType`, and the event writes `props.aggregateType`.
+- The aggregate records the class of the event and its data. The kit builds the event and fills in its envelope: the id, the class name and the next version of the aggregate, and the time.
 
   ```ts
-  // domain/events/note-created/note-created.event.ts
-  export class NoteCreatedEvent extends DomainEvent {
-    static readonly EVENT_NAME = 'NOTE_CREATED';
-
-    readonly data: INotePrimitives;
-
-    constructor(props: INoteCreatedEventProps) {
-      super(
-        generateEventMetadata({
-          aggregateId: props.data.id,
-          aggregateType: props.aggregateType,
-          aggregateVersion: props.aggregateVersion,
-          occurredAt: props.occurredAt,
-        }),
-      );
-      this.data = props.data;
-    }
+  // domain/events/note-updated/note-updated.event.ts
+  export class NoteUpdatedEvent extends DomainEvent<INotePrimitives> {
+    static readonly EVENT_NAME = 'NOTE_UPDATED';
   }
 
   // domain/aggregates/note/note.aggregate.ts
-  create(): void {
-    this.record(
-      new NoteCreatedEvent({
-        aggregateType: NoteAggregate.name,
-        aggregateVersion: this.version + 1,
-        occurredAt: this.createdAt.value,
-        data: this.toPrimitives(),
-      }),
-    );
-  }
+  this.record(NoteUpdatedEvent, this.toPrimitives());
+  this.record(NoteArchivedEvent); // extends DomainEvent<undefined>
   ```
 
-- `{Class}.name` is the only accepted form in an aggregate: a text, a constant, another class or `this.constructor.name` is an error.
-- `.name` is read at run time, with two consequences:
-  - Renaming the class changes the value of the new events, and the stored ones keep the old one. If something filters by `aggregateType`, the rename needs a migration.
+- It needs ddd-kit 0.10.0 or later. With an older one, these events do not compile.
+- The kit reads the name of the aggregate class at run time, with two consequences:
+  - Renaming the class changes the `aggregateType` of the new events, and the stored ones keep the old one. If something filters by `aggregateType`, the rename needs a migration.
   - A bundler that minifies class names breaks it. A server compiled with `tsc` is not affected; one that is bundled must keep the names (`keepNames` in esbuild, `keep_classnames` in terser).
-- Specs are not checked: a test should write the expected text.
+- Specs are not checked.
+- Not checked: the type arguments of an event that extends another class of the project.
 - It does not apply to integration events, which have their own envelope in ddd-kit and their own contract (DDD-38).
-- Rejected: importing the aggregate in the event to read its name (both files would import each other), and a fixed text in a constant (it repeats the name of the class and can be wrong).
+- Rejected: accepting also the old shape, where the event built its own metadata. It does not compile with the new kit.
 - Not checked: two events with the same `EVENT_NAME`. It needs to read several files, and a rule of ESLint reads one.
-- Decided 2026-12-24 (issue #74). The name of the class and `EVENT_NAME` were added in issue #90.
+- Decided 2026-12-24 (issue #74). The name of the class and `EVENT_NAME` were added in issue #90. Events without a constructor, built by `record`: issue #115.
 
 ### DDD-37. The aggregate class is `{Name}Aggregate`
 

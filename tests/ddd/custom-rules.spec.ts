@@ -27,15 +27,14 @@ describe('ddd custom rules wiring', () => {
 
   it.each([
     'src/contexts/plants/domain/aggregates/plant/plant.aggregate.ts',
-    'src/shared/domain/events/tenant-created/tenant-created.event.ts',
+    'src/shared/domain/aggregates/tenant/tenant.aggregate.ts',
     'src/contexts/plants/domain/exceptions/plant-not-found/plant-not-found.exception.ts',
     'src/contexts/plants/domain/view-models/plant/plant.view-model.ts',
     'src/contexts/plants/application/commands/plant-create/plant-create.command.ts',
     'src/contexts/plants/application/queries/plant-find-by-id/plant-find-by-id.query.ts',
   ])('DDD-8 errors on constructors without a props object in %s', async (file) => {
     for (const params of ['a: string, b: string', 'value: string']) {
-      const eventName = file.endsWith('.event.ts') ? "  static readonly EVENT_NAME = 'THING';\n" : '';
-      const code = `export class Thing {\n${eventName}  constructor(${params}) {}\n}\n`;
+      const code = `export class Thing {\n  constructor(${params}) {}\n}\n`;
       const messages = await customMessages(file, code);
       expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([
         ['jsisques/props-constructor', 2],
@@ -210,14 +209,23 @@ describe('ddd custom rules wiring', () => {
   });
 
   const BAD_EVENT = `import type { NoteTitleValueObject } from './note-title.vo';
-export class NoteCreatedEvent {
+export class NoteCreatedEvent extends DomainEvent {
   readonly note: NoteTitleValueObject;
-  metadata = () => ({ aggregateType: 'Note' });
+  constructor() {
+    super();
+  }
 }
 `;
-  const TYPED_AGGREGATE = "export class NoteAggregate {\n  create(): object {\n    return { aggregateType: 'Note' };\n  }\n}\n";
+  const EVENT = `import { DomainEvent } from '@jsisques/ddd-kit/domain';
 
-  it.each(['src/contexts/notes', 'src/shared', 'src'])('DDD-36 applies to events and aggregates in %s', async (base) => {
+import type { INotePrimitives } from '@/contexts/notes/domain/primitives/note/note.primitives';
+
+export class NoteCreatedEvent extends DomainEvent<INotePrimitives> {
+  static readonly EVENT_NAME = 'NOTE_CREATED';
+}
+`;
+
+  it.each(['src/contexts/notes', 'src/shared', 'src'])('DDD-36 applies to events in %s', async (base) => {
     const config = ddd({ layout: base === 'src' ? 'library' : 'application', drivingLayer: 'transport', root: ROOT, severity: 'warn' });
     const lint = async (file: string, code: string) =>
       (await lintText(config, code, `${base}/${file}`, ROOT))
@@ -225,24 +233,17 @@ export class NoteCreatedEvent {
         .map((message) => [message.ruleId, message.severity]);
     for (const folder of ['note-created', 'field-changed/note-created']) {
       const file = `domain/events/${folder}/note-created.event`;
+      // No `props-constructor`: it would ask for a constructor that DDD-36 forbids.
       expect(await lint(`${file}.ts`, BAD_EVENT)).toEqual([
         ['jsisques/event-plain-data', 1],
         ['jsisques/event-name', 1],
         ['jsisques/event-data', 1],
         ['jsisques/event-data', 1],
-        ['jsisques/aggregate-type-from-class', 1],
+        ['jsisques/event-data', 1],
       ]);
       expect(await lint(`${file}.spec.ts`, BAD_EVENT)).toEqual([]);
     }
-    const aggregate = 'domain/aggregates/note/note.aggregate';
-    expect(await lint(`${aggregate}.ts`, TYPED_AGGREGATE)).toEqual([['jsisques/aggregate-type-from-class', 1]]);
-    for (const file of [
-      `${aggregate}.spec.ts`,
-      'infrastructure/persistence/typeorm/mappers/note-typeorm/note-typeorm.mapper.ts',
-      'transport/rest/controllers/note/note.controller.ts',
-    ]) {
-      expect(await lint(file, TYPED_AGGREGATE)).toEqual([]);
-    }
+    expect(await lint('domain/events/note-created/note-created.event.ts', EVENT)).toEqual([]);
   });
 
   const TOOL = 'transport/mcp/tools/note-create/note-create.tool.ts';

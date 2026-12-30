@@ -8,6 +8,7 @@ import { lintText } from '../helpers/lint.js';
 const ROOT = fileURLToPath(new URL('../fixtures/ddd/contents/', import.meta.url));
 const RULE = 'no-restricted-syntax';
 const DOMAIN = 'src/contexts/plants/domain/view-models/plant/plant.view-model.ts';
+const AGGREGATE = 'src/contexts/plants/domain/aggregates/plant/plant.aggregate.ts';
 const SHARED_DOMAIN = 'src/shared/domain/value-objects/tenant-id/tenant-id.vo.ts';
 const APPLICATION = 'src/contexts/plants/application/services/write/plant-water/plant-water.service.ts';
 
@@ -20,6 +21,7 @@ describe('domain never reads the clock (DDD-11)', () => {
   it.each([
     ['Date.now()', DOMAIN, 'export class PlantViewModel {\n  at = Date.now();\n}\n'],
     ['new Date() without arguments', DOMAIN, 'export class PlantViewModel {\n  at = new Date();\n}\n'],
+    ['new Date() in an aggregate', AGGREGATE, 'export class PlantAggregate {\n  water(): void {\n    this.record(PlantWateredEvent, { at: new Date() });\n  }\n}\n'],
     ['new Date() in the shared kernel domain', SHARED_DOMAIN, 'export class TenantIdValueObject {\n  at = new Date();\n}\n'],
   ])('errors on %s', async (_case, file, code) => {
     const messages = await lint(file, code);

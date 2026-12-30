@@ -1,26 +1,37 @@
 import { eventData } from '../../src/rules/event-data.js';
 import { ruleTester } from './setup.js';
 
-const event = (members: string) => `export class NoteCreatedEvent extends DomainEvent { ${members} }`;
+const event = (members: string) => `export class NoteUpdatedEvent extends DomainEvent<INotePrimitives> { ${members} }`;
+const NAME = 'static readonly EVENT_NAME = "NOTE_UPDATED";';
 
 ruleTester.run('event-data (DDD-36)', eventData, {
   valid: [
-    event(''),
-    event('static readonly EVENT_NAME = "NOTE_CREATED";'),
-    event('static readonly EVENT_NAME = "NOTE_CREATED"; readonly data: INotePrimitives;'),
-    event('readonly data: INotePrimitives; constructor(props: INoteCreatedEventProps) { super(); this.data = props.data; }'),
+    event(NAME),
+    `export class NoteArchivedEvent extends DomainEvent<undefined> { ${NAME} }`,
+    'export abstract class NoteChangedEvent<TData> extends DomainEvent<TData> {}',
+    `export class NoteUpdatedEvent extends NoteChangedEvent { ${NAME} }`,
   ],
   invalid: [
-    { code: event('readonly note: INotePrimitives;'), errors: [{ messageId: 'name', data: { name: 'note' } }] },
+    ...['constructor() { super(); }', 'constructor(props: INoteUpdatedEventProps) { super(props); }'].map((member) => ({
+      code: event(member),
+      errors: [{ messageId: 'constructor' as const }],
+    })),
+    { code: event('constructor(readonly note: INote) { super(); }'), errors: [{ messageId: 'constructor' }] },
+    { code: event('readonly data: INotePrimitives;'), errors: [{ messageId: 'property', data: { name: 'data' } }] },
+    { code: event('declare readonly data: INotePrimitives;'), errors: [{ messageId: 'property', data: { name: 'data' } }] },
+    { code: event('readonly #note = {};'), errors: [{ messageId: 'property', data: { name: '#note' } }] },
     {
-      code: event('readonly data: INotePrimitives; readonly title: string;'),
-      errors: [{ messageId: 'name', data: { name: 'title' } }],
+      code: event('readonly note: INote; readonly title: string;'),
+      errors: [
+        { messageId: 'property', data: { name: 'note' } },
+        { messageId: 'property', data: { name: 'title' } },
+      ],
     },
-    { code: event('readonly note: INote; readonly title: string;'), errors: [{ messageId: 'name' }, { messageId: 'name' }] },
-    { code: event('readonly #data: INotePrimitives;'), errors: [{ messageId: 'name', data: { name: '#data' } }] },
-    { code: event('data: INotePrimitives;'), errors: [{ messageId: 'declaration' }] },
-    { code: event('readonly data = {};'), errors: [{ messageId: 'declaration' }] },
-    { code: event('constructor(readonly note: INote) { super(); }'), errors: [{ messageId: 'parameter' }] },
-    { code: event('constructor(readonly data: INote) { super(); }'), errors: [{ messageId: 'parameter' }] },
+    {
+      code: 'export abstract class NoteChangedEvent extends DomainEvent<unknown> { abstract readonly note: INote; }',
+      errors: [{ messageId: 'property', data: { name: 'note' } }],
+    },
+    { code: `export class NoteUpdatedEvent extends DomainEvent { ${NAME} }`, errors: [{ messageId: 'type' }] },
+    { code: 'export abstract class NoteChangedEvent extends DomainEvent {}', errors: [{ messageId: 'type' }] },
   ],
 });

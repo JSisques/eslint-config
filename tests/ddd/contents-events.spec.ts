@@ -21,17 +21,17 @@ const lint = async (base: string, code: string, file: string, severity: 'error' 
 describe.each(['src/contexts/notes', 'src/shared', 'src'])('name of the domain event class in %s (DDD-36)', (base) => {
   describe.each(FILES)('%s', (file) => {
     it.each([
-      "export class NoteCreatedEvent extends DomainEvent {\n  static readonly EVENT_NAME = 'MEMO_ADDED';\n}\n",
-      'export abstract class NoteCreatedEvent extends DomainEvent {}\n',
+      "export class NoteCreatedEvent extends DomainEvent<INotePrimitives> {\n  static readonly EVENT_NAME = 'MEMO_ADDED';\n}\n",
+      'export abstract class NoteCreatedEvent extends DomainEvent<INotePrimitives> {}\n',
       'export interface INoteCreatedEventProps {\n  data: string;\n}\nexport class NoteCreatedEvent {\n  constructor(props: INoteCreatedEventProps) {}\n}\n',
     ])('accepts %j', async (code) => {
       expect(await lint(base, code, file)).toEqual([]);
     });
 
     it.each([
-      'export class Foo extends DomainEvent {}\n',
-      'export class NoteCreated extends DomainEvent {}\n',
-      'export abstract class Foo extends DomainEvent {}\n',
+      'export class Foo extends DomainEvent<INotePrimitives> {}\n',
+      'export class NoteCreated extends DomainEvent<INotePrimitives> {}\n',
+      'export abstract class Foo extends DomainEvent<INotePrimitives> {}\n',
       'class Foo {}\nexport { Foo };\n',
     ])('errors on %j', async (code) => {
       expect(await lint(base, code, file)).toEqual([2]);
