@@ -83,10 +83,11 @@ Outside contexts: `src/core/`, `src/shared/`, `src/support/`, `src/database/`.
 ### DDD-17. Shape of commands, queries and handlers
 
 - `{name}.command.ts` / `{name}.query.ts` export one class `{Name}Command` / `{Name}Query` holding data only: no methods besides the constructor. The fields of a command are value objects (DDD-35).
+- The constructor of a command may declare local variables, with any name, because it converts the input (DDD-35). The one of a query may not: it converts nothing.
 - `{name}.handler.ts` exports one class `{Name}Handler` with an `execute` method.
 - The methods of a handler may declare local variables, with any name. At file level there is only the class: no second class and no constant.
 - Required files: DDD-6 (commands) and DDD-6b (queries). Imports: DDD-14.
-- Decided 2026-11-28 (was proposal P1).
+- Decided 2026-11-28 (was proposal P1). Revised 2026-12-30 (issue #111): local variables in the constructor of a command.
 
 ### DDD-1. Value object suffix is `.vo.ts`
 
@@ -760,6 +761,20 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
       this.title = new NoteTitleValueObject(input.title);
       this.pinned = new NotePinnedValueObject(input.pinned);
     }
+  }
+  ```
+
+- With `convertFields` of ddd-kit, the error says which fields of the input are wrong. Its result may be in a local variable (DDD-17):
+
+  ```ts
+  constructor(input: ICreateNoteInput) {
+    super();
+    const fields = convertFields(input, {
+      title: (title) => new NoteTitleValueObject(title),
+      pinned: (pinned) => new NotePinnedValueObject(pinned),
+    });
+    this.title = fields.title;
+    this.pinned = fields.pinned;
   }
   ```
 
