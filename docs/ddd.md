@@ -154,8 +154,8 @@ Outside contexts: `src/core/`, `src/shared/`, `src/support/`, `src/database/`.
 A missing file is an error. Tests are mandatory, not optional.
 
 - `{name}.command.ts`, `{name}.input.ts` and `{name}.result.ts` need no spec: they hold data only. The constructor of the command also converts the input to value objects (DDD-35), but it has no branches: the rules of each value object are tested in its own spec, and the conversion in the spec of the handler.
-- `{name}.input.ts` exports only one interface, `I{Name}Input` (for example `IPlantCreateInput`), the props of the command constructor (DDD-8). It has no `Command` suffix: the folder already says it is a command.
-- `{name}.command.ts` exports only one class; the input interface never lives inside it.
+- `{name}.input.ts` exports only one interface or type, `I{Name}Input` (for example `IPlantCreateInput`), the props of the command constructor (DDD-8). It has no `Command` suffix: the folder already says it is a command.
+- `{name}.command.ts` exports only one class; the input never lives inside it.
 - Decided 2026-11-28.
 
 ### DDD-6b. Required files in a query folder
@@ -163,7 +163,7 @@ A missing file is an error. Tests are mandatory, not optional.
 `queries/{name}/` must contain all of:
 
 - `{name}.query.ts` — one class `{Name}Query`, data only, constructor receives `I{Name}Input`.
-- `{name}.input.ts` — one interface `I{Name}Input`.
+- `{name}.input.ts` — one interface or type `I{Name}Input`, as in a command.
 - `{name}.handler.ts` — one class `{Name}Handler`, returns `PaginatedResult<...>` (DDD-5).
 - `{name}.handler.spec.ts`
 
@@ -189,10 +189,10 @@ A missing file is an error. Tests are mandatory, not optional.
 
 - A props interface with exactly one member is an error in a value object, so both forms never live together. An imported interface, or one that extends another, cannot be counted by reading the file and is not reported.
 - The exception is only for value objects. Aggregates, events, exceptions, view models, commands and queries keep the props object even with a single property: they gain properties over time, and a positional parameter would break every caller.
-- Every command has an input interface for its constructor props. The `I` prefix applies (from the initial summary: input interfaces are prefixed with `I`).
+- Every command has an input, an interface or a type (DDD-6), for its constructor props. The `I` prefix applies (from the initial summary: input interfaces are prefixed with `I`).
 - Dependency-injection constructors are exempt: classes whose constructor receives collaborators (handlers, services, adapters, ...) keep one parameter per dependency.
 - Which kinds use props and which use injection is fixed per kind in DDD-9, so the rule never guesses.
-- Command input interface: `commands/{name}/{name}.input.ts`, see DDD-6.
+- Command input: `commands/{name}/{name}.input.ts`, see DDD-6.
 - Decided 2026-11-28; revised for issue #69 (value objects of a single value).
 
 ### DDD-9. Per-kind table
@@ -322,6 +322,7 @@ Notes:
   - `type Status = 'active' | 'archived';`
   - `type ReadonlyPlant = Readonly<IPlant>;`
 - Exception: a repository, a port or a builder factory is a contract that is injected, so it keeps the `I` also when it is written as an alias: `type IPlantReadRepository = IReadRepository<...>` (DDD-40), `type INoteBuilderFactory = IBuilderFactory<NoteBuilder>` (DDD-26).
+- The input of a command or a query keeps the `I` too when it is a type: `type INoteDeleteInput = Pick<INotePrimitives, 'id'>` (DDD-6).
 - Decided 2026-11-28.
 
 ### DDD-14. Layer import matrix
@@ -783,6 +784,15 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 - The rule reads the written type, so every field needs one. A value object is a type imported from a `.vo` module or from a package: a shared kernel can export value objects under any name, so types of packages are not checked further.
 - Fields inherited from `Command` are not checked. A parameter property of the constructor is a field like the others.
 - The input imports no value object. Otherwise each transport would repeat the conversion.
+- The input may be a type derived from the primitives of the aggregate, so its fields are not written twice (issue #116):
+
+  ```ts
+  // note-update.input.ts
+  export type INoteUpdateInput = Pick<INotePrimitives, 'id'> & Partial<Pick<INotePrimitives, 'title' | 'content'>>;
+  ```
+
+- Derive it from the primitives and not from `INoteProps`, whose fields are value objects. Not checked: the rule reads one file and only sees what it imports.
+- An interface is still valid, for an input with fields that the aggregate does not have, such as a file or a confirmation.
 - It does not apply to queries: many carry a `Criteria`, which is not a value object.
 - Decided 2026-12-24 (issue #70).
 

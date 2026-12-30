@@ -35,19 +35,23 @@ function dataClass(bases: string[], kind: 'commands' | 'queries', suffix: string
   };
 }
 
-/** One interface `I{Name}Input` / `I{Name}Result` and nothing else (DDD-4, DDD-6). */
-function singleInterface(
+/**
+ * One `I{Name}Input` / `I{Name}Result` and nothing else (DDD-4, DDD-6). An input may also be a type,
+ * so it can be derived from the primitives of the aggregate (DDD-35).
+ */
+function singleShape(
   bases: string[],
   kind: 'commands' | '{commands,queries}',
   suffix: string,
   typeName: string,
+  selector: ('interface' | 'type')[],
 ): FileRules {
   return {
     filePattern: useCaseFile(bases, kind, suffix),
     allowOnlySpecifiedSelectors: true,
-    rootSelectorsLimits: [{ selector: 'interface', limit: 1 }],
+    rootSelectorsLimits: [{ selector, limit: 1 }],
     rules: [
-      { selector: 'interface', scope: 'fileExport', format: `I{FileName}${typeName}`, filenamePartsToRemove: `.${suffix}` },
+      { selector, scope: 'fileExport', format: `I{FileName}${typeName}`, filenamePartsToRemove: `.${suffix}` },
     ],
   };
 }
@@ -285,8 +289,8 @@ export function fileComposition(options: IResolvedDddOptions): FileCompositionCo
     filesRules: [
       dataClass(bases, 'commands', 'command', 'Command'),
       dataClass(bases, 'queries', 'query', 'Query'),
-      singleInterface(bases, '{commands,queries}', 'input', 'Input'),
-      singleInterface(bases, 'commands', 'result', 'Result'),
+      singleShape(bases, '{commands,queries}', 'input', 'Input', ['interface', 'type']),
+      singleShape(bases, 'commands', 'result', 'Result', ['interface']),
       handlerFile(bases),
       namedClassFile(domainFile(bases, 'aggregates', 'aggregate'), 'aggregate', 'Aggregate'),
       namedClassFile(domainFile(bases, 'value-objects', 'vo'), 'vo', 'ValueObject'),
