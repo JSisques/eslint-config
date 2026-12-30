@@ -140,7 +140,7 @@ describe('library layout imports (DDD-14)', () => {
 
 describe('library layout content rules', () => {
   it.each([
-    ['src/domain/events/locale-changed/locale-changed.event.ts', 'jsisques/props-constructor'],
+    ['src/domain/aggregates/locale/locale.aggregate.ts', 'jsisques/props-constructor'],
     ['src/domain/value-objects/locale/locale.vo.ts', 'jsisques/value-object-constructor'],
   ])('DDD-8 checks constructors in %s', async (file, rule) => {
     const messages = await lint(

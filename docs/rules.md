@@ -75,11 +75,10 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-34 | Concrete exported classes of `domain/value-objects/**/*.vo.ts` that extend another declare `declare protected readonly brand: typeof {Name}` | custom: `jsisques/value-object-brand` |
 | DDD-35 | Each field of a `*.command.ts` has a written type made of value objects: types imported from a `.vo` module or from a package, alone, in arrays or in unions with `null` or `undefined` | custom: `jsisques/command-value-objects` |
 | DDD-35 | The `*.input.ts` of a command imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/command-input-plain-values` |
-| DDD-36 | The only instance property of a `domain/events/**/*.event.ts` is `data`, `readonly` and with a written type; no parameter properties | custom: `jsisques/event-data` |
+| DDD-36 | A class of `domain/events/**/*.event.ts` has no constructor and no instance property, and writes the type of its data when it extends `DomainEvent` | custom: `jsisques/event-data` |
 | DDD-36 | The exported class of `domain/events/**/*.event.ts` is `{Name}Event`, named after the file | ps/composition |
 | DDD-36 | The exported class of a `*.event.ts`, unless it is abstract, declares `static readonly EVENT_NAME` with a literal text in `UPPER_SNAKE_CASE` | custom: `jsisques/event-name` |
 | DDD-36 | A `*.event.ts` imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/event-plain-data` |
-| DDD-36 | The value of an `aggregateType` property is `{Class}.name` in a `*.aggregate.ts`, with a class of that file, and `props.aggregateType` in a `*.event.ts` | custom: `jsisques/aggregate-type-from-class` |
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |
 | DDD-37 | The only interface or type declared in a `domain/aggregates/**/*.aggregate.ts` is `I{Name}Props`, named after the file; not with layout `library` | custom: `jsisques/aggregate-props-only` |
 | DDD-39 | The exported class of `domain/value-objects/**/*.vo.ts` is `{Name}ValueObject`, named after the file | ps/composition |

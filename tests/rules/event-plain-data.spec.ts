@@ -5,7 +5,7 @@ const errors = [{ messageId: 'valueObject' as const }];
 
 ruleTester.run('event-plain-data (DDD-36)', eventPlainData, {
   valid: [
-    "import { DomainEvent, generateEventMetadata } from '@jsisques/ddd-kit/domain';",
+    "import { DomainEvent } from '@jsisques/ddd-kit/domain';",
     "import type { INotePrimitives } from '@/contexts/notes/domain/primitives/note/note.primitives';",
   ],
   invalid: [

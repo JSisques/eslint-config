@@ -6,7 +6,7 @@ import { namedExportFiles, portFiles, tokenRequired } from './names.js';
 import { type IResolvedDddOptions, integrationEventFiles, layerBases } from './options.js';
 
 /** Kinds whose constructor always takes a props object, from the DDD-9 table. */
-const PROPS_DOMAIN_KINDS = ['aggregates', 'events', 'exceptions', 'view-models'];
+const PROPS_DOMAIN_KINDS = ['aggregates', 'exceptions', 'view-models'];
 
 /** `gql` is an error in every file of `src/` but the ignored ones (DDD-22, CTX-6). */
 export function noInlineGraphql(name: string, severity: Severity, ignores: string[]): Linter.Config {
@@ -179,10 +179,7 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       name: '@jsisques/ddd/aggregates',
       files: bases.map((base) => `${base}/domain/aggregates/**/*.aggregate.ts`),
       plugins: { jsisques: jsisquesPlugin },
-      rules: {
-        'jsisques/no-static-aggregate-methods': options.severity,
-        'jsisques/aggregate-type-from-class': [options.severity, { from: 'class' }],
-      },
+      rules: { 'jsisques/no-static-aggregate-methods': options.severity },
     },
     {
       name: '@jsisques/ddd/events',
@@ -192,7 +189,6 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
         'jsisques/event-data': options.severity,
         'jsisques/event-name': options.severity,
         'jsisques/event-plain-data': options.severity,
-        'jsisques/aggregate-type-from-class': [options.severity, { from: 'props' }],
       },
     },
     {
