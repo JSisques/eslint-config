@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/JSisques/eslint-config/compare/v3.3.0...v4.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **nestjs:** modules that list their classes inside `@Module`, or that use other names for their constants, get new lint errors. Move each group to a constant of the file with a name of NEST-4. `severity: 'warn'` downgrades the rule while migrating.
+
+### Features
+
+* **nestjs:** require the groups of a module as constants ([#109](https://github.com/JSisques/eslint-config/issues/109)) ([5a93bfc](https://github.com/JSisques/eslint-config/commit/5a93bfc0d77b4ca5c1978a49ba25aacb2014c180))
+
 ## [3.3.0](https://github.com/JSisques/eslint-config/compare/v3.2.0...v3.3.0) (2026-12-26)
 
 
