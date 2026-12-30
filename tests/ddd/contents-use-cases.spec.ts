@@ -161,4 +161,63 @@ export class PlantCreateCommand {
       expect(await lint(`${QUERY}.query.ts`, code)).toHaveLength(1);
     });
   });
+
+  describe('an input as an interface or a type (DDD-6, DDD-35)', () => {
+    const BASES = [
+      ['a context', 'src/contexts/plants', undefined],
+      ['the shared kernel', 'src/shared', undefined],
+      ['a library', 'src', 'library'],
+    ] as const;
+    const KINDS = BASES.flatMap(([name, base, layout]) =>
+      (['commands', 'queries'] as const).map((kind) => [kind, name, base, layout] as const),
+    );
+    const IMPORT = "import type { IPlantPrimitives } from '@/domain/primitives/plant/plant.primitives';\n";
+    const TYPE = "export type IPlantUpdateInput = Pick<IPlantPrimitives, 'id'>;\n";
+
+    const lintInput = async (kind: string, base: string, layout: 'library' | undefined, code: string) =>
+      (
+        await lintText(
+          ddd({ drivingLayer: 'transport', root: ROOT, ...(layout && { layout }) }),
+          IMPORT + code,
+          `${base}/application/${kind}/plant-update/plant-update.input.ts`,
+          ROOT,
+        )
+      )
+        .map((message) => message.ruleId)
+        .filter((rule) => rule === RULE || rule === 'jsisques/command-input-plain-values');
+
+    it.each(KINDS)('accepts one type or one interface in %s of %s', async (kind, _name, base, layout) => {
+      for (const code of [
+        TYPE,
+        "export type IPlantUpdateInput = Pick<IPlantPrimitives, 'title' | 'content'>;\n",
+        "export type IPlantUpdateInput = Pick<IPlantPrimitives, 'id'> & Partial<Pick<IPlantPrimitives, 'title' | 'content'>>;\n",
+        'export interface IPlantUpdateInput {\n  id: string;\n}\n',
+      ]) {
+        expect(await lintInput(kind, base, layout, code)).toEqual([]);
+      }
+    });
+
+    it.each(KINDS)('errors on anything else in %s of %s', async (kind, _name, base, layout) => {
+      for (const code of [
+        `${TYPE}export type IOtherInput = IPlantPrimitives;\n`,
+        `${TYPE}type Other = string;\n`,
+        `${TYPE}export interface IOtherInput { id: string }\n`,
+        `${TYPE}export interface IPlantUpdateInput { title: string }\n`,
+        TYPE.replace('IPlantUpdateInput', 'PlantUpdateInput'),
+      ]) {
+        expect(await lintInput(kind, base, layout, code)).toContain(RULE);
+      }
+    });
+
+    it.each(BASES)('errors on a type with a value object in a command of %s', async (_name, base, layout) => {
+      const code = `import type { PlantNameValueObject } from '@/domain/value-objects/plant-name/plant-name.vo';
+export type IPlantUpdateInput = Pick<IPlantPrimitives, 'id'> & { name: PlantNameValueObject };
+`;
+      expect(await lintInput('commands', base, layout, code)).toEqual(['jsisques/command-input-plain-values']);
+    });
+
+    it('still errors on a result as a type', async () => {
+      expect(await lint(`${COMMAND}.result.ts`, 'export type IPlantCreateResult = { id: string };\n')).not.toEqual([]);
+    });
+  });
 });
