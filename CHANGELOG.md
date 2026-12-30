@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.0.0](https://github.com/JSisques/eslint-config/compare/v4.1.0...v5.0.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ddd:** it needs @jsisques/ddd-kit 0.10.0 or later. An event with a constructor or an instance property, or that extends `DomainEvent` without the type of its data, gets new lint errors: delete the constructor, declare the data with `DomainEvent<TData>` (`DomainEvent<undefined>` without data) and call `this.record(NoteUpdatedEvent, data)`. Remove `jsisques/aggregate-type-from-class` from your own config if you name it. `severity: 'warn'` downgrades the rules while migrating.
+* **ddd:** an aggregate file that declares an interface or type other than `I{Name}Props` gets new lint errors. Derive it from the props where it is used, for example `Partial<Pick<INoteProps, 'title'>>`. `severity: 'warn'` downgrades the rule while migrating.
+
+### Features
+
+* **ddd:** accept a type as the input of a command or a query ([#119](https://github.com/JSisques/eslint-config/issues/119)) ([5b58fcf](https://github.com/JSisques/eslint-config/commit/5b58fcf8cb26d864ac9d6738595cb67168a70dfc))
+* **ddd:** accept only the props as a type declared in an aggregate ([#117](https://github.com/JSisques/eslint-config/issues/117)) ([d8052ae](https://github.com/JSisques/eslint-config/commit/d8052aeb4c8dc14c7f47533387c6cf1c702a001f))
+* **ddd:** check the events that ddd-kit builds with record ([#120](https://github.com/JSisques/eslint-config/issues/120)) ([8c7474d](https://github.com/JSisques/eslint-config/commit/8c7474dba019795cdc2fa2df33f4c0c2626df6ef))
+
 ## [4.1.0](https://github.com/JSisques/eslint-config/compare/v4.0.0...v4.1.0) (2026-12-30)
 
 
