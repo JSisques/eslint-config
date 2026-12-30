@@ -1,6 +1,7 @@
 import type { ESLint } from 'eslint';
 
 import { aggregateBuiltByBuilder } from './aggregate-built-by-builder.js';
+import { aggregatePropsOnly } from './aggregate-props-only.js';
 import { aggregateTypeFromClass } from './aggregate-type-from-class.js';
 import { builderBuildsAggregate } from './builder-builds-aggregate.js';
 import { builderConstructor } from './builder-constructor.js';
@@ -37,6 +38,7 @@ export const jsisquesPlugin: ESLint.Plugin = {
   meta: { name: '@jsisques/eslint-plugin' },
   rules: {
     'aggregate-built-by-builder': aggregateBuiltByBuilder,
+    'aggregate-props-only': aggregatePropsOnly,
     'aggregate-type-from-class': aggregateTypeFromClass,
     'builder-builds-aggregate': builderBuildsAggregate,
     'builder-constructor': builderConstructor,
