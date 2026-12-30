@@ -9,7 +9,17 @@ type FileRules = FileCompositionConfig['filesRules'][number];
 const useCaseFile = (bases: string[], kind: 'commands' | 'queries' | '{commands,queries}', suffix: string) =>
   bases.map((base) => `${base}/application/${kind}/*/*.${suffix}.ts`);
 
-/** One data-only class named after the file: properties and a constructor, no methods (DDD-17). */
+/** Local variables with any name inside the methods of a class. */
+const localVariables: NonNullable<FileRules['rules']>[number] = {
+  selector: ['variable', 'variableExpression'],
+  scope: 'nestedSelectors',
+  format: '.+',
+};
+
+/**
+ * One data-only class named after the file: properties and a constructor, no methods (DDD-17). The
+ * constructor of a command converts its input (DDD-35), so it may hold local variables.
+ */
 function dataClass(bases: string[], kind: 'commands' | 'queries', suffix: string, typeName: string): FileRules {
   return {
     filePattern: useCaseFile(bases, kind, suffix),
@@ -20,6 +30,7 @@ function dataClass(bases: string[], kind: 'commands' | 'queries', suffix: string
       { selector: 'propertyDefinition', scope: 'nestedSelectors' },
       // The plugin counts the constructor as a nested function; it is the only one allowed.
       { selector: 'function', scope: 'nestedSelectors', format: 'constructor' },
+      ...(kind === 'commands' ? [localVariables] : []),
     ],
   };
 }
@@ -52,7 +63,7 @@ const handlerFile = (bases: string[]): FileRules => ({
   rules: [
     { selector: 'class', scope: 'fileExport', format: '{FileName}Handler', filenamePartsToRemove: '.handler' },
     { selector: ['propertyDefinition', 'function', 'arrowFunction'], scope: 'nestedSelectors' },
-    { selector: ['variable', 'variableExpression'], scope: 'nestedSelectors', format: '.+' },
+    localVariables,
   ],
 });
 

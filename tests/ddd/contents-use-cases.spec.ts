@@ -97,4 +97,68 @@ describe('command, query, input, result and handler shapes (DDD-6, DDD-17)', () 
     const messages = await lint(file, `${extra}\nexport class ${name} {\n  execute(): void {}\n}\n`);
     expect(messages.length).toBeGreaterThan(0);
   });
+
+  describe('local variables in the constructor of a command (DDD-17, DDD-35)', () => {
+    const COMMAND_BASES = [
+      ['a context', 'src/contexts/plants', undefined],
+      ['the shared kernel', 'src/shared', undefined],
+      ['a library', 'src', 'library'],
+    ] as const;
+
+    const lintCommand = async (base: string, layout: 'library' | undefined, code: string) =>
+      (
+        await lintText(
+          ddd({ drivingLayer: 'transport', root: ROOT, ...(layout && { layout }) }),
+          code,
+          `${base}/application/commands/plant-create/plant-create.command.ts`,
+          ROOT,
+        )
+      ).filter((message) => message.ruleId === RULE || message.ruleId === 'jsisques/command-value-objects');
+
+    const command = (body: string, nameType = 'PlantNameValueObject') => `import { convertFields } from '@jsisques/ddd-kit';
+import { PlantNameValueObject } from '../../../domain/value-objects/plant-name/plant-name.vo';
+import type { IPlantCreateInput } from './plant-create.input';
+export class PlantCreateCommand {
+  readonly name: ${nameType};
+  constructor(input: IPlantCreateInput) {
+    ${body}
+  }
+}
+`;
+    const WITH_VARIABLE = `const fields = convertFields(input, {
+      name: (name) => new PlantNameValueObject(name),
+    });
+    this.name = fields.name;`;
+    const WITH_DESTRUCTURING = `({ name: this.name } = convertFields(input, {
+      name: (name) => new PlantNameValueObject(name),
+    }));`;
+
+    it.each(COMMAND_BASES)('accepts the result of convertFields in a variable in %s', async (_case, base, layout) => {
+      expect(await lintCommand(base, layout, command(WITH_VARIABLE))).toEqual([]);
+    });
+
+    it.each(COMMAND_BASES)('accepts the destructuring assignment in %s', async (_case, base, layout) => {
+      expect(await lintCommand(base, layout, command(WITH_DESTRUCTURING))).toEqual([]);
+    });
+
+    it.each(COMMAND_BASES)('still requires value objects in the fields in %s', async (_case, base, layout) => {
+      const messages = await lintCommand(base, layout, command(WITH_VARIABLE, 'string'));
+      expect(messages.map((message) => message.ruleId)).toEqual(['jsisques/command-value-objects']);
+    });
+
+    it.each([
+      "const LIMIT = 'x';",
+      "export const LIMIT = 'x';",
+      'const LIMIT = String(1);',
+      'export const LIMIT = String(1);',
+      'class Other {}',
+    ])('errors on `%s` at file level in a command', async (extra) => {
+      expect(await lint(`${COMMAND}.command.ts`, `${command(WITH_VARIABLE)}${extra}\n`)).not.toEqual([]);
+    });
+
+    it.each(["const text = 'a';", 'const text = String(props.name);'])('errors on `%s` in a query', async (variable) => {
+      const code = DATA_CLASS('PlantFindByIdQuery').replace('this.name =', `${variable}\n    this.name =`);
+      expect(await lint(`${QUERY}.query.ts`, code)).toHaveLength(1);
+    });
+  });
 });
