@@ -81,6 +81,7 @@ Every entry point is a factory accepting `{ severity: 'error' | 'warn' }` (defau
 | DDD-36 | A `*.event.ts` imports nothing from a `.vo` module and no name that ends in `ValueObject` | custom: `jsisques/event-plain-data` |
 | DDD-36 | The value of an `aggregateType` property is `{Class}.name` in a `*.aggregate.ts`, with a class of that file, and `props.aggregateType` in a `*.event.ts` | custom: `jsisques/aggregate-type-from-class` |
 | DDD-37 | The exported class of `domain/aggregates/**/*.aggregate.ts` is `{Name}Aggregate`, named after the file | ps/composition |
+| DDD-37 | The only interface or type declared in a `domain/aggregates/**/*.aggregate.ts` is `I{Name}Props`, named after the file; not with layout `library` | custom: `jsisques/aggregate-props-only` |
 | DDD-39 | The exported class of `domain/value-objects/**/*.vo.ts` is `{Name}ValueObject`, named after the file | ps/composition |
 | DDD-40 | The exported class of the other kinds is `{Name}` plus its suffix, named after the file (table in DDD-40) | ps/composition |
 | DDD-40 | Primitives, repository and port contracts, persistence entities and the schemas of MCP and tRPC export the declaration named after the file | custom: `jsisques/named-export` (ps/composition cannot require an export) |

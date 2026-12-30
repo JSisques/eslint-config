@@ -156,6 +156,26 @@ describe('ddd custom rules wiring', () => {
     expect(messages.map((message) => [message.ruleId, message.severity])).toEqual([[rule, 1]]);
   });
 
+  it('DDD-37 only accepts the props as a type of an aggregate, not in its spec or in a library', async () => {
+    const code = 'export interface IPlantProps {\n  name: string;\n}\nexport interface IPlantChanges {\n  name?: string;\n}\n';
+    for (const base of ['src/contexts/plants', 'src/shared']) {
+      for (const [severity, level] of [['error', 2], ['warn', 1]] as const) {
+        const messages = await customMessages(`${base}/${AGGREGATE}`, code, severity);
+        expect(messages.map(({ ruleId, severity, message }) => [ruleId, severity, message])).toEqual([
+          [
+            'jsisques/aggregate-props-only',
+            level,
+            "DDD-37: the only type an aggregate file declares is `IPlantProps`; derive it from `IPlantProps`, for example `Partial<Pick<IPlantProps, 'title'>>`.",
+          ],
+        ]);
+      }
+      expect(await customMessages(`${base}/${AGGREGATE.replace('.ts', '.spec.ts')}`, code)).toEqual([]);
+    }
+    const library = ddd({ layout: 'library', drivingLayer: 'transport', root: ROOT });
+    const messages = await lintText(library, code, `src/${AGGREGATE}`, ROOT);
+    expect(messages.map((message) => message.ruleId)).not.toContain('jsisques/aggregate-props-only');
+  });
+
   const PLAIN_COMMAND = 'export class PlantCreateCommand {\n  readonly name: string;\n}\n';
   const VALUE_OBJECT_INPUT =
     "import type { PlantNameValueObject } from './plant-name.vo';\nexport interface IPlantCreateInput {\n  name: PlantNameValueObject;\n}\n";

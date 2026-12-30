@@ -90,6 +90,19 @@ function publishedNames(options: IResolvedDddOptions, bases: string[]): Linter.C
   ];
 }
 
+/** The props are the only type of an aggregate file (DDD-37). Not in a library: its interior is free (DDD-31). */
+function aggregateProps(options: IResolvedDddOptions, bases: string[]): Linter.Config[] {
+  if (options.layout === 'library') return [];
+  return [
+    {
+      name: '@jsisques/ddd/aggregate-props',
+      files: bases.map((base) => `${base}/domain/aggregates/**/*.aggregate.ts`),
+      plugins: { jsisques: jsisquesPlugin },
+      rules: { 'jsisques/aggregate-props-only': options.severity },
+    },
+  ];
+}
+
 /** Exports named after the file that `file-composition` cannot require (DDD-40). */
 function exportedNames(options: IResolvedDddOptions, bases: string[]): Linter.Config[] {
   return [
@@ -227,6 +240,7 @@ export function customRules(options: IResolvedDddOptions): Linter.Config[] {
       plugins: { jsisques: jsisquesPlugin },
       rules: { 'jsisques/mapper-writes-each-field': options.severity },
     },
+    ...aggregateProps(options, bases),
     ...exportedNames(options, bases),
     ...integrationEvents(options),
     ...publishedNames(options, bases),

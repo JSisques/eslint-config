@@ -843,7 +843,18 @@ Applies only when `drivingLayer` is `'presentation'`. Moved from REACT-5 on 2026
 
 - `note.aggregate.ts` exports `NoteAggregate`, and no other class.
 - Reason: events store the name of the class (DDD-36), so it cannot depend on the taste of each file.
-- Interfaces, types and any other declaration of the file stay allowed, except exported literal constants (DDD-15).
+- The only interface or type the file declares, exported or not, is `INoteProps` (issue #114). Any other type is derived from it where it is used, so the type of a prop is written once:
+
+  ```ts
+  // note.aggregate.ts
+  update(changes: Partial<Pick<INoteProps, 'title' | 'content'>>): void
+  ```
+
+- Use `Pick` and not `Omit`: with `Omit`, a prop added later can be updated without anyone deciding it.
+- Any other declaration of the file stays allowed, except exported literal constants (DDD-15).
+- With `layout: 'library'` the types of the file are free (DDD-31). Specs are not checked.
+- Not checked: the same copy written inline, `update(changes: { title?: NoteTitleValueObject })`.
+- Rejected: comparing the fields of each type with the props (harder to explain, and a renamed field escapes it), and leaving it to code review (it is found late, and in each project again).
 - Decided 2026-12-24 (issue #74).
 
 ### DDD-38. Integration event contracts
